@@ -3,40 +3,43 @@
  "kind": "wheels",
  "id": "quina",
  "name": "Quina",
- "desc": "Cinco raios em Y com face diamantada e fundo preto.",
+ "desc": "Cinco raios em Y largos, face diamantada e fundo preto.",
  "brand": "Original",
- "model": "model.glb",
- "model_rim": 18,
- "model_width": 7.0,
  "bolt": [
   "5x110"
  ],
  "quality": 0.8,
  "life": 1.0,
  "level": 0,
+ "main": "rim_face",
+ "offset": 40,
  "sizes": [
   {
    "rim": 17,
    "width": 7.0,
    "price": 2300,
-   "wheel_mass": 23.4
+   "rim_mass": 12.4,
+   "model": "aro17_7.glb"
   },
   {
    "rim": 18,
    "width": 7.0,
+   "id": "wheels_quina_18",
    "price": 0,
-   "mass": 0.0,
-   "id": "wheels_quina_18"
+   "rim_mass": 13.6,
+   "model": "aro18_7.glb"
   },
   {
    "rim": 19,
    "width": 7.5,
    "price": 4600,
-   "wheel_mass": 25.8
+   "rim_mass": 15.0,
+   "model": "aro19_7_5.glb"
   }
  ],
  "license": {
   "autor": "Projetinho Studio",
-  "licenca": "autoral do projeto"
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
  }
 }

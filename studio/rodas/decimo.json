@@ -1,0 +1,100 @@
+{
+ "id": "decimo",
+ "nome": "Décimo",
+ "desc": "Dez raios vincados em cinco pares, grafite acetinado.",
+ "carro": "ronda_civico_20",
+ "n": 5,
+ "aro": 17,
+ "tala": 7.0,
+ "et": 45,
+ "furos": [
+  5,
+  114.3
+ ],
+ "cubo": 64.1,
+ "concavidade": 0.02,
+ "perfil": 1.2,
+ "espessura": 0.034,
+ "saida": 0.26,
+ "arredonda": 0.003,
+ "fusao": 0.007,
+ "cubo_r": 0.2,
+ "face": "rim_satin",
+ "fundo": "rim_satin",
+ "tambor": "rim_barrel",
+ "furo_giro": 0,
+ "tracos": [
+  {
+   "p": [
+    [
+     0.17,
+     0.1
+    ],
+    [
+     0.9532,
+     0.2483
+    ]
+   ],
+   "w": [
+    0.095,
+    0.12,
+    0.155
+   ],
+   "vinco": 0.34,
+   "espelho": 1
+  }
+ ],
+ "anel": {
+  "larg": 0.095,
+  "desce": 0.0005,
+  "incl": 0.3,
+  "esp": 0.014
+ },
+ "calota": {
+  "r": 0.032,
+  "letra": "R"
+ },
+ "parafuso": {
+  "cor": "chrome"
+ },
+ "publica": {
+  "brand": "Original",
+  "bolt": [
+   "5x114.3"
+  ],
+  "quality": 0.8,
+  "life": 1.0,
+  "level": 0,
+  "sizes": [
+   {
+    "rim": 17,
+    "width": 7.0,
+    "id": "wheels_decimo_17",
+    "price": 0,
+    "rim_mass": 10.8
+   },
+   {
+    "rim": 18,
+    "width": 7.5,
+    "price": 2900,
+    "rim_mass": 12.0
+   },
+   {
+    "rim": 19,
+    "width": 8.0,
+    "price": 4400,
+    "rim_mass": 13.4
+   }
+  ]
+ },
+ "main": "rim_satin",
+ "pneu": [
+  215,
+  50,
+  "touring"
+ ],
+ "freio": [
+  0.282,
+  0.024
+ ]
+}

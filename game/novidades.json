@@ -1,0 +1,14 @@
+[
+ {
+  "versao": "0.2.0",
+  "data": "2026-12-27",
+  "itens": [
+   "Rodas originais dos quatro carros refeitas do zero, com raios, parafusos, bico e calota em 3D",
+   "Pneus com blocos, sulcos e a medida real escrita na lateral",
+   "Discos ventilados, pinças e tambor novos, visíveis atrás das rodas",
+   "Offset, furação, massa e inércia das rodas agora mudam o comportamento do carro",
+   "Lataria com reflexo mais liso e emblemas corretos nos volantes",
+   "O jogo se atualiza sozinho pelo menu principal"
+  ]
+ }
+]

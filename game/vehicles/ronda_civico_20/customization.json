@@ -5,7 +5,7 @@
   "finish": "metalico",
   "roof": "carroceria",
   "stripe": "nenhuma",
-  "rim_color": "grafite",
+  "rim_color": "original",
   "caliper": "prata",
   "tint": "original",
   "headlight": "branco",
@@ -179,7 +179,7 @@
    "type": "color",
    "values": {
     "original": [
-     "Diamantada",
+     "De fábrica",
      "b9bcc0"
     ],
     "preta": [

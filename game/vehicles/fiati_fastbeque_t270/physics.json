@@ -192,7 +192,7 @@
  "fitment": {
   "engine_family": "g4_13t",
   "gearbox_family": "at6_350",
-  "bolt": "5x110",
+  "bolt": "5x98",
   "rim_max": 20,
   "tire_width_max": 245
  },

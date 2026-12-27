@@ -47,7 +47,7 @@ def sweep(path, r, seg=12, caps=True, up=(0, 0, 1), section=None, closed=False, 
     v = np.concatenate(V); f = _grid(n, m, closed, True)
     if caps and not closed:
         c0, c1 = len(v), len(v) + 1; v = np.r_[v, p[:1], p[-1:]]; j = np.arange(m); k = (j + 1) % m; o = (n - 1) * m
-        f = np.r_[f, np.c_[np.full(m, c0), k, j], np.c_[np.full(m, c1), o + j, o + k]]
+        f = np.r_[f, np.c_[np.full(m, c0), j, k], np.c_[np.full(m, c1), o + k, o + j]]
     q = autonormal(v, f, angle); s = 0.0
     fn = np.cross(q.v[q.f[:, 1]] - q.v[q.f[:, 0]], q.v[q.f[:, 2]] - q.v[q.f[:, 0]]); s = (q.v[q.f].mean(1) * fn).sum()
     return q if s > 0 or closed and abs(s) < 1e-12 else Mesh(q.v, q.f[:, ::-1], -q.n)
@@ -59,6 +59,10 @@ def xform(m, move=(0, 0, 0), rot=None, scale=1.0):
         v, n = v @ R.T, n @ R.T
     return Mesh(v + np.asarray(move, float), m.f, n)
 
+def torno(*a, **k):
+    """lathe com as faces sempre para fora, seja qual for o sentido em que o perfil foi escrito."""
+    m = lathe(*a, **k); p = m.v[m.f]; n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); w = np.linalg.norm(n, axis=1); c = p.mean(1); o = (c * w[:, None]).sum(0) / w.sum()
+    return m if (n * (c - o)).sum() >= 0 else Mesh(m.v, m.f[:, ::-1], -m.n)
 def rbox(c, h, r=.004, n=3):
     """Caixa com cantos arredondados, leve."""
     g = []

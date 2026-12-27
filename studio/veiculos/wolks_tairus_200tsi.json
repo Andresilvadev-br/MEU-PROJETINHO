@@ -3,6 +3,7 @@
  "id": "wolks_tairus_200tsi",
  "nome": "Wolks Tairus 200TSI",
  "corpo": "tairus_body",
+ "freios": {"discos": [0.276, 0.312, 0.34], "esp": 0.024, "tras": [0.23, 0.009], "et": 40},
  "obra": "",
  "modulos": {
   "wheels": null,
@@ -67,17 +68,8 @@
    }
   ]
  },
- "fora": "tire_*",
+ "fora": "",
  "pecas": {
-  "jogo:parts/wheels/original/model.glb": [
-   "rim_stock"
-  ],
-  "jogo:parts/wheels/lamina/model.glb": [
-   "rim_lamina"
-  ],
-  "jogo:parts/wheels/ypsilon/model.glb": [
-   "rim_forged"
-  ],
   "jogo:parts/seats/concha/model.glb": [
    "seat_sport_fl",
    "seat_sport_fr"
@@ -112,6 +104,10 @@
   "*|door_*|dash_hard": 14000,
   "*|hood|jamb": 48000,
   "*|hood|black": 34000,
+  "exterior|tailgate|paint": 90000,
+  "exterior|tailgate|glass_side": 40000,
+  "tampas|tailgate|black": 40000,
+  "exterior|tailgate|gloss_black": 24000,
   "*|tailgate|*": 16000,
   "*|dash|dash_hard": 44000,
   "*|dash|dash_soft": 26000,
@@ -120,8 +116,6 @@
   "*|seat_f?|leather": 30000,
   "*|seat_*|leather": 18000,
   "*|seat_*|leather_accent": 7000,
-  "wheels|rim_*|rim_face": 44000,
-  "wheels|rim_*|rim_pocket": 40000,
   "exterior|wing_*": 16000,
   "enginebay|engine_bay|jamb": 26000,
   "exterior|body|clad": 85000,

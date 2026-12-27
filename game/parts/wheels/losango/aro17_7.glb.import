@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dirfce34ujelv"
-path="res://.godot/imported/model.glb-4793a90fa47fab7c62dee4543322807a.scn"
+uid="uid://nymc8pgt4p85"
+path="res://.godot/imported/aro17_7.glb-519601dbf58b32c47c827ae7edfc695d.scn"
 
 [deps]
 
-source_file="res://parts/wheels/decimo/model.glb"
-dest_files=["res://.godot/imported/model.glb-4793a90fa47fab7c62dee4543322807a.scn"]
+source_file="res://parts/wheels/losango/aro17_7.glb"
+dest_files=["res://.godot/imported/aro17_7.glb-519601dbf58b32c47c827ae7edfc695d.scn"]
 
 [params]
 

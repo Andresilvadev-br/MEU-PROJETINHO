@@ -2,6 +2,20 @@
 from apoio import *
 from corpo import X, Z, SY
 DY = .37                                   # motorista
+_GL = dict(J=[[(.55, 1), (.55, .25), (.42, .03), (.16, .03), (0, .24)]], I=[[(0, 0), (0, 1)]], P=[[(0, 0), (0, 1), (.40, 1), (.56, .87), (.56, .59), (.40, .46), (0, .46)]], E=[[(.50, 1), (0, 1), (0, 0), (.50, 0)], [(0, .5), (.42, .5)]],
+           R=[[(0, 0), (0, 1), (.40, 1), (.56, .87), (.56, .59), (.40, .46), (0, .46)], [(.30, .46), (.58, 0)]])
+def letras(t, h, x, z, r, larg=1.):
+    """Letras em relevo no plano do volante, lidas por quem dirige; z é o centro da linha."""
+    w = [(.0 if c == "I" else .56 if c in "JPR" else .50) * larg for c in t]; tot = sum(w) + .34 * larg * (len(t) - 1); u = -tot / 2; o = []
+    for c, l in zip(t, w): o += [sweep([(x, -(u + a * larg) * h, z + (b - .5) * h) for a, b in q], r, 10) for q in _GL[c]]; u += l + .34 * larg
+    return merge(*[m if np.einsum("ij,ij->", m.v[m.f[:, 0]], np.cross(m.v[m.f[:, 1]], m.v[m.f[:, 2]])) > 0 else Mesh(m.v, m.f[:, ::-1], -m.n) for m in o])      # o traço em curva saía do avesso
+def poe_volante(k, volante, piv, tilt, marca=("emblem",)):
+    """Volante de série e esportivo. A marca vai numa peça à parte, presa ao de série, e continua no lugar quando o jogador troca o volante."""
+    for nm, sp in (("steering", False), ("steering_sport", True)):
+        k.node(nm, piv, axis=[float(np.cos(np.radians(tilt))), 0, float(np.sin(np.radians(tilt)))])
+        if not sp: k.node("steering_badge", piv, "steering")
+        for mt, m in volante(sp).items():
+            if mt not in marca or not sp: k.add("steering_badge" if mt in marca else nm, mt, xform(xform(m, rot=("y", -tilt)), piv))
 
 def teto(k):
     # ---------- retrovisor interno, para-sóis, luz de teto, cintos

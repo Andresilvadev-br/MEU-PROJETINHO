@@ -4,7 +4,10 @@
 
 Simulador automotivo brasileiro em 3D. Esta é a Fase 01: a oficina com dinamômetro e quatro carros completos, Wolks Tairus 200TSI, Ronda Cívico 2.0, Jipe Compasso T270 e Fiati Fastbeque T270.
 
-## Abrir o jogo
+## Jogar
+Baixe `MeuProjetinho.zip` na [página de versões](https://github.com/Andresilvadev-br/MEU-PROJETINHO/releases/latest), descompacte em Documentos ou na Área de Trabalho e abra `MeuProjetinho.exe`. Precisa de Windows 10 ou 11 e placa de vídeo com Vulkan. Depois disso, o próprio jogo avisa e se atualiza.
+
+## Abrir pelo código
 ```powershell
 godot --path game
 ```
@@ -35,6 +38,8 @@ Cria `build/MeuProjetinho/` e `build/MeuProjetinho.zip`, com créditos e licenç
 ## Documentos
 - [Relatório da fase, para análise](docs/RELATORIO_PARA_ANALISE.md)
 - [Como criar peças novas](docs/PECAS.md)
+- [Rodas, pneus e freios: Projetinho Wheel Studio](docs/RODAS.md)
+- [Atualizações do jogo](docs/ATUALIZACOES.md)
 - [Nomes dos carros](docs/NOMES.md)
 - [Conferência de um carro novo](studio/CHECKLIST_CARRO.md)
 - [Fontes, ferramentas e licenças](references/README.md)
@@ -46,4 +51,4 @@ bash tools/run_tests.sh carro=ronda_civico_20
 ```
 Auditorias em `game/tests/`: `dyno_audit.gd`, `parts_audit.gd` e `sound_audit.gd` com `tools/audita_som.py`.
 
-Dentro do jogo aberto: `--roteiro=telas`, `pecas`, `acabamento`, `fotos` ou `fps`, sempre depois de `--`.
+Dentro do jogo aberto: `--roteiro=telas`, `rodas`, `pecas`, `acabamento`, `fotos` ou `fps`, sempre depois de `--`.

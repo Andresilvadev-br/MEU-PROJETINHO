@@ -647,6 +647,15 @@ func build_settings(into: VBoxContainer, again: Callable) -> void:
 	_h("Som")
 	for q in [["Master", "Geral"], ["Motor", "Motor e escape"], ["Efeitos", "Efeitos do carro"], ["Multimidia", "Multimídia"], ["Interface", "Interface"]]:
 		_slider(q[1], 0, 1, 0.01, App.settings.volume[q[0]], func(x: float) -> String: return "%d%%" % roundi(x * 100), func(x: float): App.settings.volume[q[0]] = x; App.apply_settings(); App.mark_dirty())
+	_h("Atualizações")
+	body.add_child(Style.label("Versão %s" % Atualizador.versao(), 18, Style.DIM))
+	_toggle("Procurar ao abrir o jogo", App.settings.updates, func(x): App.set_setting("updates", x))
+	body.add_child(Style.button("Procurar agora", func():
+		var at := App.atualizador
+		if not OS.has_feature("template"):
+			App.toast.emit("As atualizações funcionam no jogo instalado, não no editor.", "aviso"); return
+		await at.procurar()
+		App.toast.emit(at.erro if at.estado == Atualizador.ERRO else ("Versão %s disponível. O aviso está no menu principal." % at.info.versao if at.estado == Atualizador.DISPONIVEL else "Você já está na versão mais nova."), "erro" if at.estado == Atualizador.ERRO else "ok")))
 	_h("Unidade de torque")
 	_choice([["kgfm", "kgfm"], ["nm", "N·m"]], App.settings.torque_unit, func(v): _set_torque_unit(v); again.call())
 	_h("Controles")

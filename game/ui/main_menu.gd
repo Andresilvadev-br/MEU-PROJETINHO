@@ -26,6 +26,7 @@ func setup(h: Hud, session: Session) -> void:
 		if q[0].begins_with("Entrar"):
 			b.grab_focus.call_deferred()
 	_car = Style.label("", 20, Style.TXT); _car.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); _car.grow_horizontal = Control.GROW_DIRECTION_BEGIN; _car.grow_vertical = Control.GROW_DIRECTION_BEGIN; _car.offset_right = -48; _car.offset_bottom = -40; _car.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; root.add_child(_car)
+	var up := PainelAtualizacao.new(); root.add_child(up); up.setup(App.atualizador)
 	refresh(session)
 
 
@@ -36,6 +37,9 @@ func refresh(se: Session) -> void:
 
 
 func _open(w: String) -> void:
+	for p in root.get_children():
+		if p is PainelAtualizacao and p.a.estado != Atualizador.BAIXANDO:
+			p._fecha()
 	if _side:
 		_side.queue_free(); _side = null
 	if w == _which:

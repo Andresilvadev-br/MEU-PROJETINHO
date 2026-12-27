@@ -3,6 +3,7 @@
  "id": "ronda_civico_20",
  "nome": "Ronda Cívico 2.0",
  "corpo": "civico_body",
+ "freios": {"discos": [0.282, 0.305, 0.33], "esp": 0.024, "tras": [0.26, 0.01], "et": 45},
  "obra": "ronda_civico_20",
  "modulos": {
   "wheels": null,
@@ -88,11 +89,8 @@
    }
   ]
  },
- "fora": "tire_*,seat_sport_*,steering_sport",
+ "fora": "seat_sport_*,steering_sport",
  "pecas": {
-  "jogo:parts/wheels/decimo/model.glb": [
-   "rim_stock"
-  ],
   "carro:kits/labio_dianteiro/model.glb": [
    "kit_front_lip"
   ],
@@ -120,6 +118,9 @@
   "*|door_*|dash_hard": 14000,
   "*|hood|jamb": 48000,
   "*|hood|black": 34000,
+  "exterior|tailgate|paint": 90000,
+  "tampas|tailgate|black": 40000,
+  "exterior|tailgate|gloss_black": 24000,
   "*|tailgate|jamb": 70000,
   "*|tailgate|*": 16000,
   "*|dash|dash_hard": 44000,
@@ -129,8 +130,6 @@
   "*|seat_f?|leather": 30000,
   "*|seat_*|leather": 18000,
   "*|seat_*|leather_accent": 7000,
-  "wheels|rim_*|rim_face": 44000,
-  "wheels|rim_*|rim_pocket": 40000,
   "exterior|wing_*": 16000,
   "enginebay|engine_bay|jamb": 26000,
   "enginebay|*|engine_plastic": 30000,

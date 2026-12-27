@@ -33,9 +33,9 @@ func _ready() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color("aeb8c2"); sm.sky_horizon_color = Color("dfe5ea"); sm.ground_bottom_color = Color("1c1f22"); sm.ground_horizon_color = Color("8d969e")
-	sm.sun_angle_max = 1.0
+	var sm := ShaderMaterial.new()          # estúdio de fotografia: painéis de luz grandes, para o metal ter o que refletir
+	sm.shader = Shader.new()
+	sm.shader.code = "shader_type sky;\nfloat p(vec3 d, vec3 n, vec2 t) { vec3 x = normalize(cross(vec3(0,1,0.001), n)), y = cross(n, x); float k = dot(d, n); vec2 q = vec2(dot(d, x), dot(d, y)) / max(k, .001); vec2 s = smoothstep(t + .12, t - .12, abs(q)); return k > 0. ? s.x * s.y : 0.; }\nvoid sky() { vec3 d = EYEDIR; vec3 c = mix(vec3(.10), vec3(.42, .45, .48), smoothstep(-.5, .9, d.y)); c += vec3(2.6) * p(d, normalize(vec3(.2, 1., .3)), vec2(.9, .45)); c += vec3(1.9, 1.95, 2.) * p(d, normalize(vec3(-1., .25, .9)), vec2(.35, .7)); c += vec3(1.5) * p(d, normalize(vec3(1., .2, .5)), vec2(.25, .8)); c += vec3(1.2) * p(d, normalize(vec3(.1, .1, 1.)), vec2(.9, .22)); c += vec3(1.3) * p(d, normalize(vec3(0., .3, -1.)), vec2(.9, .5)); COLOR = c; }"
 	sky.sky_material = sm
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("1a1d20")

@@ -1,0 +1,185 @@
+{
+ "id": "losango",
+ "nome": "Losango",
+ "desc": "Cinco pares de raios paralelos e braços diagonais, face diamantada e fundo escuro.",
+ "carro": "fiati_fastbeque_t270",
+ "n": 5,
+ "aro": 18,
+ "tala": 7.0,
+ "et": 35,
+ "furos": [
+  5,
+  98
+ ],
+ "cubo": 58.1,
+ "concavidade": 0.017,
+ "perfil": 1.3,
+ "espessura": 0.03,
+ "saida": 0.22,
+ "arredonda": 0.0028,
+ "fusao": 0.004,
+ "chanfro": 0.0015,
+ "cubo_r": 0.2,
+ "tracos": [
+  {
+   "p": [
+    [
+     0.25,
+     0
+    ],
+    [
+     0.36,
+     0.15
+    ]
+   ],
+   "w": [
+    0.062,
+    0.062
+   ],
+   "espelho": 1
+  },
+  {
+   "p": [
+    [
+     0.36,
+     0.15
+    ],
+    [
+     0.975,
+     0.188
+    ]
+   ],
+   "w": [
+    0.062,
+    0.066
+   ],
+   "espelho": 1
+  },
+  {
+   "p": [
+    [
+     0.36,
+     0.15
+    ],
+    [
+     0.8681,
+     0.4328
+    ]
+   ],
+   "w": [
+    0.062,
+    0.068
+   ],
+   "espelho": 1
+  },
+  {
+   "p": [
+    [
+     0.9388,
+     0.191
+    ],
+    [
+     0.9299,
+     0.2304
+    ],
+    [
+     0.9193,
+     0.2694
+    ],
+    [
+     0.9072,
+     0.3079
+    ],
+    [
+     0.8934,
+     0.3459
+    ],
+    [
+     0.878,
+     0.3833
+    ],
+    [
+     0.861,
+     0.42
+    ]
+   ],
+   "w": [
+    0.075,
+    0.075
+   ],
+   "espelho": 1
+  },
+  {
+   "p": [
+    [
+     0.12,
+     0
+    ],
+    [
+     0.25,
+     0
+    ]
+   ],
+   "w": [
+    0.3,
+    0.1
+   ],
+   "pintado": 1,
+   "alt": -0.003
+  }
+ ],
+ "anel": {
+  "larg": 0.045,
+  "desce": 0.005,
+  "esp": 0.012
+ },
+ "calota": {
+  "r": 0.028,
+  "letra": "F"
+ },
+ "parafuso": {
+  "cor": "metal_dark",
+  "oco": 1
+ },
+ "fusao2": 0.0025,
+ "publica": {
+  "brand": "Original",
+  "bolt": [
+   "5x98"
+  ],
+  "quality": 0.8,
+  "life": 1.0,
+  "level": 0,
+  "sizes": [
+   {
+    "rim": 17,
+    "width": 7.0,
+    "price": 2400,
+    "rim_mass": 11.0
+   },
+   {
+    "rim": 18,
+    "width": 7.0,
+    "id": "wheels_losango_18",
+    "price": 0,
+    "rim_mass": 12.1
+   },
+   {
+    "rim": 19,
+    "width": 7.5,
+    "price": 4700,
+    "rim_mass": 13.4
+   }
+  ]
+ },
+ "main": "rim_face",
+ "pneu": [
+  215,
+  45,
+  "sport"
+ ],
+ "freio": [
+  0.305,
+  0.028
+ ]
+}

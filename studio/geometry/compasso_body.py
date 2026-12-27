@@ -124,7 +124,6 @@ CAIXA = ((-.02, 0, .22), (4.43, .95, 1.66)); ARCO_Y = .52; WS_X = 2.05; RG_Z = 1
 DIV = [(2.368, .172, 1.2), (2.585, .045, 1.2), (3.225, .0, 1.2), (3.361, -.21, 1.28)]
 TRI = 1.640; LANT_Z = 1.080; TRINCO = (.150, 0, .930); FECHO = {"f": (2.415, .92), "r": (3.385, .95)}; FECHO_T = (4.275, 0, .800)
 FRENTE_FINA = 0; TETO = "paint"
-RODAS = dict(pneus=(("225_55_18", .225, .55, 18, 0),), aros=(("stock", "quina", 18, .178),), discos=(.305, .330, .350), esp=.028, tras=(.278, .012), furo=.055)
 PIV = dict(hood=(1.260, 0, 1.190), tailgate=(3.730, 0, 1.565), door_f=(1.420, .868, .80), door_r=(2.470, .872, .80), mirror=(1.600, .830, 1.165))
 COLUNA_A = ([1.12, 1.19, 1.28, 1.37, 1.45, 1.507, 1.56], [1.425, 1.480, 1.585, 1.715, 1.860, 2.0, 2.30])
 MX = [(0, 0), (.25, .28), (.855, .92), (1.16, 1.27), (1.31, 1.42), (1.69, 1.79), (2.10, 2.19), (2.376, 2.45), (3.0, 3.09), (3.29, 3.43), (3.47, 3.72), (4.0, 4.17), (4.272, 4.404)]
@@ -132,7 +131,7 @@ MZ = [(.25, .30), (.30, .385), (.575, .670), (.70, .820), (1.0, 1.155), (1.02, 1
 MZG = [(.70, .800), (.80, .905), (1.07, 1.245), (1.137, 1.300), (1.385, 1.548)]
 SY = 1.03
 TAMPA_LADO = [(3.715, 1.80), (3.715, 1.505), (3.745, 1.488), (3.778, 1.461), (3.844, 1.400), (3.920, 1.322), (3.950, 1.292), (3.985, 1.268), (4.030, 1.254), (4.089, 1.246), (4.155, 1.238), (4.6, 1.232), (4.6, 1.8)]      # divisa vista de lado: a tampa abraça a coluna
-def gate(x, y, z): return smin(np.maximum(polygon(np.abs(y), z, GATE, .01), z - 1.25), polygon(x, z, TAMPA_LADO, .004), .010)
+def gate(x, y, z): return np.minimum(smin(np.maximum(polygon(np.abs(y), z, GATE, .01), z - 1.25), polygon(x, z, TAMPA_LADO, .004), .010), np.maximum(np.maximum(np.abs(y) - .52, np.abs(z - 1.25) - .10), 3.95 - x))      # o miolo une as duas partes: sem ele sobrava uma travessa na altura do vidro
 FRIT = (1.236, 1.548); GT_K = (1.246, .30); CUBO = .709; LIMP_Z = 1.216; LIMP = (("wiper_l", .50, -.17, .61), ("wiper_r", -.12, -.56, -.05))
 def caixa(xa, th):
     P = _AF if xa < 2 else _AR; a, b = np.full(np.shape(th), .2), np.full(np.shape(th), .62)

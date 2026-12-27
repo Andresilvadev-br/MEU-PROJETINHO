@@ -3,6 +3,7 @@
  "id": "fiati_fastbeque_t270",
  "nome": "Fiati Fastbeque T270",
  "corpo": "fastbeque_body",
+ "freios": {"discos": [0.305, 0.33, 0.345], "esp": 0.028, "tras": [0.203, 0.01], "tambor": 1, "et": 35},
  "obra": "fiati_fastbeque_t270",
  "modulos": {
   "wheels": null,
@@ -104,11 +105,8 @@
    }
   ]
  },
- "fora": "tire_*,seat_sport_*,steering_sport",
+ "fora": "seat_sport_*,steering_sport",
  "pecas": {
-  "jogo:parts/wheels/losango/model.glb": [
-   "rim_stock"
-  ],
   "carro:kits/labio_dianteiro/model.glb": [
    "kit_front_lip"
   ],
@@ -136,6 +134,10 @@
   "*|door_*|dash_hard": 14000,
   "*|hood|jamb": 48000,
   "*|hood|black": 34000,
+  "exterior|tailgate|paint": 90000,
+  "exterior|tailgate|glass_side": 40000,
+  "tampas|tailgate|black": 40000,
+  "exterior|tailgate|gloss_black": 24000,
   "*|tailgate|*": 16000,
   "*|dash|dash_hard": 44000,
   "*|dash|dash_soft": 26000,
@@ -144,8 +146,6 @@
   "*|seat_f?|leather": 30000,
   "*|seat_*|leather": 18000,
   "*|seat_*|leather_accent": 7000,
-  "wheels|rim_*|rim_face": 44000,
-  "wheels|rim_*|rim_pocket": 40000,
   "exterior|wing_*": 16000,
   "enginebay|engine_bay|jamb": 26000,
   "enginebay|*|engine_plastic": 30000,

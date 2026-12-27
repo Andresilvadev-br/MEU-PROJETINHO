@@ -1,0 +1,116 @@
+{
+ "id": "quina",
+ "nome": "Quina",
+ "desc": "Cinco raios em Y largos, face diamantada e fundo preto.",
+ "carro": "jipe_compasso_t270",
+ "n": 5,
+ "aro": 18,
+ "tala": 7.0,
+ "et": 40,
+ "furos": [
+  5,
+  110
+ ],
+ "cubo": 65.1,
+ "concavidade": 0.016,
+ "perfil": 1.4,
+ "espessura": 0.034,
+ "saida": 0.18,
+ "arredonda": 0.003,
+ "fusao": 0.007,
+ "chanfro": 0.0022,
+ "cubo_r": 0.2,
+ "tracos": [
+  {
+   "p": [
+    [
+     0.15,
+     0
+    ],
+    [
+     0.36,
+     0
+    ],
+    [
+     0.5,
+     0
+    ]
+   ],
+   "w": [
+    0.17,
+    0.15,
+    0.185
+   ]
+  },
+  {
+   "p": [
+    [
+     0.47,
+     0.04
+    ],
+    [
+     0.9067,
+     0.3849
+    ]
+   ],
+   "w": [
+    0.15,
+    0.128
+   ],
+   "espelho": 1
+  }
+ ],
+ "anel": {
+  "larg": 0.05,
+  "desce": 0.005,
+  "esp": 0.012
+ },
+ "calota": {
+  "r": 0.0315,
+  "letra": "J"
+ },
+ "parafuso": {
+  "cor": "chrome"
+ },
+ "fusao2": 0.007,
+ "publica": {
+  "brand": "Original",
+  "bolt": [
+   "5x110"
+  ],
+  "quality": 0.8,
+  "life": 1.0,
+  "level": 0,
+  "sizes": [
+   {
+    "rim": 17,
+    "width": 7.0,
+    "price": 2300,
+    "rim_mass": 12.4
+   },
+   {
+    "rim": 18,
+    "width": 7.0,
+    "id": "wheels_quina_18",
+    "price": 0,
+    "rim_mass": 13.6
+   },
+   {
+    "rim": 19,
+    "width": 7.5,
+    "price": 4600,
+    "rim_mass": 15.0
+   }
+  ]
+ },
+ "main": "rim_face",
+ "pneu": [
+  225,
+  55,
+  "touring"
+ ],
+ "freio": [
+  0.305,
+  0.028
+ ]
+}

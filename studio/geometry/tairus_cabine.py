@@ -18,7 +18,6 @@ def wheel_local(sport):
     for s in (1, -1):
         for yy, zz, w_ in ((.105, .017, .010), (.130, .018, .010), (.153, .019, .008), (.105, .001, .010), (.130, .000, .010), (.153, .001, .008), (.118, -.013, .016)): b.append(rbox((-.0112, s * yy, zz), (.0022, w_, .0062), .0018, 2))
     k["dash_accent"] = merge(*b); hx = [(.022 * np.sin(a), .0205 * np.cos(a)) for a in np.arange(6) * np.pi / 3]; k["emblem"] = merge(sweep([(.0125, a, b_ + .004) for a, b_ in hx], .0019, 6, closed=True, caps=False), sweep([(.0125, a * .022, b_ * .022 + .004) for a, b_ in ((-.62, .30), (-.34, -.42), (0, .16), (.34, -.42), (.62, .30))], .0020, 6))
-    if sport: k["emblem"] = sweep([(.0125, a, b_ + .004) for a, b_ in hx], .0019, 6, closed=True, caps=False)          # peça universal: sem a letra da marca
     if sport: k["stitch"] = sweep(path[[94, 95, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 
@@ -70,9 +69,8 @@ def painel(k):
     k.add("console", "dash_accent", *[rbox((1.760 + .032 * i, .062, .6655 - .0016 * i), (.012, .012, .0025), .002, 2) for i in range(1, 5)])
     # ---------- volante, coluna e hastes
     tilt = 24; piv = np.array([1.690, DY, .925]); ax = np.array([np.cos(np.radians(tilt)), 0, np.sin(np.radians(tilt))])
+    poe_volante(k, wheel_local, piv, tilt)
     for nm, sp in (("steering", False), ("steering_sport", True)):
-        k.node(nm, piv, axis=[float(a) for a in ax])
-        for mt, m in wheel_local(sp).items(): k.add(nm, mt, xform(xform(m, rot=("y", -tilt)), piv))
         for s in (1, -1): k.add(nm, "alu" if sp else "gloss_black", xform(xform(mesh(lambda x, y, z: smax(box(x, y, z, (-.050, s * .118, .034), (.0030, .017, .044), .003), -(np.hypot(y - s * .095, z + .03) - .035), .004), (-.06, min(s * .08, s * .16), -.03), (-.04, max(s * .08, s * .16), .09), .004), rot=("y", -tilt)), piv))
     coluna(k, piv, ax)
     pedais(k)

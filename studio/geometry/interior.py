@@ -77,7 +77,7 @@ def frames(k, half, dF, dR, dd, glassf):
     for d, df, x0, x1 in (("f", dF, X(1.27), B.FD[:, 0].max() + .016), ("r", dR, B.RD[:, 0].min() - .016, B.RD[:, 0].max() + .018)):
         w = holes[d]; N = f"door_{d}%s"
         def shell(x, y, z):
-            t, q = -raw(x, y, z), df(x, z); deep = .027 + .027 * step01(-.034, -.054, q) * step01(1.01, .97, z - (Z(1.0) - 1.0) - .10 * (x - X(2.3))); F = smax(.009 - t, t - deep, .008); F = smax(F, q + .0025, .007); return smax(np.maximum(F, so_lado(x, y, z)), -w(x, z), .007)
+            t, q = -raw(x, y, z), df(x, z); deep = .027 + .027 * step01(-.034, -.054, q) * step01(1.01, .97, z - (Z(1.0) - 1.0) - .10 * (x - X(2.3))); F = smax(.009 - t, t - deep, .008); F = smax(F, q + .0025, .007); F = np.maximum(F, -B.arch_r(x, z, .392)); return smax(np.maximum(F, so_lado(x, y, z)), -w(x, z), .007)
         sh = refine(mesh(shell, (x0, .40, Z(.30)), (x1, B.HW + .0515, Z(1.43)), .0062), shell); lat = half(sh.v[:, [0, 2]]) - sh.v[:, 1]; sh = sh.where((lat - .066 - .05 * step01(.10, .30, sh.v[:, 2] - B.belt_z(sh.v[:, 0])))[sh.f].max(1) < 0)      # onde a cabine encontra os ombros há um falso fundo: longe da lateral não é porta
         cx, sh = cut(sh, lambda x, y, z: np.maximum(B.belt_z(x) - .110 - z, np.maximum(raw(x, y, z) + .007, df(x, z) + .034 * step01(.0, -.004, z - B.belt_z(x) + .004))), shell); both(k, N, "jamb", sh); both(k, N, "black", cx)      # caixilho por dentro é preto
         both(k, "structure", "rubber", sweep(at(loop(df, -.036), .052), 1, section=np.array([(np.cos(a) * .0085, np.sin(a) * .012) for a in np.linspace(0, 2 * np.pi, 10, endpoint=False)]), closed=True, caps=False, up=(0, 1, 0)))      # borracha do vão
@@ -110,7 +110,7 @@ def lids(k):
         if hasattr(B, "so_tampa"): F = np.maximum(F, B.so_tampa(x, y, z))
         q = smax(smax(np.abs(np.abs(y) - .30) - .085, np.abs(z - ZG(.800)) - .020, .012), .046 - t, .004); return smax(F, -q, .005)
     m = refine(mesh(gate, (GX - .020, 0, B.GATE_Z - .025), (L + .028, B.GATE[:, 1 - 1].max() + .0455, B.CAIXA[1][2] - .04), .0068, half=True), gate); edge, m = cut(m, lambda x, y, z: np.maximum(-np.maximum(gt(x, y, z), GX + .008 - x) - .040, z - ZG(1.075)), gate); top, m = cut(m, lambda x, y, z: ZG(1.070) - z, gate)
-    k.add("tailgate", "jamb", mirror(edge)); k.add("tailgate", "gloss_black", mirror(top)); k.add("tailgate", "dash_hard", mirror(m)); k.add("tailgate", "metal_dark", rbox(B.FECHO_T, (.022, .030, .016), .004))
+    k.add("tailgate", "jamb", mirror(edge)); k.add("tailgate", "black", mirror(top)); k.add("tailgate", "dash_hard", mirror(m)); k.add("tailgate", "metal_dark", rbox(B.FECHO_T, (.022, .030, .016), .004))
     # batente do porta-malas e borracha
     gd = lambda x, y, z: np.maximum(gt(x, y, z), GX + .008 - x)
     def ring(x, y, z):
@@ -176,12 +176,14 @@ def main(h):
     k = Kit(); dF, dR, dd, glassf, half = vaos()
     # ---------- estrutura: batentes por fora, forração por dentro, com vãos abertos
     opening = lambda g: (lambda x, y, z: np.maximum(np.minimum(dd(x, z) + g, B.quarter(x, z) + .002), .35 - np.abs(y)))
+    por_dentro = lambda x, y, z: np.where((x > X(3.10)) & (z < Z(1.0)), np.maximum(B.quarter(x, z) + .002, .35 - np.abs(y)), opening(.037)(x, y, z))      # atrás do banco a lateral do porta-malas é fechada: sem isto a porta aparecia por dentro
     out = lambda x, y, z: raw(x, y, z) + .026; m = mesh(out, (.0, 0, .17), (L + .008, B.HW + .0215, B.CAIXA[1][2] - .04), h, half=True)
     _, m = cut(m, opening(-.026), out); _, m = cut(m, glassf, out); _, m = cut(m, lambda x, y, z: np.maximum(B.arch(x, z, .430), .44 - np.abs(y)), out)
     _, m = cut(m, lambda x, y, z: np.maximum(np.maximum(polygon(x, np.abs(y), B.HOOD) - .012, B.HOOD_Z - .09 - z), x - B.HOOD[:, 0].max() + .11), out); _, m = cut(m, lambda x, y, z: np.maximum(np.maximum(B.gate(x, y, z) + .050, B.GATE_X + .06 - x), B.GATE_Z + .045 - z), out)
     _, m = cut(m, lambda x, y, z: np.maximum(x - X(.62), np.maximum(z - Z(.815), .19 - z)), out); _, m = cut(m, lambda x, y, z: np.maximum(RA + .329 - x, np.maximum(np.abs(z - B.LANT_Z) - .10, .55 - np.abs(y))), out); k.add("structure", "jamb", mirror(m))
-    inn = lambda x, y, z: raw(x, y, z) + .050 + .030 * step01(.075, .045, dd(x, z)) * step01(.40, .46, np.abs(y)); m = mesh(inn, (X(1.12), 0, .28), (X(4.10), B.HW - .0185, B.CAIXA[1][2] - .07), h, half=True); _, m = cut(m, lambda x, y, z: opening(.037)(x, y, z), inn); _, m = cut(m, glassf, inn); _, m = cut(m, lambda x, y, z: np.minimum(x - X(1.16), X(4.03) - x), inn)
+    inn = lambda x, y, z: raw(x, y, z) + .050 + .030 * step01(.075, .045, dd(x, z)) * step01(.40, .46, np.abs(y)); m = mesh(inn, (X(1.12), 0, .28), (X(4.10), B.HW - .0185, B.CAIXA[1][2] - .07), h, half=True); _, m = cut(m, por_dentro, inn); _, m = cut(m, glassf, inn); _, m = cut(m, lambda x, y, z: np.minimum(x - X(1.16), X(4.03) - x), inn)
     if getattr(B, "MALA", 0): _, m = cut(m, lambda x, y, z: np.maximum(B.gate(x, y, z) + .030, B.GATE_Z + .03 - z), inn)
+    elif hasattr(B, "so_tampa"): _, m = cut(m, lambda x, y, z: np.maximum(np.maximum(B.gate(x, y, z) - .024, B.GATE_X - .018 - x), B.GATE_Z - z), inn)      # o forro acaba escondido no batente
     _, m = cut(m, lambda x, y, z: np.maximum(B.arch(x, z, .406), .43 - np.abs(y)), inn); lo, up = cut(m, lambda x, y, z: z - Z(1.02), inn); k.add("structure", "headliner", mirror(reverse(up))); k.add("structure", "dash_hard", mirror(reverse(lo)))
     # assoalho, túnel, parede corta-fogo e porta-malas
     PI = getattr(B, "PISO", 0.)

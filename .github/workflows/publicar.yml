@@ -1,0 +1,51 @@
+# Monta o jogo e cria a Release quando chega uma etiqueta v0.0.0. O jogo instalado se atualiza por ela.
+name: Publicar versão
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      V: 4.8-stable
+      GODOT: ${{ github.workspace }}/godot/Godot_v4.8-stable_win64_console.exe
+      PYTHON: python
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Etiqueta igual à versão do jogo
+        run: grep -q "^config/version=\"${TAG#v}\"" game/project.godot
+      - name: Godot e modelos de exportação
+        run: |
+          mkdir godot; cd godot
+          B=https://github.com/godotengine/godot/releases/download/$V
+          curl -fsSL --retry 4 -O $B/Godot_v${V}_win64.exe.zip -O $B/Godot_v${V}_export_templates.tpz -O $B/SHA512-SUMS.txt
+          grep -E "Godot_v${V}_(win64.exe.zip|export_templates.tpz)$" SHA512-SUMS.txt | sha512sum -c -
+          7z x -y Godot_v${V}_win64.exe.zip > /dev/null
+          D="$(cygpath "$APPDATA")/Godot/export_templates/${V/-/.}"; mkdir -p "$D"
+          7z e -y -o"$(cygpath -w "$D")" Godot_v${V}_export_templates.tpz templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe templates/version.txt > /dev/null
+          rm *.zip *.tpz; ls "$D"
+      # O que não mudou precisa sair idêntico, para o jogador baixar só a diferença.
+      - uses: actions/cache@v4
+        with:
+          path: game/.godot
+          key: importados-${{ github.ref_name }}
+          restore-keys: importados-
+      - name: Exporta
+        run: bash tools/exportar_jogo.sh
+      - name: Cria a Release
+        run: |
+          python -X utf8 - <<'P'
+          import json; j = json.load(open("build/atualizacao.json", encoding="utf8"))
+          open("build/notas.md", "w", encoding="utf8").write("## Novidades\n" + "\n".join("- " + x for x in j["novidades"]) + "\n\n## Como jogar\nBaixe **MeuProjetinho.zip**, descompacte em Documentos ou na Área de Trabalho e abra `MeuProjetinho.exe`. Os outros arquivos são usados pela atualização automática.\n\nO programa não tem assinatura digital, por isso o Windows pode avisar que o autor é desconhecido.\n")
+          P
+          cd build; M=MeuProjetinho
+          gh release create "$TAG" --verify-tag --draft --title "MEU PROJETINHO ${TAG#v}" --notes-file notas.md $M.zip $M/$M.exe $M/$M.pck $M/projetinho_sound.dll $M/LEIA-ME.txt $M/LICENCAS_TERCEIROS.txt atualizacao.json
+          gh release edit "$TAG" --draft=false --latest

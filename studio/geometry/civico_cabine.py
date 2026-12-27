@@ -14,7 +14,7 @@ def volante(sport):
         o = curve([(.080, .036), (.122, .0355), (.162, .024), (.172, .008), (.148, -.012), (.118, -.032), (.098, -.040), (.072, -.036)], 6); tr.append(sweep(np.c_[np.full(len(o), X0), s * o[:, 0], o[:, 1]], .0034, 8))
         o = curve([(.066, -.046), (.049, -.070), (.038, -.112), (.029, -.158)], 6); tr.append(sweep(np.c_[np.full(len(o), X0 - .003), s * o[:, 0], o[:, 1]], 1, section=np.array([(-.003, -.0085), (.003, -.0085), (.0045, 0), (.003, .0085), (-.003, .0085)])))
         for yy, zz, w_, h_ in ((.104, .018, .011, .008), (.104, -.004, .011, .008), (.104, -.024, .010, .006), (.136, .008, .013, .013)): b.append(rbox((-.0112, s * yy, zz), (.0022, w_, h_), .0018, 2))
-    k["trim_silver"] = merge(*tr); k["dash_accent"] = merge(*b); q = np.array([(.024, .024), (-.024, .024), (-.029, .018), (-.024, -.020), (-.018, -.025), (.018, -.025), (.024, -.020), (.029, .018)]); k["emblem"] = sweep(np.c_[np.full(8, .0145), q], .0022, 8, closed=True, caps=False)
+    k["trim_silver"] = merge(*tr); k["dash_accent"] = merge(*b); q = np.array([(.024, .024), (-.024, .024), (-.029, .018), (-.024, -.020), (-.018, -.025), (.018, -.025), (.024, -.020), (.029, .018)]); k["emblem"] = merge(sweep(np.c_[np.full(8, .0148), q], .0022, 8, closed=True, caps=False), letras("R", .026, .0162, 0, .0021, 1.15))
     if sport: k["stitch_light"] = sweep(path[[94, 95, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 
@@ -86,8 +86,7 @@ def painel(k):
     [k.add("console", "chrome", xform(lathe([(.038, 0), (.0395, .0022), (.0425, 0)], 40, "z"), (xx, yy, float(ztop(xx)) + .0002))) for xx, yy in ((2.075, .040), (2.155, -.036))]
     # ---------- volante, coluna e hastes
     tilt = 24; piv = np.array([1.765, DY, .850]); ax = np.array([np.cos(np.radians(tilt)), 0, np.sin(np.radians(tilt))])
+    poe_volante(k, volante, piv, tilt)
     for nm, sp in (("steering", False), ("steering_sport", True)):
-        k.node(nm, piv, axis=[float(a) for a in ax])
-        for mt, m in volante(sp).items(): k.add(nm, mt, xform(xform(m, rot=("y", -tilt)), piv))
         for s in (1, -1): k.add(nm, "alu" if sp else "dash_accent", xform(xform(mesh(lambda x, y, z: smax(box(x, y, z, (-.050, s * .122, .034), (.0030, .017, .044), .003), -(np.hypot(y - s * .098, z + .03) - .035), .004), (-.06, min(s * .08, s * .165), -.03), (-.04, max(s * .08, s * .165), .09), .004), rot=("y", -tilt)), piv))
     coluna(k, piv, ax, -.25); pedais(k)

@@ -3,40 +3,43 @@
  "kind": "wheels",
  "id": "losango",
  "name": "Losango",
- "desc": "Cinco pares de raios com braços diagonais, face diamantada e fundo escuro.",
+ "desc": "Cinco pares de raios paralelos e braços diagonais, face diamantada e fundo escuro.",
  "brand": "Original",
- "model": "model.glb",
- "model_rim": 18,
- "model_width": 7.0,
  "bolt": [
-  "5x110"
+  "5x98"
  ],
  "quality": 0.8,
  "life": 1.0,
  "level": 0,
+ "main": "rim_face",
+ "offset": 35,
  "sizes": [
   {
    "rim": 17,
    "width": 7.0,
    "price": 2400,
-   "wheel_mass": 21.2
+   "rim_mass": 11.0,
+   "model": "aro17_7.glb"
   },
   {
    "rim": 18,
    "width": 7.0,
+   "id": "wheels_losango_18",
    "price": 0,
-   "mass": 0.0,
-   "id": "wheels_losango_18"
+   "rim_mass": 12.1,
+   "model": "aro18_7.glb"
   },
   {
    "rim": 19,
    "width": 7.5,
    "price": 4700,
-   "wheel_mass": 23.4
+   "rim_mass": 13.4,
+   "model": "aro19_7_5.glb"
   }
  ],
  "license": {
   "autor": "Projetinho Studio",
-  "licenca": "autoral do projeto"
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
  }
 }

@@ -3,34 +3,37 @@
  "kind": "wheels",
  "id": "original",
  "name": "Originais",
- "desc": "Cinco lâminas largas diamantadas.",
+ "desc": "Cinco lâminas duplas com vinco, face diamantada e fundo preto.",
  "brand": "Original",
- "model": "model.glb",
- "model_rim": 17,
- "model_width": 6.5,
  "bolt": [
   "5x100"
  ],
  "quality": 0.8,
  "life": 1.0,
  "level": 0,
+ "main": "rim_face",
+ "offset": 40,
  "sizes": [
   {
    "rim": 16,
    "width": 6.0,
    "price": 1900,
-   "wheel_mass": 19.4
+   "offset": 40,
+   "rim_mass": 9.6,
+   "model": "aro16_6.glb"
   },
   {
-   "id": "wheels_17",
    "rim": 17,
    "width": 6.5,
+   "id": "wheels_17",
    "price": 0,
-   "mass": 0.0
+   "rim_mass": 11.2,
+   "model": "aro17_6_5.glb"
   }
  ],
  "license": {
   "autor": "Projetinho Studio",
-  "licenca": "autoral do projeto"
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
  }
 }

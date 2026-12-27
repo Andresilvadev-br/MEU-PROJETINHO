@@ -14,15 +14,15 @@ Uma peça nova é **uma pasta nova**. Não precisa mexer em código nem no carro
 Toda pasta tem um `part.json` (esquema `projetinho.part/1`) e, menos no pneu, um `model.glb`.
 
 ## Roda
+Use a aba **Rodas** do Studio: ela escreve a pasta inteira. O passo a passo está em [RODAS.md](RODAS.md). Para trazer uma roda pronta de fora:
 ```json
 {"schema": "projetinho.part/1", "kind": "wheels", "id": "lamina", "name": "Lâmina", "desc": "Dez lâminas direcionais.", "brand": "Roda Viva",
- "model": "model.glb", "model_rim": 18, "model_width": 7.5, "bolt": ["5x100"], "quality": 0.88, "life": 1.0, "level": 1,
- "sizes": [{"rim": 17, "width": 7.0, "price": 3900, "wheel_mass": 20.3}, {"rim": 18, "width": 7.5, "price": 4800, "wheel_mass": 21.0}]}
+ "bolt": ["5x100"], "main": "rim_face", "offset": 40, "quality": 0.88, "life": 1.0, "level": 1,
+ "sizes": [{"rim": 17, "width": 7.0, "price": 3900, "rim_mass": 10.4, "model": "aro17_7.glb"}]}
 ```
-- `model_rim` e `model_width` dizem com que medida o desenho foi feito. O jogo estica o modelo para cada tamanho de `sizes`.
-- Centro da roda na origem, eixo no y do Blender, face de fora em +y. Um objeto só, dentro de um vazio chamado `root`.
-- Materiais: `rim_face` recebe a cor escolhida pelo jogador; `rim_pocket`, `emblem` e `chrome` não.
-- `wheel_mass` é o peso do conjunto roda e pneu, em kg; entra na inércia.
+- Um arquivo por medida, em tamanho real. Centro da tala na origem, eixo no z do Godot, face de fora em -z.
+- `main` é o material que recebe a cor escolhida pelo jogador. "De fábrica" mantém o acabamento original.
+- `rim_mass` é o peso só do aro, em kg; entra no peso do carro e na inércia. `offset` é o ET em mm.
 
 ## Pneu
 Não tem modelo 3D: a malha é montada a partir da medida, em `modules/garage/tire_mesh.gd`.

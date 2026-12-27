@@ -1,0 +1,109 @@
+{
+ "id": "lamina",
+ "nome": "Lâmina",
+ "desc": "Dez lâminas direcionais.",
+ "n": 10,
+ "aro": 18,
+ "tala": 7.5,
+ "et": 40,
+ "furos": [
+  5,
+  108
+ ],
+ "cubo": 63.4,
+ "concavidade": 0.028,
+ "perfil": 1.5,
+ "espessura": 0.03,
+ "saida": 0.14,
+ "arredonda": 0.003,
+ "fusao": 0.004,
+ "chanfro": 0.0018,
+ "cubo_r": 0.19,
+ "curva": 20,
+ "tracos": [
+  {
+   "p": [
+    [
+     0.15,
+     0
+    ],
+    [
+     0.6,
+     0
+    ],
+    [
+     0.985,
+     0
+    ]
+   ],
+   "w": [
+    0.085,
+    0.085,
+    0.125
+   ],
+   "vinco": 0.2
+  }
+ ],
+ "anel": {
+  "larg": 0.04,
+  "desce": 0.004,
+  "esp": 0.012
+ },
+ "calota": {
+  "r": 0.0285,
+  "letra": "P"
+ },
+ "parafuso": {
+  "cor": "metal_dark",
+  "oco": 1
+ },
+ "main": "rim_face",
+ "pneu": [
+  225,
+  45,
+  "sport"
+ ],
+ "freio": [
+  0.312,
+  0.026
+ ],
+ "publica": {
+  "brand": "Roda Viva",
+  "bolt": [
+   "5x98",
+   "5x100",
+   "5x110",
+   "5x114.3"
+  ],
+  "quality": 0.88,
+  "life": 1.0,
+  "level": 1,
+  "sizes": [
+   {
+    "rim": 16,
+    "width": 6.5,
+    "price": 3300,
+    "rim_mass": 9.4
+   },
+   {
+    "rim": 17,
+    "width": 7.0,
+    "price": 3900,
+    "rim_mass": 10.4
+   },
+   {
+    "rim": 18,
+    "width": 7.5,
+    "id": "wheels_18",
+    "price": 4800,
+    "rim_mass": 11.6
+   },
+   {
+    "rim": 19,
+    "width": 8.0,
+    "price": 6200,
+    "rim_mass": 13.0
+   }
+  ]
+ }
+}

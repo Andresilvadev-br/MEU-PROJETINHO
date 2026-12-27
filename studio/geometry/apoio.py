@@ -60,8 +60,21 @@ def both(k, node, mat, *ms):
 def oriented_box(p, n, up, half, r=.004):
     n = n / np.linalg.norm(n); t = np.cross(up, n); t /= np.linalg.norm(t); w = np.cross(n, t); b = rbox((0, 0, 0), half, r); R = np.stack([n, t, w], 1)
     return Mesh(b.v @ R.T + p, b.f, b.n @ R.T)
-def recess(m, depth):
-    """Fundo recuado com paredes, para grades e nichos de farol."""
+def recess(m, depth, duplo=False):
+    """Fundo recuado com paredes, para grades e nichos de farol. duplo: fechado também visto por trás (lanterna na borda da tampa)."""
     s = Mesh(m.v, m.f, m.n); B_ = boundary(s); back = offset(s, -depth); ids = np.unique(B_); mp = np.full(len(s.v), -1); mp[ids] = np.arange(len(ids)); n = len(ids)
     v = np.r_[s.v[ids], back.v[ids]]; a, b = mp[B_[:, 0]], mp[B_[:, 1]]; w = autonormal(v, np.r_[np.c_[a, b, b + n], np.c_[a, b + n, a + n]], 40)
-    return back, w
+    return (merge(back, reverse(back)), merge(w, reverse(w))) if duplo else (back, w)
+def macia(m, F, r=.013):
+    """Normal tirada da superfície exata em volta de cada ponto (média num disco de raio r). Não depende dos triângulos:
+    a quina suave fica com vários pontos de largura e o reflexo corre contínuo em vez de fazer zigue-zague."""
+    if not len(m.f): return m
+    a = np.cross(m.n, np.where(np.abs(m.n[:, :1]) < .8, [[1., 0, 0]], [[0, 1., 0]])); a /= np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-9); b = np.cross(m.n, a); q = m.n * .5
+    for k, (raio, peso) in ((6, (r, 1.)), (4, (r * .5, 1.2))):
+        for t in np.arange(k) * 2 * np.pi / k: q = q + peso * normals(F, m.v + raio * (np.cos(t) * a + np.sin(t) * b))
+    q[np.abs(m.v[:, 1]) < 1e-6, 1] = 0; q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9); return Mesh(m.v, m.f, np.where((q * m.n).sum(1, keepdims=True) > .2, q, m.n))
+def aba(m, perto, d0=.008, d1=.056):
+    """Dobra funda da chapa na borda de um vão, dos dois lados: fecha a fresta entre o painel e o batente."""
+    B_ = boundary(m); q = perto(*m.v.T); B_ = B_[(np.abs(q[B_]) < .010).all(1)]
+    if not len(B_): return None
+    i = np.unique(B_); mp = np.full(len(m.v), -1); mp[i] = np.arange(len(i)); n = len(i); a, b = mp[B_[:, 0]], mp[B_[:, 1]]; w = autonormal(np.r_[m.v[i] - m.n[i] * d0, m.v[i] - m.n[i] * d1], np.r_[np.c_[a, b, b + n], np.c_[a, b + n, a + n]], 60); return merge(w, reverse(w))

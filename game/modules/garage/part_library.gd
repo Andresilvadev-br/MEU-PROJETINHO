@@ -1,7 +1,7 @@
 class_name PartLibrary
 extends RefCounted
 ## Peças em pastas: uma peça nova é uma pasta nova, sem mexer em código.
-##   res://parts/wheels/<modelo>    desenho da roda; serve para todos os aros da ficha
+##   res://parts/wheels/<modelo>    desenho da roda; um arquivo por medida, feitos no Wheel Studio
 ##   res://parts/tires/<linha>      composto do pneu; a malha é montada pela medida
 ##   res://parts/seats, steering    servem em qualquer carro que tenha o ponto de montagem
 ##   res://vehicles/<carro>/kits    aerodinâmica e para-choques daquele carro
@@ -46,6 +46,15 @@ static func mesh_scene(p: Dictionary) -> PackedScene:
 	return load("%s/%s" % [p.dir, p.get("model", "model.glb")])
 
 
+## Roda na medida exata: cada aro e tala tem o próprio arquivo, nada é esticado.
+static func rim_scene(design: Dictionary, size: Dictionary) -> PackedScene:
+	for z in design.sizes:
+		if is_equal_approx(z.rim, size.rim) and is_equal_approx(z.width, size.width):
+			return mesh_scene({"dir": design.dir, "model": z.model})
+	push_error("%s: sem roda na medida %dx%.1f" % [design.dir, size.rim, size.width])
+	return mesh_scene({"dir": design.dir, "model": design.sizes[0].model})
+
+
 ## Acrescenta às opções do carro os bancos, volantes e kits encontrados nas pastas.
 static func extend(pkg: VehiclePackage) -> void:
 	pkg.extras = {}
@@ -67,12 +76,11 @@ static func catalog_parts() -> Array:
 			var q := _part(w, z, "wheels", z.get("id", "wheels_%s_%d_%s" % [w.id, z.rim, t.replace(",", "")]))
 			q.name = "Rodas %s %d\"" % [w.name, z.rim]
 			q.desc = "%s %dx%s." % [w.desc, z.rim, t]
-			q.provides = {"rim": float(z.rim), "width": float(z.width), "design": w.id}
+			q.provides = {"rim": float(z.rim), "width": float(z.width), "design": w.id, "offset": float(z.get("offset", w.get("offset", 40)))}
 			q.fits = {"bolt": w.bolt}
 			q.visual = {"rim": w.id}
-			if z.has("wheel_mass"):
-				q.set = {"tire.wheel_mass_kg": float(z.wheel_mass)}
-				q.mass = z.get("mass", (float(z.wheel_mass) - 20.5) * 4.0)
+			q.set = {"tire.rim_mass_kg": float(z.rim_mass)}
+			q.mass = float(z.rim_mass) * 4.0            # massa do jogo de rodas; o catálogo de cada carro desconta a de série
 			out.append(q)
 	for l in all("tires"):
 		for z in l.sizes:
@@ -84,7 +92,7 @@ static func catalog_parts() -> Array:
 			q.name = "Pneus %s %s" % [z.size, String(l.name).to_lower()]
 			q.desc = l.desc
 			q.price = z.get("price", l.price + (m.rim - 16) * 350 + (m.width - 205) * 20)
-			q.mass = (m.width - 205) * 0.03
+			q.mass = TireMesh.massa(m.width, m.aspect, m.rim) * 4.0
 			q.provides = {"rim": float(m.rim), "width": float(m.width), "aspect": float(m.aspect), "line": l.id}
 			q.set = {"tire.width_mm": m.width, "tire.aspect": m.aspect, "tire.rim_in": m.rim, "tire.mu": z.get("mu", l.mu), "tire.rolling_coef": z.get("rolling", l.rolling)}
 			q.mul = z.get("mul", l.mul)

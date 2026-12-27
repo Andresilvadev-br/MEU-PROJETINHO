@@ -48,6 +48,15 @@ static func select(pkg: VehiclePackage) -> void:
 	if not own.is_empty():
 		_data.parts = _data.parts.map(func(p): return _overlay(p.duplicate(true), own[p.id]) if own.has(p.id) else p)
 	_index()
+	for slot in ["wheels", "tires"]:                            # peso mostrado = diferença para o conjunto de fábrica deste carro
+		var de_serie: float = _by_id.get(pkg.manifest.get("stock_build", {}).get(slot, ""), {}).get("mass", 0.0)
+		_data.parts = _data.parts.map(func(p):
+			if p.slot != slot:
+				return p
+			var q: Dictionary = p.duplicate()
+			q.mass = snappedf(p.mass - de_serie, 0.1)
+			return q)
+	_index()
 
 
 static func _adapt(p: Dictionary, f: Dictionary) -> Dictionary:

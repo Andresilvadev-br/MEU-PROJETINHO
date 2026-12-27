@@ -9,7 +9,7 @@ const BUSES := ["Motor", "Cabine", "Efeitos", "Multimidia", "Interface"]
 const DEFAULTS := {
 	"torque_unit": "kgfm", "quality": "alto", "vsync": true, "fps_limit": 0, "scale": 1.0, "fullscreen": false, "show_fps": false,
 	"volume": {"Master": 0.9, "Motor": 0.9, "Cabine": 0.8, "Efeitos": 0.8, "Multimidia": 0.6, "Interface": 0.6},
-	"eq": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fov": 62.0, "mouse": 1.0, "invert_y": false, "start_help": true,
+	"eq": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fov": 62.0, "mouse": 1.0, "invert_y": false, "start_help": true, "updates": true,
 }
 var settings := DEFAULTS.duplicate(true)
 var garage := {}               ## id do veículo -> estado salvo
@@ -18,13 +18,16 @@ var bindings := {}
 var SAVE := "user://garagem.json"
 var _dirty := false
 var _sfx := {}
+var atualizador := Atualizador.new()
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--roteiro="):           # testes automáticos nunca tocam na garagem do jogador
 			SAVE = "user://garagem_teste.json"
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+			if not " --trocar=" in " " + " ".join(OS.get_cmdline_user_args()):
+				for f in [SAVE, SAVE + ".anterior"]:
+					DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	_setup_buses()
 	_setup_input()
 	load_state()
@@ -34,6 +37,7 @@ func _ready() -> void:
 	if not vehicle_id in VehiclePackage.list_ids():
 		vehicle_id = VehiclePackage.list_ids()[0]
 	apply_settings()
+	add_child(atualizador)
 	var t := Timer.new()
 	t.wait_time = 5.0
 	t.timeout.connect(func(): if _dirty: save_state())

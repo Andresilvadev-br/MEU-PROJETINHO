@@ -15,7 +15,7 @@ def volante(sport):
         o = curve([(.086, .034), (.124, .0355), (.166, .030), (.176, .012), (.160, -.012), (.130, -.024), (.092, -.026)], 6); tr.append(sweep(np.c_[np.full(len(o), X0), s * o[:, 0], o[:, 1]], .0030, 8)); o = curve([(.050, -.066), (.045, -.110), (.040, -.150)], 6); tr.append(sweep(np.c_[np.full(len(o), X0 - .001), s * o[:, 0], o[:, 1]], .0046, 8))
         for yy, zz, w_ in ((.108, .018, .012), (.134, .018, .010), (.156, .016, .008), (.108, -.002, .012), (.134, -.002, .010), (.155, -.001, .008)): b.append(rbox((-.0112, s * yy, zz), (.0022, w_, .0076), .0018, 2))
     o = curve([(-.040, -.150), (-.024, -.160), (.024, -.160), (.040, -.150)], 6); tr.append(sweep(np.c_[np.full(len(o), X0 - .001), o], .0046, 8)); k["trim_silver"] = merge(*tr); k["dash_accent"] = merge(*b)
-    k["gloss_black"] = rbox((.0115, 0, .008), (.0022, .034, .0098), .0018, 2); q = np.array([(.030, .0118), (-.030, .0118), (-.036, .006), (-.036, -.006), (-.030, -.0118), (.030, -.0118), (.036, -.006), (.036, .006)]); k["emblem"] = sweep(np.c_[np.full(8, .0135), q[:, 0], q[:, 1] + .008], .0018, 6, closed=True, caps=False)
+    k["gloss_black"] = rbox((.0138, 0, .008), (.0022, .034, .0098), .0018, 2); q = np.array([(.030, .0118), (-.030, .0118), (-.036, .006), (-.036, -.006), (-.030, -.0118), (.030, -.0118), (.036, -.006), (.036, .006)]); k["emblem"] = merge(sweep(np.c_[np.full(8, .0146), q[:, 0], q[:, 1] + .008], .0018, 6, closed=True, caps=False), letras("JIPE", .0118, .0164, .008, .0011, 1.25))
     if sport: k["stitch_light"] = sweep(path[[94, 95, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 
@@ -77,8 +77,7 @@ def painel(k):
     k.add("console", "dash_accent", *[rbox((2.040, s * yy, .7715), (.011, .0125, .0030), .002, 2) for s in (1, -1) for yy in (.043, .073)]); [k.add("console", "chrome", xform(lathe([(.037, 0), (.0385, .0022), (.0415, 0)], 40, "z"), (2.145, yy, .7640))) for yy in (.043, -.043)]
     # ---------- volante, coluna e hastes
     tilt = 24; piv = np.array([1.800, DY, 1.056]); ax = np.array([np.cos(np.radians(tilt)), 0, np.sin(np.radians(tilt))])
+    poe_volante(k, volante, piv, tilt, ("emblem", "gloss_black"))
     for nm, sp in (("steering", False), ("steering_sport", True)):
-        k.node(nm, piv, axis=[float(a) for a in ax])
-        for mt, m in volante(sp).items(): k.add(nm, mt, xform(xform(m, rot=("y", -tilt)), piv))
         for s in (1, -1): k.add(nm, "alu" if sp else "trim_silver", xform(xform(mesh(lambda x, y, z: smax(box(x, y, z, (-.050, s * .122, .034), (.0030, .017, .044), .003), -(np.hypot(y - s * .098, z + .03) - .035), .004), (-.06, min(s * .08, s * .165), -.03), (-.04, max(s * .08, s * .165), .09), .004), rot=("y", -tilt)), piv))
     coluna(k, piv, ax); pedais(k)

@@ -1,0 +1,115 @@
+{
+ "id": "ypsilon",
+ "nome": "Ypsilon forjada",
+ "desc": "Sete raios em Y, forjada e leve.",
+ "n": 7,
+ "aro": 18,
+ "tala": 8.0,
+ "et": 38,
+ "furos": [
+  5,
+  108
+ ],
+ "cubo": 63.4,
+ "concavidade": 0.038,
+ "perfil": 1.8,
+ "espessura": 0.024,
+ "saida": 0.1,
+ "arredonda": 0.0045,
+ "fusao": 0.005,
+ "fusao2": 0.008,
+ "chanfro": 0.0018,
+ "cubo_r": 0.19,
+ "face": "rim_satin",
+ "fundo": "rim_satin",
+ "main": "rim_satin",
+ "tracos": [
+  {
+   "p": [
+    [
+     0.15,
+     0
+    ],
+    [
+     0.52,
+     0
+    ]
+   ],
+   "w": [
+    0.085,
+    0.075
+   ]
+  },
+  {
+   "p": [
+    [
+     0.5,
+     0.012
+    ],
+    [
+     0.9598,
+     0.2216
+    ]
+   ],
+   "w": [
+    0.062,
+    0.075
+   ],
+   "espelho": 1
+  }
+ ],
+ "anel": {
+  "larg": 0.035,
+  "desce": 0.003,
+  "esp": 0.01
+ },
+ "calota": {
+  "r": 0.0285,
+  "letra": "P"
+ },
+ "parafuso": {
+  "cor": "chrome"
+ },
+ "pneu": [
+  245,
+  45,
+  "semislick"
+ ],
+ "freio": [
+  0.345,
+  0.03
+ ],
+ "publica": {
+  "brand": "Roda Viva",
+  "bolt": [
+   "5x98",
+   "5x100",
+   "5x110",
+   "5x114.3"
+  ],
+  "quality": 0.95,
+  "life": 1.2,
+  "level": 3,
+  "sizes": [
+   {
+    "rim": 17,
+    "width": 7.5,
+    "price": 11200,
+    "rim_mass": 7.3
+   },
+   {
+    "rim": 18,
+    "width": 8.0,
+    "id": "wheels_18f",
+    "price": 13500,
+    "rim_mass": 8.2
+   },
+   {
+    "rim": 19,
+    "width": 8.5,
+    "price": 16400,
+    "rim_mass": 9.4
+   }
+  ]
+ }
+}

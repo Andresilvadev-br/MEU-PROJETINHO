@@ -1,0 +1,118 @@
+{
+ "id": "original",
+ "nome": "Originais",
+ "desc": "Cinco lâminas duplas com vinco, face diamantada e fundo preto.",
+ "carro": "wolks_tairus_200tsi",
+ "n": 5,
+ "aro": 17,
+ "tala": 6.5,
+ "et": 40,
+ "furos": [
+  5,
+  100
+ ],
+ "cubo": 57.1,
+ "concavidade": 0.019,
+ "perfil": 1.3,
+ "espessura": 0.032,
+ "saida": 0.16,
+ "arredonda": 0.0035,
+ "fusao": 0.0025,
+ "chanfro": 0.0016,
+ "cubo_r": 0.18,
+ "tracos": [
+  {
+   "p": [
+    [
+     0.17,
+     0
+    ],
+    [
+     0.6,
+     0
+    ],
+    [
+     0.985,
+     0
+    ]
+   ],
+   "w": [
+    0.09,
+    0.205,
+    0.295
+   ],
+   "vinco": 0.16
+  },
+  {
+   "p": [
+    [
+     0.49,
+     0.13
+    ],
+    [
+     0.66,
+     0.24
+    ],
+    [
+     0.8776,
+     0.4472
+    ]
+   ],
+   "w": [
+    0.1,
+    0.185,
+    0.255
+   ],
+   "vinco": 0.16,
+   "alt": -0.004
+  }
+ ],
+ "anel": {
+  "larg": 0.045,
+  "desce": 0.006,
+  "esp": 0.012
+ },
+ "calota": {
+  "r": 0.0285,
+  "letra": "W"
+ },
+ "parafuso": {
+  "cor": "metal_dark",
+  "oco": 1
+ },
+ "publica": {
+  "brand": "Original",
+  "bolt": [
+   "5x100"
+  ],
+  "quality": 0.8,
+  "life": 1.0,
+  "level": 0,
+  "sizes": [
+   {
+    "rim": 16,
+    "width": 6.0,
+    "price": 1900,
+    "offset": 40,
+    "rim_mass": 9.6
+   },
+   {
+    "rim": 17,
+    "width": 6.5,
+    "id": "wheels_17",
+    "price": 0,
+    "rim_mass": 11.2
+   }
+  ]
+ },
+ "main": "rim_face",
+ "pneu": [
+  205,
+  55,
+  "touring"
+ ],
+ "freio": [
+  0.276,
+  0.024
+ ]
+}

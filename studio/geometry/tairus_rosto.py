@@ -13,7 +13,7 @@ def rosto(k, P):
     back, wall = recess(P["lens_drl"], .010); both(k, "bumper_f", "clad", back, wall); both(k, "bumper_f", "black", strip([(1.000, .400), (1.030, .400)], [(.965, .596), (1.000, .604)], depth=.008, thick=.004, n=16))
     # ---------- lanternas ligadas por uma faixa preta com o emblema
     t_in, t_out = split(P["lens_tail"], lambda x, y, z: np.abs(y) - (.6135 - .152 * (z - .893)), body, .0036); t_mid, t_in = cut(t_in, lambda x, y, z: np.abs(y) - .335, body); k.add("tailgate", "gloss_black", mirror(hem(t_mid, .010)))
-    for nd, m in (("tailgate", t_in), ("body", t_out)): back, wall = recess(m, .038); both(k, nd, "lamp_dark", back, wall); both(k, nd, "lens_red", hem(m, .006))
+    for nd, m in (("tailgate", t_in), ("body", t_out)): back, wall = recess(m, .038, True); both(k, nd, "lamp_dark", back, wall); both(k, nd, "lens_red", hem(m, .006))
     us = lambda z: float(.6135 - .152 * (z - .893) + L - rear_y(np.array([.6135 - .152 * (z - .893)]), np.array([z]))[0, 0])      # onde fica a divisa da tampa
     B2 = lambda *a, mat="light_tail": both(k, "body", mat, tile(*a)); G2 = lambda *a: both(k, "tailgate", "light_tail", tile(*a))
     c = us(1.034); B2((c + .012, 1.185), (c + .012, 1.200), 1.028, 1.037); G2((.590, c - .012), (.560, c - .012), 1.028, 1.041)
@@ -21,9 +21,9 @@ def rosto(k, P):
     sl = lambda z: .985 + .95 * (1.012 - z); c += .012                                                                       # "C" inclinado do freio, com seta e ré
     B2((c, sl(.990)), (c, sl(1.012)), .990, 1.012, mat="light_brake"); both(k, "body", "light_brake", tile((sl(.940) - .048, sl(.940)), (sl(.990) - .048, sl(.990)), .940, .990, n=8)); B2((c, sl(.940) - .066), (c, sl(.952) - .066), .940, .952, mat="light_brake")
     B2((c, sl(.960) - .066), (c, sl(.980) - .066), .960, .980, mat="light_turn"); B2((c, 1.075), (c, 1.060), .912, .926, mat="light_reverse")
-    uu = np.r_[np.linspace(0, .90, 50), .930]; q = rear_pt(uu, np.interp(uu, [0, .25, .65, .93], [.551, .549, .545, .537]), .004); both(k, "bumper_r", "trim_silver", sweep(q, .0046, 8))      # friso do para-choque
-    fr = curve([(.700, .543), (.755, .490), (.800, .474), (.930, .474), (.978, .484), (.982, .506), (.955, .530), (.915, .538)], 6); both(k, "bumper_r", "trim_silver", sweep(rear_pt(fr[:, 0], fr[:, 1], .003), .0046, 8))        # moldura do refletor
-    both(k, "bumper_r", "lens_red", tile((.770, .950), (.722, .925), .496, .528, depth=-.004, thick=.008))
+    uu = np.r_[np.linspace(0, .90, 50), .930]; q = rear_pt(uu, np.interp(uu, [0, .25, .65, .93], [.551, .549, .545, .537]), .0065); both(k, "bumper_r", "trim_silver", sweep(q, .0046, 8))      # friso do para-choque
+    fr = curve([(.700, .543), (.755, .490), (.800, .474), (.930, .474), (.978, .484), (.982, .506), (.955, .530), (.915, .538)], 6); both(k, "bumper_r", "trim_silver", sweep(rear_pt(fr[:, 0], fr[:, 1], .0060), .0046, 8))        # moldura do refletor
+    both(k, "bumper_r", "lens_red", tile((.770, .950), (.722, .925), .496, .528, depth=-.0072, thick=.010))
     # ---------- grades: colmeia de verdade, em relevo
     mm = lambda m: mirror(m, False)
     back, wall = recess(P["open_grille"], .040); k.add("bumper_f", "black", mm(back), mm(wall))
@@ -77,6 +77,6 @@ def rosto(k, P):
 def escape(k):
     pipe = [(1.30, .06, .205), (1.7, .05, .200), (2.6, .05, .200), (3.0, .12, .225), (3.35, .16, .265), (3.62, .10, .285)]
     k.add("exhaust_line", "exhaust", sweep(curve(pipe, 8), .027, 14), sweep([(1.9, .05, .205), (2.25, .05, .205)], .065, 20)); k.add("exhaust_line", "exhaust", mesh(lambda x, y, z: box(x, y, z, (3.86, .0, .330), (.105, .30, .070), .055), (3.7, -.35, .22), (4.0, .35, .44), .012))
-    tips = {"exhaust_stock": [(.52, .024)], "exhaust_dual": [(.50, .036), (-.50, .036)], "exhaust_quad": [(.545, .034), (.455, .034), (-.545, .034), (-.455, .034)]}
+    tips = {"exhaust_stock": [(.44, .024)], "exhaust_dual": [(.50, .036), (-.50, .036)], "exhaust_quad": [(.545, .034), (.455, .034), (-.545, .034), (-.455, .034)]}
     for nm, l in tips.items():
-        for y, r in l: k.add(nm, "chrome", xform(lathe([(r - .004, -.13), (r, -.128), (r, -.004), (r - .002, 0), (r - .006, -.004), (r - .007, -.12)], 32, "x"), (4.190 if nm != "exhaust_stock" else 4.150, y, .318 if nm != "exhaust_stock" else .285))); k.add(nm, "exhaust", sweep([(3.93, y * .55, .325), (4.07, y, .318 if nm != "exhaust_stock" else .29)], r * .8, 12))
+        for y, r in l: k.add(nm, "chrome", xform(lathe([(r - .004, -.13), (r, -.128), (r, -.004), (r - .002, 0), (r - .006, -.004), (r - .007, -.12)], 32, "x"), (4.190 if nm != "exhaust_stock" else 3.900, y, .318 if nm != "exhaust_stock" else .236))); k.add(nm, "exhaust", sweep([(3.93, y * .55, .325), (4.07, y, .318)] if nm != "exhaust_stock" else curve([(3.70, y * .60, .300), (3.76, y * .85, .262), (3.81, y, .238), (3.85, y, .236)], 6), r * .8, 12))

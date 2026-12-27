@@ -277,6 +277,60 @@ func _custoultra() -> void:
 	_end()
 
 
+## Fotos bem próximas dos pontos onde costuma sobrar defeito: volante, borda da tampa, forro da coluna, ponteira e arcos.
+func _detalhe() -> void:
+	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car
+	main.enter("dyno"); main.hud.visible = false
+	main.s.ignition = Session.IGN_ON
+	var c := Camera3D.new(); c.near = 0.02; main.add_child(c)
+	var see := func(nome: String, p: Vector3, t: Vector3, fov := 45.0) -> void:
+		cam.set_process(false); c.current = true; c.fov = fov; c.position = p; c.look_at(t)
+		await shot(nome, 22)
+	var st: Node3D = car.find_child("steering", true, false); var o := st.global_position
+	await see.call("volante", o + Vector3(0, .16, .42), o, 45.0)
+	main.s.state.custom = {"steering": "borboletas"}; main.s.custom_changed.emit()
+	await see.call("volante_esp", o + Vector3(0, .16, .42), o, 45.0)
+	main.s.state.custom = {}; main.s.custom_changed.emit()
+	await see.call("ponteira", Vector3(-1.1, .30, 2.75), Vector3(-.45, .30, 2.0), 40.0)
+	await see.call("ponteira_perto", Vector3(-.75, .22, 2.6), Vector3(-.5, .28, 2.0), 35.0)
+	await see.call("arco_t", Vector3(-1.75, .75, 1.35), Vector3(-.85, .55, 1.3), 45.0)
+	await see.call("tampa_f", Vector3(-1.35, 1.35, 2.75), Vector3(-.55, 1.0, 1.9), 45.0)
+	car.goal["tailgate"] = 1.0
+	await get_tree().create_timer(1.8).timeout
+	await see.call("tampa_a", Vector3(-1.2, 1.5, 3.1), Vector3(-.3, 1.25, 1.9), 55.0)
+	await see.call("forro_e", Vector3(.25, 1.15, 2.45), Vector3(-.6, 1.0, 1.35), 60.0)
+	await see.call("forro_d", Vector3(-.25, 1.15, 2.45), Vector3(.6, 1.0, 1.35), 60.0)
+	_end()
+
+
+## Rodas e pneus de perto, parados e girando no rolo.
+func _rodas() -> void:
+	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car
+	main.enter("dyno"); main.hud.visible = false
+	main.s.ignition = Session.IGN_ON
+	var c := Camera3D.new(); c.near = 0.02; main.add_child(c)
+	var see := func(nome: String, w: int, p: Vector3, t: Vector3, fov: float) -> void:
+		var o: Vector3 = car.wheels[w][0].global_position
+		cam.set_process(false); c.current = true; c.fov = fov; c.position = o + p; c.look_at(o + t)
+		await shot(nome, 22)
+	await see.call("lado", 0, Vector3(-1.45, .10, 0), Vector3.ZERO, 32.0)
+	await see.call("tq", 0, Vector3(-1.25, .28, -.72), Vector3(0, .02, 0), 32.0)
+	await see.call("perto", 0, Vector3(-.62, .12, .22), Vector3(-.05, .02, .02), 38.0)
+	await see.call("pneu", 0, Vector3(-.50, .30, -.62), Vector3(-.10, .16, -.16), 32.0)
+	await see.call("letras", 0, Vector3(-.60, .34, .06), Vector3(-.08, .25, .02), 26.0)
+	await see.call("tras", 2, Vector3(-1.25, .22, .72), Vector3(0, .02, 0), 32.0)
+	await see.call("carro", 0, Vector3(-3.4, .55, -1.6), Vector3(.3, .35, 1.1), 42.0)
+	main.s.start_engine()
+	await get_tree().create_timer(2.5).timeout
+	main.s.select(Gearbox.Sel.D); main.hud.hold_throttle = 0.35
+	await get_tree().create_timer(4.0).timeout
+	check("roda girando a %.0f km/h" % (main.s.speed() * 3.6), main.s.speed() > 3.0)
+	await see.call("girando_a", 0, Vector3(-1.25, .28, -.72), Vector3(0, .02, 0), 32.0)
+	await see.call("girando_b", 0, Vector3(-1.45, .10, 0), Vector3.ZERO, 32.0)
+	main.hud.hold_throttle = 0.0
+	_end()
+
+
 ## Fotos de perto para achar defeito: frente, traseira, cabine, bancos e motor.
 func _perto() -> void:
 	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car
@@ -323,3 +377,28 @@ func _troca() -> void:
 	var bs: Array = main.menu.find_children("*", "Button", true, false).filter(func(b): return b.text == "Escolher" and b.is_visible_in_tree())
 	check("botões Escolher", bs.size() == VehiclePackage.list_ids().size() - 1)
 	bs[Array(VehiclePackage.list_ids()).filter(func(i): return i != App.vehicle_id).find(left[0])].pressed.emit()
+
+
+## Atualização no jogo instalado, contra o servidor de teste: avisa, baixa, reabre na versão nova e mantém a garagem.
+func _atualiza() -> void:
+	var a := App.atualizador
+	if a.acabou_de_atualizar:
+		await _until(func(): return a.trocou or a.estado == Atualizador.ERRO, 60.0)
+		await get_tree().create_timer(3.0).timeout
+		await shot("d_pronto", 20)
+		check("reabriu na %s" % Atualizador.versao(), a.trocou)
+		check("garagem e ajustes continuam", is_equal_approx(App.settings.fov, 71.0))
+		_end(); return
+	await _until(func(): return a.estado in [Atualizador.DISPONIVEL, Atualizador.ERRO, Atualizador.PARADO], 60.0)
+	await shot("a_aviso", 20)
+	print("versão %s, estado %d, %.1f MB a baixar, erro: %s" % [Atualizador.versao(), a.estado, a.baixar_mb, a.erro])
+	if a.estado != Atualizador.DISPONIVEL:
+		_end(); return
+	App.settings.fov = 71.0; App.save_state()
+	check("botão Atualizar agora", _click_button("Atualizar agora"))
+	await _until(func(): return a.pct > .3 or a.estado != Atualizador.BAIXANDO, 60.0)
+	await shot("b_baixando", 1)
+	await _until(func(): return a.estado == Atualizador.ERRO, 180.0)          # dando certo, o jogo fecha antes disso
+	await shot("c_erro", 20)
+	print("erro: ", a.erro)
+	_end()

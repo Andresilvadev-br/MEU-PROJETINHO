@@ -35,7 +35,7 @@ def rosto(k, P):
     # ---------- lanternas com luz em "C", partidas na divisa da tampa
     t_in, t_out = split(P["lens_tail"], lambda x, y, z: np.abs(y) - np.interp(z, [.98, 1.08, 1.18], [.600, .604, .606]), body, .0036)
     for nd, m in (("tailgate", t_in), ("body", t_out)):
-        back, wall = recess(m, .034); both(k, nd, "lamp_dark", back, wall); red, clr = cut(m, lambda x, y, z: z - 1.112, body); both(k, nd, "lens_red", hem(red, .004)); both(k, nd, "lens_clear", hem(clr, .004)); 
+        back, wall = recess(m, .034, True); both(k, nd, "lamp_dark", back, wall); red, clr = cut(m, lambda x, y, z: z - 1.112, body); both(k, nd, "lens_red", hem(red, .004)); both(k, nd, "lens_clear", hem(clr, .004)); 
     R2 = lambda nd, mat, pb, pt, d=.010, n=24: both(k, nd, mat, strip(pb, pt, fn=rear_pt, depth=d, n=n)); w = .012
     R2("body", "light_tail", [T_((.613, 1.046)), T_((.70, 1.044)), TS((4.10, 1.046)), TS((4.050, 1.060))], [T_((.613, 1.060)), T_((.70, 1.058)), TS((4.10, 1.060)), TS((4.062, 1.070))]); R2("body", "light_tail", [TS((4.062, 1.052)), TS((4.046, 1.066))], [TS((3.990, 1.146)), TS((3.975, 1.140))], n=18)
     R2("tailgate", "light_tail", [T_((.597, 1.052)), T_((.52, 1.056)), T_((.490, 1.064))], [T_((.597, 1.066)), T_((.52, 1.070)), T_((.497, 1.078))]); R2("tailgate", "light_tail", [T_((.503, 1.060)), T_((.484, 1.066))], [T_((.448, 1.150)), T_((.434, 1.144))], n=16)

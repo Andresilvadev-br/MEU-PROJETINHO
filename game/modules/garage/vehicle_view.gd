@@ -30,6 +30,7 @@ var _base := {}
 var _dome: OmniLight3D
 var _plate_tris := 0
 var _rim_drop := 0.0
+var _rim_main := "rim_face"      ## material principal do desenho de roda montado
 var _rgb := false
 
 
@@ -86,6 +87,7 @@ func _build_wheels() -> void:
 		st.add_child(side)
 		side.add_child(spin)
 		side.add_child(fixed)
+		fixed.rotation.z = PI if left else 0.0      # pinça sempre atrás do eixo, nos dois lados
 		wheels.append([st, spin, fixed, -1.0 if left else 1.0])
 
 
@@ -98,16 +100,12 @@ func _wheel_part(key: String) -> MeshInstance3D:
 	return m
 
 
-func _tire(t: Dictionary) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	m.mesh = TireMesh.build(t.width, t.aspect, t.rim, PartLibrary.find("tires", t.line).get("tread", "touring"))
-	m.material_override = _mat("rubber")
-	return m
+func _tire(t: Dictionary, tala: float) -> Node3D:
+	return TireMesh.node(t.width, t.aspect, t.rim, tala, PartLibrary.find("tires", t.line), _mat("rubber"))
 
 
-## O desenho da roda é esticado para o aro e a tala escolhidos.
 func _rim(design: Dictionary, size: Dictionary) -> Node3D:
-	var n: Node3D = PartLibrary.mesh_scene(design).instantiate()
+	var n: Node3D = PartLibrary.rim_scene(design, size).instantiate()
 	MaterialLib.apply(n, mats)
 	var out := Node3D.new()
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
@@ -116,8 +114,6 @@ func _rim(design: Dictionary, size: Dictionary) -> Node3D:
 		m.transform = Transform3D.IDENTITY
 		out.add_child(m)
 	n.free()
-	var k: float = size.rim / design.model_rim
-	out.scale = Vector3(k, k, size.width / design.model_width)
 	return out
 
 
@@ -205,16 +201,36 @@ func set_build(build: Dictionary, resolved: Dictionary) -> void:
 	for i in 4:
 		for c in wheels[i][1].get_children() + wheels[i][2].get_children():
 			c.queue_free()
-		wheels[i][1].add_child(_tire(t))
-		wheels[i][1].add_child(_rim(design, wp))
+		for n: Node3D in [_tire(t, wp.width), _rim(design, wp)]:
+			n.position.z = -resolved.chassis.get("wheel_shift", 0.0)      # a roda encosta no cubo; o offset diz quanto ela sai
+			wheels[i][1].add_child(n)
 		wheels[i][1].add_child(_wheel_part("disc_" + (br if i < 2 else "rear")))
 		wheels[i][2].add_child(_wheel_part("caliper_" + (br if i < 2 else "rear")))
+	_rim_main = design.get("main", "rim_face")
+	_rim_color()
 	_rim_drop = resolved.chassis.get("ride_drop", 0.0)
 	var r: float = resolved.tire.rim_in * 0.0127 + resolved.tire.width_mm * resolved.tire.aspect * 1e-5
 	for i in 4:
 		wheels[i][0].position.y = r
 	if t.is_empty():
 		push_error("Pneu sem medidas no catálogo: " + build.tires)
+
+
+## "De fábrica" mantém o acabamento do desenho; qualquer outra cor pinta a parte principal da roda.
+func _rim_color() -> void:
+	if custom.is_empty():
+		return
+	for k: String in ["rim_face", "rim_satin", "rim_silver", "rim_matte", "rim_black", "rim_chrome"]:
+		if not mats.has(k) and k != _rim_main:
+			continue
+		var m := _mat(k)
+		if not m.has_meta("cor"):
+			m.set_meta("cor", m.get("shader_parameter/albedo_color") if m is ShaderMaterial else m.albedo_color)
+		var c: Color = m.get_meta("cor") if k != _rim_main or str(custom.rim_color) == "original" else opt_color("rim_color")
+		if m is ShaderMaterial:
+			m.set_shader_parameter("albedo_color", c)
+		else:
+			m.albedo_color = c
 
 
 func opt_color(key: String, idx := 1) -> Color:
@@ -256,7 +272,7 @@ func set_custom(c: Dictionary) -> void:
 		roof = mats.roof_carbon
 	_swap("body", "roof_paint", roof)
 	_mat("jamb").albedo_color = opt_color("paint").darkened(0.25)
-	_mat("rim_face").albedo_color = opt_color("rim_color")
+	_rim_color()
 	_mat("caliper").albedo_color = opt_color("caliper")
 	var a: float = pkg.customization.options.tint.values[custom.tint][1]
 	_mat("glass_side").albedo_color.a = a

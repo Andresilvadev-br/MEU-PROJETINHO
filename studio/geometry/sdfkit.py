@@ -180,6 +180,9 @@ def hem(m, depth=0.012, radius=0.0016):
     d = m.v[B[:, 1]] - m.v[B[:, 0]]; o = np.cross(d, m.n[B[:, 0]])
     np.add.at(out, mp[B[:, 0]], o); np.add.at(out, mp[B[:, 1]], o)
     n = m.n[ids]; out -= (out * n).sum(1, keepdims=True) * n
+    for _ in range(4):                                  # a direção de cada ponto acompanha a dos vizinhos: aresta curtinha do corte não entorta mais a dobra
+        s = out * .5; a, b = mp[B[:, 0]], mp[B[:, 1]]; np.add.at(s, a, out[b] * .25); np.add.at(s, b, out[a] * .25); out = s
+    out -= (out * n).sum(1, keepdims=True) * n
     out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-12); p = m.v[ids]
     V, N, Fc = [m.v], [m.n], [m.f]; base = len(m.v)
     prev = ids[mp[B]]

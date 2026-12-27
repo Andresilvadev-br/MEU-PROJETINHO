@@ -12,7 +12,7 @@ def volante(sport):
     pad = lambda x, y, z: smax(smax(polygon(np.abs(y), z, padp, .008), np.abs(x + .017 + dome(y, z)) - .031, .016), -np.maximum(np.abs(polygon(np.abs(y), z, INN, .006)) - .0030, .0085 - x - dome(y, z)), .003)
     INN = [(-.001, .028), (.052, .028), (.070, .019), (.073, .002), (.064, -.022), (.042, -.036), (-.001, -.039)]
     arm = lambda x, y, z: smax(polygon(np.abs(y), z, [(.070, .040), (.125, .040), (.182, .022), (.182, -.012), (.150, -.030), (.075, -.038)], .003), np.abs(x + .024) - .009, .006)
-    k["dash_soft"] = mesh(pad, (-.085, -.112, -.092), (.03, .112, .078), .0026); k["dash_hard"] = mesh(arm, (-.05, -.20, -.055), (.01, .20, .056), .0042); tr, b, X0 = [], [], -.0130
+    k["dash_soft"] = mesh(pad, (-.085, -.112, -.092), (.03, .112, .078), .0014); k["dash_hard"] = mesh(arm, (-.05, -.20, -.055), (.01, .20, .056), .0042); tr, b, X0 = [], [], -.0130
     q = np.array(INN[1:-1]); q = np.r_[q, (q * [-1, 1])[::-1]]; q = fechado(q); tr.append(sweep(np.c_[.0125 - dome(q[:, 0], q[:, 1]), q], .0026, 8, closed=True, caps=False))
     for s in (1, -1):
         o = curve([(.096, .036), (.126, .0345), (.158, .024), (.170, .006), (.164, -.008), (.146, -.012), (.120, -.0125), (.094, -.013)], 6); tr.append(sweep(np.c_[np.full(len(o), X0), s * o[:, 0], o[:, 1]], 1, section=np.array([(-.003, -.0040), (.0025, -.0040), (.0042, 0), (.0025, .0040), (-.003, .0040)]), up=(1, 0, 0)))
@@ -94,8 +94,7 @@ def painel(k):
     [k.add("console", "chrome_dark", xform(lathe([(.034, 0), (.0355, .0020), (.0385, 0)], 40, "z"), (2.092, yy, float(ztop(2.092))))) for yy in (.036, -.036)]
     # ---------- volante, coluna e hastes
     tilt = 24; piv = np.array([1.700, DY, .968]); ax = np.array([np.cos(np.radians(tilt)), 0, np.sin(np.radians(tilt))])
+    poe_volante(k, volante, piv, tilt, ("chrome",))
     for nm, sp in (("steering", False), ("steering_sport", True)):
-        k.node(nm, piv, axis=[float(a) for a in ax])
-        for mt, m in volante(sp).items(): k.add(nm, mt, xform(xform(m, rot=("y", -tilt)), piv))
         for s in (1, -1): k.add(nm, "alu" if sp else "dash_accent", xform(xform(mesh(lambda x, y, z: smax(box(x, y, z, (-.050, s * .122, .034), (.0030, .017, .044), .003), -(np.hypot(y - s * .098, z + .03) - .035), .004), (-.06, min(s * .08, s * .165), -.03), (-.04, max(s * .08, s * .165), .09), .004), rot=("y", -tilt)), piv))
     coluna(k, piv, ax); pedais(k)

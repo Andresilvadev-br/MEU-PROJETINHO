@@ -3,40 +3,43 @@
  "kind": "wheels",
  "id": "decimo",
  "name": "Décimo",
- "desc": "Dez raios retos em cinco pares, escurecida.",
+ "desc": "Dez raios vincados em cinco pares, grafite acetinado.",
  "brand": "Original",
- "model": "model.glb",
- "model_rim": 17,
- "model_width": 7.0,
  "bolt": [
   "5x114.3"
  ],
  "quality": 0.8,
  "life": 1.0,
  "level": 0,
+ "main": "rim_satin",
+ "offset": 45,
  "sizes": [
   {
    "rim": 17,
    "width": 7.0,
+   "id": "wheels_decimo_17",
    "price": 0,
-   "mass": 0.0,
-   "id": "wheels_decimo_17"
+   "rim_mass": 10.8,
+   "model": "aro17_7.glb"
   },
   {
    "rim": 18,
    "width": 7.5,
    "price": 2900,
-   "wheel_mass": 21.9
+   "rim_mass": 12.0,
+   "model": "aro18_7_5.glb"
   },
   {
    "rim": 19,
    "width": 8.0,
    "price": 4400,
-   "wheel_mass": 23.6
+   "rim_mass": 13.4,
+   "model": "aro19_8.glb"
   }
  ],
  "license": {
   "autor": "Projetinho Studio",
-  "licenca": "autoral do projeto"
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
  }
 }

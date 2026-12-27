@@ -29,6 +29,8 @@ Os três últimos nomes são provisórios.
 | Danos | Desgaste sem sorteio, peça por peça, com diagnóstico e reparo. |
 | Som | Motor sintetizado em tempo real por família de motor; muda com peças e defeitos. |
 | Personalização | Cores, acabamento, faixas, insulfilm, body kits, bancos, volante, rodas e pneus por medida. |
+| Rodas e pneus | Feitos no Projetinho Wheel Studio: aro, tala, offset, furação, raios, acabamento, parafusos, calota, pneu, disco e pinça saem de uma ficha. Cada medida tem modelo próprio, e massa, inércia, bitola e circunferência entram na física. Detalhes em `docs/RODAS.md`. |
+| Atualização | O jogo procura versão nova ao abrir, mostra as novidades, baixa só o que mudou, confere e reabre atualizado. A garagem é mantida. Detalhes em `docs/ATUALIZACOES.md`. |
 | Studio | Janela própria: imagem, malha por IA, tratamento, separação, materiais, publicação, fila com pausa e cancelamento, ficha e validação do carro, carro novo a partir de um existente. |
 | Executável | `MeuProjetinho.exe` para Windows, testado a partir do zip. |
 
@@ -49,10 +51,10 @@ Executável, 1920x1080, RTX 3060 Laptop, notebook na tomada, parado na oficina. 
 
 | Qualidade | Média (FPS) | 1% pior (FPS) |
 |---|---|---|
-| Baixo | 222 a 252 | 198 |
-| Médio | 101 a 114 | 97 |
-| Alto (padrão) | 83 a 100 | 79 |
-| Ultra | 56 a 64 | 53 |
+| Baixo | 204 a 267 | 191 |
+| Médio | 98 a 127 | 94 |
+| Alto (padrão) | 85 a 114 | 82 |
+| Ultra | 59 a 77 | 41 |
 
 A meta de 60 FPS é atendida em Alto. Em Ultra fica no limite e cai alguns quadros conforme a placa esquenta. Na bateria não foi medido de novo; antes da otimização, o Tairus fazia 61 a 72 em Alto. Outras placas de vídeo não foram testadas.
 
@@ -63,14 +65,16 @@ A meta de 60 FPS é atendida em Alto. Em Ultra fica no limite e cai alguns quadr
 - Sem óleo: bielas em cerca de 1 minuto.
 
 ## O que falta ou está fraco
-1. **Modelos pesados**: cerca de 2,5 milhões de triângulos e 50 a 57 MB por carro.
+1. **Modelos pesados**: 2,8 a 3,1 milhões de triângulos e 52 a 62 MB por carro.
 2. **IA só em peças soltas**, na versão local do autor: banco dianteiro, suporte de elevação e carrinho de ferramentas. A carroceria é feita por código, porque a IA não dá precisão de medida suficiente. Textura por IA não foi tentada; os materiais são feitos por código.
 3. **Licença da IA**: as peças geradas não podem ser distribuídas na União Europeia, no Reino Unido e na Coreia do Sul. Por isso o repositório público usa um banco feito por código e não traz as outras duas peças.
-4. **Detalhes visuais**: emblema genérico no volante dos carros novos; serrilhado leve na borda da tampa do Compasso e no forro da coluna traseira do Fastbeque; ponteira do escape encostando no para-choque do Tairus.
+4. **Detalhes visuais**: serrilhado leve no batente inferior do Compasso e no sulco do volante do Fastbeque; pontos vermelhos nos sensores do para-choque do Compasso; um canto vermelho no protetor traseiro do Tairus.
 5. **Torque do Compasso** a 2.000 rpm na gasolina fica perto de 241 N·m; a ficha diz 270.
 6. **Aviso de vazamento** pequeno ao fechar o jogo, sem efeito percebido.
 7. **Sem assinatura digital**: o Windows pode avisar que o autor é desconhecido.
 8. **Só foi testado em um computador.**
+9. **Medidas estimadas**: offset e furação das rodas do Tairus e offset das do Compasso não foram confirmados em fonte oficial.
+10. **Atualização**: a conferência usa SHA-256 publicado junto do jogo. Sem assinatura digital, a segurança depende da conta do GitHub.
 
 ## Direitos
 Fotos de terceiros serviram só para medir e não são distribuídas. O desenho é propositalmente muito parecido com carros reais, por decisão do autor, que assumiu o risco. Antes de vender o jogo é preciso avaliar marca e desenho industrial. Ferramentas e licenças em `references/README.md`.

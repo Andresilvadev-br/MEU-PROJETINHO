@@ -76,6 +76,12 @@ static func resolve(pkg: VehiclePackage, build: Dictionary, custom_ecu := {}) ->
 		if not part.boost_extra.is_empty():
 			extra = part.boost_extra
 	r.chassis.mass += mass - stock_mass
+	# roda com outro offset muda a bitola: menos offset, roda mais para fora
+	var et0: float = PartsCatalog.part(pkg.manifest.stock_build.wheels).get("provides", {}).get("offset", 40.0)
+	var et: float = PartsCatalog.part(build.get("wheels", "")).get("provides", {}).get("offset", et0)
+	r.chassis.wheel_shift = (et0 - et) * 0.001
+	r.chassis.track_f += 2.0 * r.chassis.wheel_shift
+	r.chassis.track_r += 2.0 * r.chassis.wheel_shift
 	r.ratings.clutch_torque *= r.converter.lockup_capacity_nm / pkg.physics.converter.lockup_capacity_nm      # embreagem mais forte também dura mais
 	if PartsCatalog.part(build.get("ecu", "")).get("provides", {}).has("custom"):
 		var b: float = custom_ecu.get("boost", 0.0)

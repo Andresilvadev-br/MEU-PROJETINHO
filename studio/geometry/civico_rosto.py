@@ -40,7 +40,7 @@ def rosto(k, P):
     CLR = [(.838, .926), (.950, .920), (.968, .892), (.930, .843), (.86, .806), (.735, .775)]; t_in, t_out = split(P["lens_tail"], lambda x, y, z: B.gate(x, y, z), body, .0036)
     for nd, m in (("tailgate", t_in), ("body", t_out)):
         if not len(m.f): continue
-        back, wall = recess(m, .030); both(k, nd, "lamp_dark", back, wall); clr, red = cut(m, lambda x, y, z: polygon(B.u_rear(x, y), z, CLR, .004), body); both(k, nd, "lens_red", hem(red, .004))
+        back, wall = recess(m, .030, True); both(k, nd, "lamp_dark", back, wall); clr, red = cut(m, lambda x, y, z: polygon(B.u_rear(x, y), z, CLR, .004), body); both(k, nd, "lens_red", hem(red, .004))
         if len(clr.f): both(k, nd, "lens_clear", hem(clr, .004))
     LI = lambda no, mat, c, w, d=.009, n=30: RU(no, mat, [(t_, z_ - w) for t_, z_ in c], [(t_, z_ + w) for t_, z_ in c], d, n)
     LI("tailgate", "light_tail", [(.595, 1.0285), (.70, 1.0285), (.800, 1.016)], .0045); LI("tailgate", "light_tail", [(.690, 1.0125), (.76, 1.0055), (.822, .992)], .0045, n=16)

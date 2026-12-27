@@ -2,6 +2,7 @@
  "schema": "projetinho.spec/1",
  "note": "Veículo fictício. Os valores seguem a categoria sedã médio 2.0 aspirado flex com CVT. 'ref' aponta a fonte (compiladas no dossiê entregue pelo autor em 26/12/2026) e 'conf' diz se é confirmado na fonte, derivado por cálculo ou estimado. As sete relações são marchas virtuais espaçadas em progressão geométrica entre os extremos do CVT.",
  "sources": {
+  "rodas_twg_civic": {"title": "TireWheelGuide e Wheel-Size, Honda Civic (guia de medidas de terceiros)", "url": "https://www.wheel-size.com/"},
   "honda_catalogo": {
    "title": "Honda Brasil, catálogo do Civic 2021 (citado como T1 no dossiê)",
    "url": ""
@@ -342,6 +343,10 @@
    "ref": "autoentusiastas_civic",
    "conf": "confirmado"
   },
+  "wheels.rim": {"v": "7.0J x 17", "unit": "", "ref": "rodas_twg_civic", "conf": "confirmado"},
+  "wheels.offset_mm": {"v": 45, "unit": "mm", "ref": "rodas_twg_civic", "conf": "confirmado"},
+  "wheels.bolt": {"v": "5x114.3", "unit": "", "ref": "rodas_twg_civic", "conf": "confirmado"},
+  "wheels.hub_mm": {"v": 64.1, "unit": "mm", "ref": "rodas_twg_civic", "conf": "confirmado"},
   "tires.size": {
    "v": "215/50 R17 91V",
    "unit": "",

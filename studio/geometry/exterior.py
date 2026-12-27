@@ -10,7 +10,14 @@ def cached(h):
     P = B.build(h, log=lambda *a: None); f.write_bytes(pickle.dumps(P)); return P
 
 def main(h):
-    P = cached(h); k = Kit(); H = lambda m, d=.012: hem(m, d)
+    P = dict(cached(h)); k = Kit(); H = lambda m, d=.012: hem(m, d)
+    for q in ("side", "bumper_r", "tailgate", "clad", "moldura", "moldura_porta"):      # quina com poucos pontos quebra o reflexo em zigue-zague
+        if q in P and len(P[q].f): P[q] = refine(P[q], body, 8., .0024)
+    for q in ("side", "fender_f", "bumper_r", "tailgate", "door_f", "door_r", "moldura", "moldura_porta", "clad", "lens_tail", "glass_rear"):
+        if q in P and hasattr(P[q], "f"): P[q] = macia(P[q], body)
+    for q in ("side", "bumper_r"):
+        w_ = aba(P[q], lambda x, y, z: np.where(x > B.GATE_X - .02, np.where(z > B.GATE_Z - .01, B.gate(x, y, z), 9.), 9.))
+        if w_ is not None: k.add("body", "jamb", mirror(w_, False))
     k.node("body"); k.node("bumper_f"); k.node("bumper_r"); k.node("hood", B.PIV["hood"]); k.node("tailgate", B.PIV["tailgate"]); V = lambda n, sg: (B.PIV[n][0], sg * B.PIV[n][1], B.PIV[n][2])
     for s, sg in (("l", 1), ("r", -1)):
         k.node("door_f" + s, V("door_f", sg)); k.node("door_r" + s, V("door_r", sg)); k.node("window_f" + s, parent="door_f" + s); k.node("window_r" + s, parent="door_r" + s)
@@ -22,7 +29,8 @@ def main(h):
     bf = subdivide(P["bumper_f"], body, .006); k.add("bumper_f", "paint", mirror(H(subdivide(bf, body, .003) if getattr(B, "FRENTE_FINA", 1) else bf))); k.add("bumper_r", "paint", mirror(H(P["bumper_r"]))); k.add("hood", "paint", mirror(H(subdivide(P["hood"], body), .018)))
     gt_k, gt_p = cut(P["tailgate"], lambda x, y, z: np.maximum(B.GT_K[0] - z, B.GT_K[1] - np.abs(y)), body); k.add("tailgate", "paint", mirror(H(subdivide(gt_p, body, .006) if getattr(B, "MALA", 0) else gt_p, .018))); 
     if len(gt_k.f): k.add("tailgate", "gloss_black", mirror(H(gt_k, .018)))      # acabamento preto entre o vidro e a coluna
-    k.add("body" if getattr(B, "MALA", 0) else "tailgate", "glass_side", mirror(hem(P["glass_rear"], .005)))      # no sedã o vidro fica na carroceria
+    k.add("body" if getattr(B, "MALA", 0) else "tailgate", "glass_side", mirror(hem(P["glass_rear"], .005))); fr_ = cut(P["glass_rear"], lambda x, y, z: -np.maximum(polygon(x, np.abs(y), B.RG, .03) + .030, B.RG_Z + .030 - z), body)[0]
+    if len(fr_.f): k.add("body" if getattr(B, "MALA", 0) else "tailgate", "black", mirror(offset(fr_, -.0055)))      # faixa preta serigrafada que esconde a cola e o acabamento      # no sedã o vidro fica na carroceria
     for d in "fr":
         both(k, f"door_{d}%s", "paint", H(P[f"door_{d}"], .016)); both(k, f"door_{d}%s", "gloss_black", P[f"seal_door_{d}"]); g_ = P[f"glass_door_{d}"]; both(k, f"window_{d}%s", "glass_side", offset(cut(g_, lambda x, y, z: x - B.TRI, body)[1], -.004))
         if d == "f": both(k, "door_f%s", "gloss_black", cut(g_, lambda x, y, z: x - B.TRI, body)[0])      # triângulo preto do retrovisor

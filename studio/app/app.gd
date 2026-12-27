@@ -11,6 +11,7 @@ const LIC_IA := "Gerado com Hunyuan3D 2.0 (Tencent): uso e distribuição não l
 var raiz := ""
 var fila := Fila.new()
 var visor := Visor.new()
+var rodas: TelaRodas
 var tela := "pecas"
 var etapa := 0
 var peca := {}
@@ -157,6 +158,7 @@ func aviso(t: String, cor := Style.YELLOW) -> void:
 
 # ---------- moldura fixa
 func _monta() -> void:
+	rodas = TelaRodas.new(self)
 	var fundo := ColorRect.new()
 	fundo.color = Style.BG
 	fundo.set_anchors_preset(PRESET_FULL_RECT)
@@ -181,7 +183,7 @@ func _monta() -> void:
 	ev.add_child(rot("Studio", 17, Style.GREEN, 600))
 	ev.add_child(_vao(10))
 	var g := ButtonGroup.new()
-	for k: Array in [["pecas", "Peças"], ["carros", "Carros"], ["fila", "Trabalhos"], ["sistema", "Instalação"]]:
+	for k: Array in [["pecas", "Peças"], ["carros", "Carros"], ["rodas", "Rodas"], ["fila", "Trabalhos"], ["sistema", "Instalação"]]:
 		var b := bot(k[1], ir.bind(k[0]))
 		b.toggle_mode = true
 		b.button_group = g
@@ -275,6 +277,7 @@ func _dur(s: float) -> String:
 
 
 func _process(d: float) -> void:
+	rodas.processa(d)
 	if _msg_t > 0:
 		_msg_t -= d
 		if _msg_t <= 0:
@@ -287,10 +290,11 @@ func _process(d: float) -> void:
 
 func ir(t: String) -> void:
 	_grava()
+	rodas.guarda()
 	tela = t
 	for k: String in nav:
 		nav[k].set_pressed_no_signal(k == t)
-	visor.visible = t in ["pecas", "carros"]
+	visor.visible = t in ["pecas", "carros", "rodas"]
 	fila_box.visible = not visor.visible
 	visor.desenhando = false
 	limpa(barra)
@@ -301,6 +305,7 @@ func ir(t: String) -> void:
 	match t:
 		"pecas": _tela_pecas()
 		"carros": _tela_carros()
+		"rodas": rodas.tela()
 		"fila":
 			registro = null
 			_tela_fila()
@@ -803,6 +808,7 @@ func _terminou(t: Dictionary) -> void:
 		"carro":
 			if tela == "carros" and carro == d.id:
 				_abre_carro(d.id)
+		"roda", "roda_pronta": rodas.terminou(d)
 
 
 # ---------- carros

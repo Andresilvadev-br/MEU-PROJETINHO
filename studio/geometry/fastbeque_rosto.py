@@ -47,7 +47,7 @@ def rosto(k, P):
     # ---------- lanternas partidas na divisa da tampa: barra vermelha que sobe em gancho na ponta
     t_in, t_out = split(P["lens_tail"], lambda x, y, z: B.gate(x, y, z), body, .0036)
     for nd, m in (("tailgate", t_in), ("body", t_out)):
-        back, wall = recess(m, .032); both(k, nd, "lamp_dark", back, wall); both(k, nd, "lens_red" if nd == "body" else "lens_red", hem(m, .004))
+        back, wall = recess(m, .032, True); both(k, nd, "lamp_dark", back, wall); both(k, nd, "lens_red" if nd == "body" else "lens_red", hem(m, .004))
     R2 = lambda nd, mat, pb, pt, d=.010, n=24: both(k, nd, mat, strip(pb, pt, fn=rear_pt, depth=d, n=n))
     R2("body", "light_tail", [(.868, .9960), (1.050, .9960), (1.196, 1.0000)], [(.868, 1.0155), (1.050, 1.0165), (1.180, 1.0190)]); R2("body", "light_tail", [(1.200, 1.0010), (1.262, 1.0290), (1.325, 1.0600)], [(1.178, 1.0170), (1.222, 1.0400), (1.262, 1.0660)], n=20)
     R2("body", "light_brake", [(.868, 1.0220), (1.050, 1.0230), (1.172, 1.0255)], [(.868, 1.0370), (1.050, 1.0390), (1.196, 1.0415)]); R2("body", "light_turn", [(.868, 1.0460), (1.050, 1.0480), (1.196, 1.0500)], [(.868, 1.0620), (1.050, 1.0660), (1.226, 1.0690)])

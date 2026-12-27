@@ -58,6 +58,11 @@ def peca(pid):
     if p.get("model"):
         g = modelo(d / p["model"], ruim, av, 90_000)
         if g: ruim += [f"montagem aponta para parte que não existe: {k}" for k in p.get("mount", {}) if k not in g["nos"]]
+    if pid.startswith("wheels/"):
+        for z in p.get("sizes", []):
+            if not z.get("model"): ruim.append(f"medida {z.get('rim')} sem arquivo próprio"); continue
+            if not z.get("rim_mass"): ruim.append(f"medida {z.get('rim')} sem massa do aro")
+            modelo(d / z["model"], ruim, av, 90_000)
     return ruim, av
 def main():
     a = sys.argv[1:]; L = [("veiculo", a[1])] if a[:1] == ["veiculo"] else [("peca", a[1])] if a[:1] == ["peca"] else [("veiculo", p.parent.name) for p in sorted((G / "vehicles").glob("*/vehicle.json"))] + [("peca", p.parent.relative_to(G / "parts").as_posix()) for p in sorted((G / "parts").rglob("part.json"))]

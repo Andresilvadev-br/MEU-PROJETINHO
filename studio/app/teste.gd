@@ -49,7 +49,7 @@ func _roda() -> void:
 	var t: Dictionary = s.fila.por("Validar pacotes", "ferramentas/validar.py", PackedStringArray())
 	await espera(t)
 	ok(t.estado == Fila.PRONTO, "valida os pacotes pela fila")
-	var fonte: String = s.raiz + "/studio/workspace/ia/lote_1.png"
+	var fonte: String = "" if "--sem-ia" in OS.get_cmdline_user_args() else s.raiz + "/studio/workspace/ia/lote_1.png"
 	if FileAccess.file_exists(fonte):
 		s.usa_imagem(fonte, "frente", false)
 		s.peca.detalhe = 256
@@ -104,6 +104,25 @@ func _roda() -> void:
 	s.ir("carros")
 	s.abrir(s.raiz + "/game/vehicles/wolks_tairus_200tsi/model.glb")
 	await foto("6_carros")
+	# Wheel Studio: nova roda a partir de outra, mudança com prévia automática e ficha preservada
+	s.ir("rodas")
+	s.rodas.abre("original")
+	var antes := FileAccess.get_file_as_string(s.raiz + "/studio/rodas/original.json")
+	s.rodas.nova()
+	var rid: String = s.rodas.id
+	s.rodas.muda("n", 7)
+	s.rodas.muda("curva", 18.0)
+	s.rodas.muda("face", "rim_silver")
+	await get_tree().create_timer(1.2).timeout
+	t = s.fila.itens[-1]
+	ok("Prévia" in t.nome and await espera(t), "mudar a ficha gera a prévia da roda (%.0f s)" % t.seg)
+	await get_tree().create_timer(0.5).timeout
+	ok(absf(s.visor.caixa.size.x - 0.657) < 0.02, "prévia com pneu na medida certa (%.3f m)" % s.visor.caixa.size.x)
+	await foto("8_rodas")
+	ok(FileAccess.get_file_as_string(s.raiz + "/studio/rodas/original.json") == antes, "a roda de origem não foi alterada")
+	DirAccess.remove_absolute("%s/studio/rodas/%s.json" % [s.raiz, rid])
+	DirAccess.remove_absolute("%s/studio/workspace/roda_%s.glb" % [s.raiz, rid])
+	s.rodas.id = ""
 	s.ir("sistema")
 	await foto("7_instalacao")
 	# o teste não deixa rastro no acervo da pessoa
