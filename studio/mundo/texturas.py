@@ -5,7 +5,7 @@ from .base import *
 from .camadas import *
 
 T = 512
-FONTE = next((RAIZ / ".tools" / "blender").glob("*/*/datafiles/fonts/Inter.woff2"))        # Inter, licença OFL, vem com o Blender
+FONTE = RAIZ / "studio/mundo/fontes/Inter.woff2"        # Inter, licença OFL ao lado
 g = np.arange(T) / T; U, V = np.meshgrid(g, g)
 
 
