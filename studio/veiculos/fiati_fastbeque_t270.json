@@ -1,0 +1,160 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "fiati_fastbeque_t270",
+ "nome": "Fiati Fastbeque T270",
+ "corpo": "fastbeque_body",
+ "obra": "fiati_fastbeque_t270",
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.012,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.1045,
+ "eixos": ".838,3.371,.757,.32535",
+ "textos": {
+  "placa": "FTB2T70",
+  "letreiros": [
+   {
+    "no": "bumper_f",
+    "texto": "FIATI",
+    "altura": 0.088,
+    "pos": [
+     0,
+     0,
+     0.785
+    ],
+    "rot": [
+     90,
+     0,
+     -90
+    ],
+    "assenta": "gloss_black",
+    "material": "trim_silver",
+    "relevo": 0.004
+   },
+   {
+    "no": "tailgate",
+    "texto": "FIATI",
+    "altura": 0.042,
+    "pos": [
+     0,
+     0,
+     1.152
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "trim_silver"
+   },
+   {
+    "no": "tailgate",
+    "texto": "Fastbeque",
+    "altura": 0.044,
+    "pos": [
+     0,
+     -0.3,
+     0.768
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint"
+   },
+   {
+    "no": "tailgate",
+    "texto": "T270",
+    "altura": 0.026,
+    "pos": [
+     0,
+     0.4,
+     0.79
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "red_part"
+   },
+   {
+    "no": "valve_cover",
+    "texto": "TURBO",
+    "altura": 0.042,
+    "pos": [
+     0.7,
+     0.05,
+     0.97
+    ],
+    "rot": [
+     0,
+     0,
+     -90
+    ],
+    "assenta": "engine_plastic"
+   }
+  ]
+ },
+ "fora": "tire_*,seat_sport_*,steering_sport",
+ "pecas": {
+  "jogo:parts/wheels/losango/model.glb": [
+   "rim_stock"
+  ],
+  "carro:kits/labio_dianteiro/model.glb": [
+   "kit_front_lip"
+  ],
+  "carro:kits/saias/model.glb": [
+   "kit_skirts"
+  ],
+  "carro:kits/difusor/model.glb": [
+   "kit_diffuser"
+  ],
+  "carro:kits/asa_lip/model.glb": [
+   "wing_lip"
+  ],
+  "carro:kits/asa_gt/model.glb": [
+   "wing_gt"
+  ]
+ },
+ "partes": {
+  "*|structure|jamb": 65000,
+  "*|structure|dash_hard": 26000,
+  "*|structure|headliner": 26000,
+  "*|structure|black": 14000,
+  "*|structure|carpet": 16000,
+  "*|door_*|jamb": 24000,
+  "*|door_*|black": 9000,
+  "*|door_*|dash_hard": 14000,
+  "*|hood|jamb": 48000,
+  "*|hood|black": 34000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 44000,
+  "*|dash|dash_soft": 26000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 30000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "wheels|rim_*|rim_face": 44000,
+  "wheels|rim_*|rim_pocket": 40000,
+  "exterior|wing_*": 16000,
+  "enginebay|engine_bay|jamb": 26000,
+  "enginebay|*|engine_plastic": 30000,
+  "exterior|bumper_f|black": 80000,
+  "exterior|bumper_r|black": 60000,
+  "exterior|body|clad": 60000,
+  "*|valve_cover|*": 16000,
+  "*|console|dash_hard": 26000,
+  "*|steering*|dash_soft": 16000,
+  "*|engine_bay|carpet": 16000
+ }
+}

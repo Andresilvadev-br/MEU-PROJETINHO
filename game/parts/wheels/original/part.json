@@ -1,0 +1,36 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "wheels",
+ "id": "original",
+ "name": "Originais",
+ "desc": "Cinco lâminas largas diamantadas.",
+ "brand": "Original",
+ "model": "model.glb",
+ "model_rim": 17,
+ "model_width": 6.5,
+ "bolt": [
+  "5x100"
+ ],
+ "quality": 0.8,
+ "life": 1.0,
+ "level": 0,
+ "sizes": [
+  {
+   "rim": 16,
+   "width": 6.0,
+   "price": 1900,
+   "wheel_mass": 19.4
+  },
+  {
+   "id": "wheels_17",
+   "rim": 17,
+   "width": 6.5,
+   "price": 0,
+   "mass": 0.0
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

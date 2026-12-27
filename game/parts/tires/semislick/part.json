@@ -1,0 +1,55 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "tires",
+ "id": "semislick",
+ "name": "Semi-slick",
+ "desc": "Para pista: muita aderência, pouca vida.",
+ "brand": "Asfalto",
+ "tread": "sport",
+ "mu": 1.32,
+ "rolling": 0.0145,
+ "quality": 0.93,
+ "life": 0.22,
+ "level": 3,
+ "price": 5000,
+ "mul": {
+  "tire.b_lat": 1.15,
+  "tire.b_long": 1.08
+ },
+ "sizes": [
+  {
+   "size": "225/45 R18",
+   "id": "tires_225_45_18r",
+   "price": 5900,
+   "width_in": [
+    7.5,
+    8.5
+   ]
+  },
+  {
+   "size": "205/50 R17"
+  },
+  {
+   "size": "225/45 R17"
+  },
+  {
+   "size": "225/40 R18"
+  },
+  {
+   "size": "235/40 R19"
+  },
+  {
+   "size": "235/50 R18"
+  },
+  {
+   "size": "245/45 R18"
+  },
+  {
+   "size": "245/45 R19"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

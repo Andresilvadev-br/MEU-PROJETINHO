@@ -1,0 +1,51 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "wheels",
+ "id": "lamina",
+ "name": "Lâmina",
+ "desc": "Dez lâminas direcionais.",
+ "brand": "Roda Viva",
+ "model": "model.glb",
+ "model_rim": 18,
+ "model_width": 7.5,
+ "bolt": [
+  "5x100",
+  "5x110",
+  "5x114.3"
+ ],
+ "quality": 0.88,
+ "life": 1.0,
+ "level": 1,
+ "sizes": [
+  {
+   "rim": 16,
+   "width": 6.5,
+   "price": 3300,
+   "wheel_mass": 19.6
+  },
+  {
+   "rim": 17,
+   "width": 7.0,
+   "price": 3900,
+   "wheel_mass": 20.3
+  },
+  {
+   "id": "wheels_18",
+   "rim": 18,
+   "width": 7.5,
+   "price": 4800,
+   "mass": 1.2,
+   "wheel_mass": 21.0
+  },
+  {
+   "rim": 19,
+   "width": 8.0,
+   "price": 6200,
+   "wheel_mass": 22.6
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

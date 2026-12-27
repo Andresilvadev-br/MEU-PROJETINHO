@@ -1,0 +1,45 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "wheels",
+ "id": "ypsilon",
+ "name": "Ypsilon forjada",
+ "desc": "Sete raios em Y, forjada e leve.",
+ "brand": "Roda Viva",
+ "model": "model.glb",
+ "model_rim": 18,
+ "model_width": 8.0,
+ "bolt": [
+  "5x100",
+  "5x110",
+  "5x114.3"
+ ],
+ "quality": 0.95,
+ "life": 1.2,
+ "level": 3,
+ "sizes": [
+  {
+   "rim": 17,
+   "width": 7.5,
+   "price": 11200,
+   "wheel_mass": 16.6
+  },
+  {
+   "id": "wheels_18f",
+   "rim": 18,
+   "width": 8.0,
+   "price": 13500,
+   "mass": -9.0,
+   "wheel_mass": 17.6
+  },
+  {
+   "rim": 19,
+   "width": 8.5,
+   "price": 16400,
+   "wheel_mass": 18.9
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

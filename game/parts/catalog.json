@@ -1,0 +1,1852 @@
+{
+ "schema": "projetinho.parts/1",
+ "slots": {
+  "ecu": "ECU",
+  "turbo": "Turbina",
+  "intercooler": "Intercooler",
+  "radiator": "Radiador",
+  "intake": "Admissão",
+  "air_filter": "Filtro de ar",
+  "downpipe": "Downpipe",
+  "exhaust": "Escapamento",
+  "muffler": "Abafador",
+  "injectors": "Injetores",
+  "fuel_pump": "Bomba de combustível",
+  "spark_plugs": "Velas",
+  "pistons": "Pistões",
+  "rods": "Bielas",
+  "clutch": "Embreagem",
+  "transmission": "Transmissão",
+  "differential": "Diferencial",
+  "suspension": "Suspensão",
+  "brakes": "Freios",
+  "wheels": "Rodas",
+  "tires": "Pneus",
+  "battery": "Bateria"
+ },
+ "stages": {
+  "stock": {
+   "name": "Original",
+   "parts": {}
+  },
+  "stage1": {
+   "name": "Stage 1",
+   "parts": {
+    "ecu": "ecu_s1",
+    "air_filter": "filter_sport",
+    "spark_plugs": "plugs_cold"
+   }
+  },
+  "stage2": {
+   "name": "Stage 2",
+   "parts": {
+    "ecu": "ecu_s2",
+    "air_filter": "filter_sport",
+    "spark_plugs": "plugs_cold",
+    "intake": "intake_cold",
+    "intercooler": "ic_sport",
+    "downpipe": "dp_sport",
+    "exhaust": "exhaust_sport",
+    "muffler": "muffler_sport",
+    "clutch": "clutch_sport",
+    "radiator": "rad_sport"
+   }
+  },
+  "stage3": {
+   "name": "Stage 3",
+   "parts": {
+    "ecu": "ecu_s3",
+    "air_filter": "filter_sport",
+    "spark_plugs": "plugs_cold",
+    "intake": "intake_cold",
+    "intercooler": "ic_race",
+    "downpipe": "dp_race",
+    "exhaust": "exhaust_race",
+    "muffler": "muffler_sport",
+    "clutch": "clutch_sport",
+    "radiator": "rad_race",
+    "turbo": "turbo_big",
+    "injectors": "inj_race",
+    "fuel_pump": "pump_race",
+    "pistons": "pistons_forged",
+    "rods": "rods_forged",
+    "transmission": "trans_sport",
+    "differential": "diff_lsd",
+    "suspension": "susp_coil",
+    "brakes": "brakes_sport",
+    "wheels": "wheels_18",
+    "tires": "tires_215_45_18"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "ecu_stock",
+   "slot": "ecu",
+   "name": "Mapa original",
+   "desc": "Calibração de fábrica, com folga contra detonação.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.95,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "level": 0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "ecu_s1",
+   "slot": "ecu",
+   "name": "Remap Stage 1",
+   "desc": "Mais pressão em médio giro e pedal mais direto.",
+   "brand": "Trovão ECU",
+   "price": 1900,
+   "mass": 0,
+   "quality": 0.88,
+   "life": 1,
+   "level": 1,
+   "set": {
+    "engine.knock_margin": 0.92,
+    "engine.cut_rpm": 6600
+   },
+   "mul": {
+    "engine.throttle_response": 1.25
+   },
+   "add": {},
+   "provides": {
+    "level": 1
+   },
+   "requires": [
+    {
+     "slot": "spark_plugs",
+     "key": "heat",
+     "op": "<=",
+     "value": 7,
+     "level": "alerta",
+     "msg": "Velas gastas ou quentes demais aumentam falhas neste mapa."
+    }
+   ],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": [
+    [
+     1500,
+     0.03
+    ],
+    [
+     2200,
+     0.26
+    ],
+    [
+     3500,
+     0.32
+    ],
+    [
+     5500,
+     0.4
+    ],
+    [
+     6500,
+     0.22
+    ]
+   ]
+  },
+  {
+   "id": "ecu_s2",
+   "slot": "ecu",
+   "name": "Remap Stage 2",
+   "desc": "Usa a folga de fluxo do downpipe e do intercooler.",
+   "brand": "Trovão ECU",
+   "price": 2900,
+   "mass": 0,
+   "quality": 0.86,
+   "life": 1,
+   "level": 2,
+   "set": {
+    "engine.knock_margin": 0.97,
+    "engine.cut_rpm": 6700
+   },
+   "mul": {
+    "engine.throttle_response": 1.4
+   },
+   "add": {},
+   "provides": {
+    "level": 2
+   },
+   "requires": [
+    {
+     "slot": "downpipe",
+     "key": "flow",
+     "op": ">=",
+     "value": 1.3,
+     "level": "alerta",
+     "msg": "Sem downpipe livre a turbina trabalha acima do previsto."
+    },
+    {
+     "slot": "intercooler",
+     "key": "cap",
+     "op": ">=",
+     "value": 1.2,
+     "level": "alerta",
+     "msg": "O intercooler original vai saturar de calor."
+    }
+   ],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "pops": 0.5
+   },
+   "visual": {},
+   "boost_extra": [
+    [
+     1500,
+     0.04
+    ],
+    [
+     2300,
+     0.38
+    ],
+    [
+     3500,
+     0.5
+    ],
+    [
+     5500,
+     0.66
+    ],
+    [
+     6500,
+     0.42
+    ]
+   ]
+  },
+  {
+   "id": "ecu_s3",
+   "slot": "ecu",
+   "name": "Mapa Stage 3",
+   "desc": "Calibração para turbina maior e alimentação ampliada.",
+   "brand": "Trovão ECU",
+   "price": 4800,
+   "mass": 0,
+   "quality": 0.84,
+   "life": 1,
+   "level": 3,
+   "set": {
+    "engine.knock_margin": 1.0,
+    "engine.cut_rpm": 7100,
+    "engine.redline_rpm": 6800,
+    "engine.lambda_wot": 0.87
+   },
+   "mul": {
+    "engine.throttle_response": 1.5
+   },
+   "add": {},
+   "provides": {
+    "level": 3
+   },
+   "requires": [
+    {
+     "slot": "turbo",
+     "key": "level",
+     "op": ">=",
+     "value": 2,
+     "level": "bloqueia",
+     "msg": "O mapa Stage 3 exige turbina híbrida ou maior."
+    },
+    {
+     "slot": "injectors",
+     "key": "flow",
+     "op": ">=",
+     "value": 18,
+     "level": "bloqueia",
+     "msg": "Vazão de injetores insuficiente para este mapa."
+    },
+    {
+     "slot": "fuel_pump",
+     "key": "flow",
+     "op": ">=",
+     "value": 18,
+     "level": "bloqueia",
+     "msg": "Bomba de combustível insuficiente para este mapa."
+    },
+    {
+     "slot": "rods",
+     "key": "torque",
+     "op": ">=",
+     "value": 300,
+     "level": "alerta",
+     "msg": "As bielas originais não foram feitas para este torque."
+    }
+   ],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "pops": 0.9
+   },
+   "visual": {},
+   "boost_extra": [
+    [
+     2000,
+     0.05
+    ],
+    [
+     2800,
+     0.45
+    ],
+    [
+     3500,
+     0.85
+    ],
+    [
+     4500,
+     1.15
+    ],
+    [
+     5500,
+     1.4
+    ],
+    [
+     6500,
+     1.35
+    ],
+    [
+     7200,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "ecu_custom",
+   "slot": "ecu",
+   "name": "ECU programável",
+   "desc": "Pressão, mistura e limite ajustáveis na oficina.",
+   "brand": "Trovão ECU",
+   "price": 6900,
+   "mass": 0.4,
+   "quality": 0.9,
+   "life": 1,
+   "level": 3,
+   "set": {
+    "engine.knock_margin": 0.95
+   },
+   "mul": {
+    "engine.throttle_response": 1.4
+   },
+   "add": {},
+   "provides": {
+    "level": 3,
+    "custom": 1
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "turbo_stock",
+   "slot": "turbo",
+   "name": "Turbina original",
+   "desc": "Rotor pequeno, resposta rápida.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "level": 0,
+    "flange": "T-W3"
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "turbo_hybrid",
+   "slot": "turbo",
+   "name": "Turbina híbrida",
+   "desc": "Carcaça original com rotor maior.",
+   "brand": "Ventania",
+   "price": 5200,
+   "mass": 0.6,
+   "quality": 0.86,
+   "life": 0.9,
+   "level": 2,
+   "set": {
+    "engine.compressor_radius": 0.023,
+    "engine.choke_flow": 0.178,
+    "engine.opt_flow": 0.082,
+    "engine.turbo_inertia": 2e-05,
+    "engine.turbine_k": 1.05e-05,
+    "ratings.turbo_speed": 22500
+   },
+   "mul": {
+    "engine.eta_c": 1.02
+   },
+   "add": {},
+   "provides": {
+    "level": 2,
+    "flange": "T-W3"
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "spool": 1.7,
+    "spool_pitch": 0.92
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "turbo_big",
+   "slot": "turbo",
+   "name": "Turbina Stage 3",
+   "desc": "Mais fôlego em alta, com mais lag.",
+   "brand": "Ventania",
+   "price": 8900,
+   "mass": 1.9,
+   "quality": 0.88,
+   "life": 0.9,
+   "level": 3,
+   "set": {
+    "engine.compressor_radius": 0.0262,
+    "engine.choke_flow": 0.225,
+    "engine.opt_flow": 0.108,
+    "engine.turbo_inertia": 3.3e-05,
+    "engine.turbine_k": 1.35e-05,
+    "ratings.turbo_speed": 20500
+   },
+   "mul": {
+    "engine.eta_c": 1.04,
+    "engine.eta_t": 1.03
+   },
+   "add": {},
+   "provides": {
+    "level": 3,
+    "flange": "T-W3"
+   },
+   "requires": [
+    {
+     "slot": "downpipe",
+     "key": "flow",
+     "op": ">=",
+     "value": 1.3,
+     "level": "bloqueia",
+     "msg": "A saída desta turbina não encaixa no downpipe original."
+    },
+    {
+     "slot": "clutch",
+     "key": "torque",
+     "op": ">=",
+     "value": 330,
+     "level": "alerta",
+     "msg": "A embreagem de bloqueio original deve patinar."
+    }
+   ],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "spool": 2.1,
+    "spool_pitch": 0.8
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "ic_stock",
+   "slot": "intercooler",
+   "name": "Intercooler original",
+   "desc": "Integrado ao coletor de admissão.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "cap": 1.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "ic_sport",
+   "slot": "intercooler",
+   "name": "Intercooler frontal",
+   "desc": "Colmeia maior, demora a saturar.",
+   "brand": "Geada",
+   "price": 2400,
+   "mass": 3.2,
+   "quality": 0.85,
+   "life": 1,
+   "level": 2,
+   "set": {
+    "engine.ic_eff": 0.84,
+    "engine.ic_heat": 10.0
+   },
+   "mul": {
+    "engine.ic_restriction": 0.85
+   },
+   "add": {},
+   "provides": {
+    "cap": 1.5
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {
+    "intercooler": "front"
+   },
+   "boost_extra": []
+  },
+  {
+   "id": "ic_race",
+   "slot": "intercooler",
+   "name": "Intercooler de competição",
+   "desc": "Volume alto e baixa restrição.",
+   "brand": "Geada",
+   "price": 4300,
+   "mass": 5.4,
+   "quality": 0.9,
+   "life": 1,
+   "level": 3,
+   "set": {
+    "engine.ic_eff": 0.9,
+    "engine.ic_heat": 15.0
+   },
+   "mul": {
+    "engine.ic_restriction": 0.7,
+    "engine.manifold_volume": 1.35
+   },
+   "add": {},
+   "provides": {
+    "cap": 2.2
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {
+    "intercooler": "front_big"
+   },
+   "boost_extra": []
+  },
+  {
+   "id": "rad_stock",
+   "slot": "radiator",
+   "name": "Radiador original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "cap": 1.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "rad_sport",
+   "slot": "radiator",
+   "name": "Radiador de alumínio",
+   "desc": "Mais troca de calor para uso forte.",
+   "brand": "Geada",
+   "price": 1700,
+   "mass": 1.1,
+   "quality": 0.88,
+   "life": 1,
+   "level": 2,
+   "set": {},
+   "mul": {
+    "engine.cooling_gain": 1.35,
+    "engine.oil_ua": 1.15
+   },
+   "add": {},
+   "provides": {
+    "cap": 1.35
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "rad_race",
+   "slot": "radiator",
+   "name": "Radiador duplo + óleo",
+   "desc": "Radiador de alumínio com trocador de óleo externo.",
+   "brand": "Geada",
+   "price": 3600,
+   "mass": 4.0,
+   "quality": 0.92,
+   "life": 1,
+   "level": 3,
+   "set": {},
+   "mul": {
+    "engine.cooling_gain": 1.7,
+    "engine.oil_ua": 1.6
+   },
+   "add": {},
+   "provides": {
+    "cap": 1.7
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "intake_stock",
+   "slot": "intake",
+   "name": "Admissão original",
+   "desc": "Caixa ressonadora fechada.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 1.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "intake_cold",
+   "slot": "intake",
+   "name": "Admissão fria",
+   "desc": "Duto direto, som de sucção presente.",
+   "brand": "Ventania",
+   "price": 1450,
+   "mass": -0.6,
+   "quality": 0.84,
+   "life": 1,
+   "level": 1,
+   "set": {},
+   "mul": {
+    "engine.intake_restriction": 0.55
+   },
+   "add": {},
+   "provides": {
+    "flow": 1.5
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "intake": 1.9
+   },
+   "visual": {
+    "intake": "cold"
+   },
+   "boost_extra": []
+  },
+  {
+   "id": "filter_stock",
+   "slot": "air_filter",
+   "name": "Filtro de papel",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 0.6,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 1.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "filter_sport",
+   "slot": "air_filter",
+   "name": "Filtro lavável",
+   "desc": "Menos restrição.",
+   "brand": "Ventania",
+   "price": 320,
+   "mass": -0.1,
+   "quality": 0.82,
+   "life": 0.8,
+   "level": 1,
+   "set": {},
+   "mul": {
+    "engine.intake_restriction": 0.82
+   },
+   "add": {},
+   "provides": {
+    "flow": 1.25
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "intake": 1.2
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "dp_stock",
+   "slot": "downpipe",
+   "name": "Downpipe original",
+   "desc": "Com catalisador de fábrica.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 1.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "dp_sport",
+   "slot": "downpipe",
+   "name": "Downpipe esportivo",
+   "desc": "Catalisador de alto fluxo.",
+   "brand": "Aço Bravo",
+   "price": 2100,
+   "mass": -1.4,
+   "quality": 0.86,
+   "life": 1,
+   "level": 2,
+   "set": {},
+   "mul": {
+    "engine.exhaust_restriction": 0.58,
+    "engine.turbine_k": 1.03
+   },
+   "add": {},
+   "provides": {
+    "flow": 1.5
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "exhaust": 1.35,
+    "bright": 1.2,
+    "pops": 0.25
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "dp_race",
+   "slot": "downpipe",
+   "name": "Downpipe de pista",
+   "desc": "Passagem livre, uso em circuito fechado.",
+   "brand": "Aço Bravo",
+   "price": 2600,
+   "mass": -3.0,
+   "quality": 0.86,
+   "life": 1,
+   "level": 3,
+   "set": {},
+   "mul": {
+    "engine.exhaust_restriction": 0.42,
+    "engine.turbine_k": 1.05
+   },
+   "add": {},
+   "provides": {
+    "flow": 2.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "exhaust": 1.7,
+    "bright": 1.45,
+    "pops": 0.5
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "exhaust_stock",
+   "slot": "exhaust",
+   "name": "Escapamento original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "dia": 50
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "exhaust_sport",
+   "slot": "exhaust",
+   "name": "Escapamento 2,5\"",
+   "desc": "Aço inox com curvas suaves.",
+   "brand": "Aço Bravo",
+   "price": 2300,
+   "mass": -2.5,
+   "quality": 0.87,
+   "life": 1,
+   "level": 2,
+   "set": {},
+   "mul": {
+    "engine.exhaust_restriction": 0.7
+   },
+   "add": {},
+   "provides": {
+    "dia": 63
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "exhaust": 1.35,
+    "pipe": 1.12
+   },
+   "visual": {
+    "exhaust": "dual"
+   },
+   "boost_extra": []
+  },
+  {
+   "id": "exhaust_race",
+   "slot": "exhaust",
+   "name": "Escapamento 3\" titânio",
+   "desc": "Mínima contrapressão.",
+   "brand": "Aço Bravo",
+   "price": 7200,
+   "mass": -7.0,
+   "quality": 0.92,
+   "life": 1,
+   "level": 3,
+   "set": {},
+   "mul": {
+    "engine.exhaust_restriction": 0.52
+   },
+   "add": {},
+   "provides": {
+    "dia": 76
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "exhaust": 1.6,
+    "pipe": 1.2,
+    "bright": 1.2
+   },
+   "visual": {
+    "exhaust": "quad"
+   },
+   "boost_extra": []
+  },
+  {
+   "id": "muffler_stock",
+   "slot": "muffler",
+   "name": "Abafador original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "damp": 1.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "muffler_sport",
+   "slot": "muffler",
+   "name": "Abafador esportivo",
+   "desc": "Grave encorpado sem exagero.",
+   "brand": "Aço Bravo",
+   "price": 890,
+   "mass": -1.5,
+   "quality": 0.85,
+   "life": 0.9,
+   "level": 1,
+   "set": {},
+   "mul": {
+    "engine.exhaust_restriction": 0.9
+   },
+   "add": {},
+   "provides": {
+    "damp": 0.6
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "muffle": 0.58
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "muffler_open",
+   "slot": "muffler",
+   "name": "Ponteira direta",
+   "desc": "Praticamente sem abafamento.",
+   "brand": "Aço Bravo",
+   "price": 450,
+   "mass": -4.0,
+   "quality": 0.7,
+   "life": 0.9,
+   "level": 2,
+   "set": {},
+   "mul": {
+    "engine.exhaust_restriction": 0.8
+   },
+   "add": {},
+   "provides": {
+    "damp": 0.2
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "muffle": 0.18,
+    "pops": 0.3
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "inj_stock",
+   "slot": "injectors",
+   "name": "Injetores originais",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 16.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "inj_sport",
+   "slot": "injectors",
+   "name": "Injetores +35%",
+   "desc": "",
+   "brand": "Jato",
+   "price": 2600,
+   "mass": 0,
+   "quality": 0.88,
+   "life": 0.95,
+   "level": 2,
+   "set": {
+    "engine.injector_g_s": 19.8
+   },
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 19.8
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "inj_race",
+   "slot": "injectors",
+   "name": "Injetores +80%",
+   "desc": "",
+   "brand": "Jato",
+   "price": 4700,
+   "mass": 0,
+   "quality": 0.9,
+   "life": 0.95,
+   "level": 3,
+   "set": {
+    "engine.injector_g_s": 26.5
+   },
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 26.5
+   },
+   "requires": [
+    {
+     "slot": "fuel_pump",
+     "key": "flow",
+     "op": ">=",
+     "value": 18,
+     "level": "alerta",
+     "msg": "A bomba original não acompanha estes injetores."
+    }
+   ],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "pump_stock",
+   "slot": "fuel_pump",
+   "name": "Bomba original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 15.6
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "pump_sport",
+   "slot": "fuel_pump",
+   "name": "Bomba de alta reforçada",
+   "desc": "",
+   "brand": "Jato",
+   "price": 3100,
+   "mass": 0.3,
+   "quality": 0.88,
+   "life": 0.95,
+   "level": 2,
+   "set": {
+    "engine.pump_g_s": 20.5
+   },
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 20.5
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "pump_race",
+   "slot": "fuel_pump",
+   "name": "Bomba dupla",
+   "desc": "",
+   "brand": "Jato",
+   "price": 5200,
+   "mass": 1.2,
+   "quality": 0.9,
+   "life": 0.95,
+   "level": 3,
+   "set": {
+    "engine.pump_g_s": 28.0
+   },
+   "mul": {},
+   "add": {},
+   "provides": {
+    "flow": 28.0
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "plugs_stock",
+   "slot": "spark_plugs",
+   "name": "Velas originais",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 0.5,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "heat": 6
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "plugs_cold",
+   "slot": "spark_plugs",
+   "name": "Velas frias de irídio",
+   "desc": "Resistem a mais pressão e temperatura.",
+   "brand": "Centelha",
+   "price": 420,
+   "mass": 0,
+   "quality": 0.92,
+   "life": 0.8,
+   "level": 1,
+   "set": {},
+   "mul": {
+    "ratings.ignition_pressure": 1.45
+   },
+   "add": {},
+   "provides": {
+    "heat": 7
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "battery_stock",
+   "slot": "battery",
+   "name": "Bateria 60 Ah",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 0.7,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "ah": 60
+   },
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "battery_agm",
+   "slot": "battery",
+   "name": "Bateria AGM 70 Ah",
+   "desc": "",
+   "brand": "Centelha",
+   "price": 1150,
+   "mass": 1.5,
+   "quality": 0.93,
+   "life": 1,
+   "level": 1,
+   "set": {},
+   "mul": {
+    "engine.starter_power": 1.12
+   },
+   "add": {},
+   "provides": {
+    "ah": 70
+   },
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "pistons_stock",
+   "slot": "pistons",
+   "name": "Pistões originais",
+   "desc": "Alumínio fundido.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "pressure": 118
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "pistons_forged",
+   "slot": "pistons",
+   "name": "Pistões forjados",
+   "desc": "Suportam mais pressão; taxa um pouco menor.",
+   "brand": "Forja Sul",
+   "price": 5400,
+   "mass": 0.12,
+   "quality": 0.93,
+   "life": 1.3,
+   "level": 3,
+   "set": {
+    "ratings.peak_pressure": 190,
+    "engine.compression_ratio": 9.8
+   },
+   "mul": {
+    "engine.friction_gain": 1.03
+   },
+   "add": {},
+   "provides": {
+    "pressure": 190
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {
+    "mech": 1.35
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "rods_stock",
+   "slot": "rods",
+   "name": "Bielas originais",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "torque": 265
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "rods_forged",
+   "slot": "rods",
+   "name": "Bielas forjadas",
+   "desc": "",
+   "brand": "Forja Sul",
+   "price": 3900,
+   "mass": 0.2,
+   "quality": 0.93,
+   "life": 1.3,
+   "level": 3,
+   "set": {
+    "ratings.rod_torque": 440,
+    "ratings.rod_rpm": 8200
+   },
+   "mul": {},
+   "add": {},
+   "provides": {
+    "torque": 440
+   },
+   "requires": [],
+   "fits": {
+    "engine_family": [
+     "w3_10t"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "clutch_stock",
+   "slot": "clutch",
+   "name": "Bloqueio do conversor original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "torque": 270
+   },
+   "requires": [],
+   "fits": {
+    "gearbox_family": [
+     "at6_250"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "clutch_sport",
+   "slot": "clutch",
+   "name": "Bloqueio reforçado",
+   "desc": "Discos de fricção com mais capacidade.",
+   "brand": "Tração Total",
+   "price": 3300,
+   "mass": 0.5,
+   "quality": 0.88,
+   "life": 1,
+   "level": 2,
+   "set": {
+    "converter.lockup_capacity_nm": 390
+   },
+   "mul": {},
+   "add": {},
+   "provides": {
+    "torque": 390
+   },
+   "requires": [],
+   "fits": {
+    "gearbox_family": [
+     "at6_250"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "trans_stock",
+   "slot": "transmission",
+   "name": "Câmbio AT6 original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "torque": 250
+   },
+   "requires": [],
+   "fits": {
+    "gearbox_family": [
+     "at6_250"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "trans_sport",
+   "slot": "transmission",
+   "name": "AT6 reforçado",
+   "desc": "Trocas mais rápidas e mais capacidade.",
+   "brand": "Tração Total",
+   "price": 7800,
+   "mass": 2.0,
+   "quality": 0.9,
+   "life": 1.1,
+   "level": 3,
+   "set": {
+    "gearbox.shift_time_s": 0.16,
+    "ratings.trans_torque": 400
+   },
+   "mul": {
+    "gearbox.drag_nm": 1.1
+   },
+   "add": {},
+   "provides": {
+    "torque": 400
+   },
+   "requires": [],
+   "fits": {
+    "gearbox_family": [
+     "at6_250"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "diff_stock",
+   "slot": "differential",
+   "name": "Diferencial aberto",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "torque": 300
+   },
+   "requires": [],
+   "fits": {
+    "gearbox_family": [
+     "at6_250"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "diff_lsd",
+   "slot": "differential",
+   "name": "Diferencial autoblocante",
+   "desc": "Põe potência no chão na saída de curva.",
+   "brand": "Tração Total",
+   "price": 6200,
+   "mass": 1.4,
+   "quality": 0.9,
+   "life": 1,
+   "level": 3,
+   "set": {
+    "differential.type": "lsd",
+    "differential.preload_nm": 60,
+    "differential.lock_accel": 0.42
+   },
+   "mul": {},
+   "add": {},
+   "provides": {
+    "torque": 480
+   },
+   "requires": [],
+   "fits": {
+    "gearbox_family": [
+     "at6_250"
+    ]
+   },
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "susp_stock",
+   "slot": "suspension",
+   "name": "Suspensão original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "drop": 0
+   },
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "susp_sport",
+   "slot": "suspension",
+   "name": "Kit esportivo -30 mm",
+   "desc": "Molas e amortecedores mais firmes.",
+   "brand": "Chão Firme",
+   "price": 3400,
+   "mass": -1.0,
+   "quality": 0.87,
+   "life": 1,
+   "level": 1,
+   "set": {},
+   "mul": {
+    "susp_front.spring_n_m": 1.35,
+    "susp_rear.spring_n_m": 1.35,
+    "susp_front.damper_bump": 1.4,
+    "susp_front.damper_rebound": 1.4,
+    "susp_rear.damper_bump": 1.4,
+    "susp_rear.damper_rebound": 1.4
+   },
+   "add": {
+    "chassis.cg_h": -0.03,
+    "chassis.ride_drop": 0.03
+   },
+   "provides": {
+    "drop": 30
+   },
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "susp_coil",
+   "slot": "suspension",
+   "name": "Coilover regulável",
+   "desc": "Altura e carga ajustáveis.",
+   "brand": "Chão Firme",
+   "price": 7900,
+   "mass": -2.5,
+   "quality": 0.93,
+   "life": 1,
+   "level": 2,
+   "set": {},
+   "mul": {
+    "susp_front.spring_n_m": 1.8,
+    "susp_rear.spring_n_m": 1.8,
+    "susp_front.arb_n_m": 1.3,
+    "susp_rear.arb_n_m": 1.5,
+    "susp_front.damper_bump": 1.8,
+    "susp_front.damper_rebound": 1.8,
+    "susp_rear.damper_bump": 1.8,
+    "susp_rear.damper_rebound": 1.8
+   },
+   "add": {
+    "chassis.cg_h": -0.045,
+    "chassis.ride_drop": 0.045
+   },
+   "provides": {
+    "drop": 45,
+    "adjustable": 1
+   },
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "brakes_stock",
+   "slot": "brakes",
+   "name": "Freios originais",
+   "desc": "Disco ventilado 276 mm e sólido 230 mm.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.8,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {
+    "min_rim": 15
+   },
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "brakes_sport",
+   "slot": "brakes",
+   "name": "Discos 312 mm",
+   "desc": "Pinças maiores e pastilhas de alto atrito.",
+   "brand": "Mordida",
+   "price": 4600,
+   "mass": 3.4,
+   "quality": 0.9,
+   "life": 1,
+   "level": 2,
+   "set": {},
+   "mul": {
+    "brakes.front_torque_max": 1.28,
+    "brakes.rear_torque_max": 1.12,
+    "brakes.heat_kj_k_front": 1.4
+   },
+   "add": {
+    "brakes.fade_c": 90
+   },
+   "provides": {
+    "min_rim": 17
+   },
+   "requires": [
+    {
+     "slot": "wheels",
+     "key": "rim",
+     "op": ">=",
+     "value": 17,
+     "level": "bloqueia",
+     "msg": "Discos de 312 mm não cabem em rodas menores que 17\"."
+    }
+   ],
+   "fits": {},
+   "sound": {},
+   "visual": {
+    "brakes": "sport"
+   },
+   "boost_extra": []
+  },
+  {
+   "id": "brakes_race",
+   "slot": "brakes",
+   "name": "Kit 345 mm de 6 pistões",
+   "desc": "Resistência a fadiga para uso contínuo.",
+   "brand": "Mordida",
+   "price": 11800,
+   "mass": 2.0,
+   "quality": 0.95,
+   "life": 1.1,
+   "level": 3,
+   "set": {},
+   "mul": {
+    "brakes.front_torque_max": 1.5,
+    "brakes.rear_torque_max": 1.2,
+    "brakes.heat_kj_k_front": 1.9
+   },
+   "add": {
+    "brakes.fade_c": 180
+   },
+   "provides": {
+    "min_rim": 18
+   },
+   "requires": [
+    {
+     "slot": "wheels",
+     "key": "rim",
+     "op": ">=",
+     "value": 18,
+     "level": "bloqueia",
+     "msg": "Discos de 345 mm exigem rodas de 18\" ou mais."
+    }
+   ],
+   "fits": {},
+   "sound": {},
+   "visual": {
+    "brakes": "race"
+   },
+   "boost_extra": []
+  }
+ ]
+}

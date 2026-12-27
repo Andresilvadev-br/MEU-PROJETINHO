@@ -1,0 +1,172 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "jipe_compasso_t270",
+ "nome": "Jipe Compasso T270",
+ "corpo": "compasso_body",
+ "obra": "jipe_compasso_t270",
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.012,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.238,
+ "eixos": ".92,3.556,.775,.352",
+ "textos": {
+  "placa": "JPC2A70",
+  "letreiros": [
+   {
+    "no": "hood",
+    "texto": "J I P E",
+    "altura": 0.03,
+    "pos": [
+     0,
+     0,
+     0.998
+    ],
+    "rot": [
+     90,
+     0,
+     -90
+    ],
+    "assenta": "paint",
+    "material": "chrome"
+   },
+   {
+    "no": "tailgate",
+    "texto": "JIPE",
+    "altura": 0.03,
+    "pos": [
+     0,
+     -0.44,
+     0.9
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint"
+   },
+   {
+    "no": "tailgate",
+    "texto": "T270",
+    "altura": 0.028,
+    "pos": [
+     0,
+     0.45,
+     0.9
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint"
+   },
+   {
+    "no": "door_fl",
+    "texto": "COMPASSO",
+    "altura": 0.034,
+    "pos": [
+     1.63,
+     -0.9,
+     0.685
+    ],
+    "rot": [
+     90,
+     0,
+     0
+    ],
+    "assenta": "paint",
+    "material": "gloss_black"
+   },
+   {
+    "no": "door_fr",
+    "texto": "COMPASSO",
+    "altura": 0.034,
+    "pos": [
+     1.63,
+     0.9,
+     0.685
+    ],
+    "rot": [
+     90,
+     0,
+     180
+    ],
+    "assenta": "paint",
+    "material": "gloss_black"
+   },
+   {
+    "no": "valve_cover",
+    "texto": "T270",
+    "altura": 0.06,
+    "pos": [
+     0.72,
+     0.17,
+     1.05
+    ],
+    "rot": [
+     0,
+     0,
+     -90
+    ],
+    "assenta": "engine_plastic"
+   }
+  ]
+ },
+ "fora": "tire_*,seat_sport_*,steering_sport",
+ "pecas": {
+  "jogo:parts/wheels/quina/model.glb": [
+   "rim_stock"
+  ],
+  "carro:kits/labio_dianteiro/model.glb": [
+   "kit_front_lip"
+  ],
+  "carro:kits/saias/model.glb": [
+   "kit_skirts"
+  ],
+  "carro:kits/difusor/model.glb": [
+   "kit_diffuser"
+  ],
+  "carro:kits/asa_lip/model.glb": [
+   "wing_lip"
+  ],
+  "carro:kits/asa_gt/model.glb": [
+   "wing_gt"
+  ]
+ },
+ "partes": {
+  "*|structure|jamb": 65000,
+  "*|structure|dash_hard": 26000,
+  "*|structure|headliner": 26000,
+  "*|structure|black": 14000,
+  "*|structure|carpet": 16000,
+  "*|door_*|jamb": 24000,
+  "*|door_*|black": 9000,
+  "*|door_*|dash_hard": 14000,
+  "*|hood|jamb": 48000,
+  "*|hood|black": 34000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 44000,
+  "*|dash|dash_soft": 26000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 30000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "wheels|rim_*|rim_face": 44000,
+  "wheels|rim_*|rim_pocket": 40000,
+  "exterior|wing_*": 16000,
+  "enginebay|engine_bay|jamb": 26000,
+  "enginebay|*|engine_plastic": 30000,
+  "exterior|bumper_f|black": 80000,
+  "exterior|bumper_r|black": 60000,
+  "exterior|body|clad": 85000,
+  "*|valve_cover|*": 16000
+ }
+}

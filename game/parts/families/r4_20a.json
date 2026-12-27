@@ -1,0 +1,397 @@
+{
+ "schema": "projetinho.family/1",
+ "id": "r4_20a",
+ "name": "2.0 aspirado de quatro cilindros",
+ "base": "w3_10t",
+ "gearbox": "cvt_215",
+ "gearbox_base": "at6_250",
+ "_nota": "Mesmo catálogo, adaptado a um motor aspirado com CVT. Turbina e intercooler só existem aqui como conversão, sempre identificada. Ganhos são estimativas do projeto.",
+ "stages": {
+  "stock": {
+   "name": "Original",
+   "parts": {}
+  },
+  "stage1": {
+   "name": "Stage 1",
+   "parts": {
+    "ecu": "ecu_s1",
+    "air_filter": "filter_sport",
+    "spark_plugs": "plugs_cold",
+    "intake": "intake_cold"
+   }
+  },
+  "stage2": {
+   "name": "Stage 2",
+   "parts": {
+    "ecu": "ecu_s2",
+    "air_filter": "filter_sport",
+    "spark_plugs": "plugs_cold",
+    "intake": "intake_cold",
+    "downpipe": "dp_sport",
+    "exhaust": "exhaust_sport",
+    "muffler": "muffler_sport",
+    "radiator": "rad_sport"
+   }
+  },
+  "stage3": {
+   "name": "Stage 3 (conversão turbo)",
+   "parts": {
+    "ecu": "ecu_s3",
+    "air_filter": "filter_sport",
+    "spark_plugs": "plugs_cold",
+    "intake": "intake_cold",
+    "intercooler": "ic_sport",
+    "downpipe": "dp_race",
+    "exhaust": "exhaust_race",
+    "muffler": "muffler_sport",
+    "clutch": "clutch_sport",
+    "radiator": "rad_race",
+    "turbo": "turbo_hybrid",
+    "injectors": "inj_race",
+    "fuel_pump": "pump_race",
+    "pistons": "pistons_forged",
+    "rods": "rods_forged",
+    "transmission": "trans_sport",
+    "differential": "diff_lsd",
+    "suspension": "susp_coil",
+    "brakes": "brakes_sport",
+    "wheels": "wheels_18",
+    "tires": "tires_215_45_18"
+   }
+  }
+ },
+ "parts": {
+  "ecu_s1": {
+   "name": "Remap Stage 1",
+   "desc": "Ponto de ignição, mistura e troca de comando ajustados. Sem turbo o ganho é pequeno, e é isso mesmo.",
+   "set": {
+    "engine.cut_rpm": 6950,
+    "engine.redline_rpm": 6650,
+    "engine.lambda_wot": 0.9,
+    "engine.speed_limit": 0.0
+   },
+   "mul": {
+    "engine.ve_gain": 1.012
+   },
+   "boost_extra": []
+  },
+  "ecu_s2": {
+   "name": "Remap Stage 2",
+   "desc": "Mapa para admissão e coletor de escape livres, com corte mais alto.",
+   "set": {
+    "engine.cut_rpm": 7200,
+    "engine.redline_rpm": 6900,
+    "engine.lambda_wot": 0.89,
+    "engine.speed_limit": 0.0
+   },
+   "mul": {
+    "engine.ve_gain": 1.018
+   },
+   "boost_extra": [],
+   "requires": [
+    {
+     "slot": "downpipe",
+     "key": "flow",
+     "op": ">=",
+     "value": 1.3,
+     "level": "alerta",
+     "msg": "Sem coletor livre este mapa quase não rende."
+    }
+   ]
+  },
+  "ecu_s3": {
+   "name": "Mapa da conversão turbo",
+   "desc": "Mapa para o motor já com kit turbo, injetores e bomba maiores.",
+   "set": {
+    "engine.cut_rpm": 6900,
+    "engine.redline_rpm": 6600,
+    "engine.lambda_wot": 0.86,
+    "engine.speed_limit": 0.0
+   },
+   "needs": {
+    "injectors.flow": 26,
+    "fuel_pump.flow": 26,
+    "rods.torque": 320
+   },
+   "msg": {
+    "turbo.level": "Este mapa exige o kit turbo instalado."
+   },
+   "boost_extra": [
+    [
+     1500,
+     0.1
+    ],
+    [
+     2200,
+     0.35
+    ],
+    [
+     3000,
+     0.6
+    ],
+    [
+     4500,
+     0.7
+    ],
+    [
+     6000,
+     0.68
+    ],
+    [
+     7000,
+     0.55
+    ]
+   ]
+  },
+  "turbo_stock": {
+   "name": "Aspirado (sem turbina)",
+   "desc": "O motor original respira sozinho."
+  },
+  "turbo_hybrid": {
+   "name": "Kit turbo de rua",
+   "desc": "Conversão completa: turbina, coletor e pressurização para baixa pressão.",
+   "price": 14900,
+   "mass": 14.0,
+   "set": {
+    "engine.aspirated": false,
+    "engine.compressor_radius": 0.025,
+    "engine.choke_flow": 0.235,
+    "engine.opt_flow": 0.115,
+    "engine.turbo_inertia": 3.2e-05,
+    "engine.turbine_k": 1.75e-05,
+    "ratings.turbo_speed": 19500
+   },
+   "requires": [
+    {
+     "slot": "injectors",
+     "key": "flow",
+     "op": ">=",
+     "value": 22,
+     "level": "bloqueia",
+     "msg": "Os injetores originais não alimentam o motor com turbo."
+    },
+    {
+     "slot": "fuel_pump",
+     "key": "flow",
+     "op": ">=",
+     "value": 22,
+     "level": "bloqueia",
+     "msg": "A bomba original não alimenta o motor com turbo."
+    },
+    {
+     "slot": "downpipe",
+     "key": "flow",
+     "op": ">=",
+     "value": 1.3,
+     "level": "bloqueia",
+     "msg": "O kit turbo não encaixa no coletor original."
+    },
+    {
+     "slot": "clutch",
+     "key": "torque",
+     "op": ">=",
+     "value": 300,
+     "level": "alerta",
+     "msg": "O bloqueio original do conversor deve patinar."
+    }
+   ]
+  },
+  "turbo_big": {
+   "name": "Kit turbo de pista",
+   "desc": "Conversão com turbina maior: demora a encher e rende no alto.",
+   "price": 21900,
+   "mass": 16.5,
+   "set": {
+    "engine.aspirated": false,
+    "engine.compressor_radius": 0.029,
+    "engine.choke_flow": 0.31,
+    "engine.opt_flow": 0.155,
+    "engine.turbo_inertia": 5.4e-05,
+    "engine.turbine_k": 2.2e-05,
+    "ratings.turbo_speed": 18200
+   },
+   "needs": {
+    "clutch.torque": 330
+   },
+   "msg": {
+    "downpipe.flow": "O kit turbo não encaixa no coletor original."
+   }
+  },
+  "ic_stock": {
+   "name": "Sem intercooler",
+   "desc": "Motor aspirado não usa."
+  },
+  "ic_sport": {
+   "requires": [
+    {
+     "slot": "turbo",
+     "key": "level",
+     "op": ">=",
+     "value": 2,
+     "level": "bloqueia",
+     "msg": "Intercooler só serve com o kit turbo."
+    }
+   ]
+  },
+  "ic_race": {
+   "requires": [
+    {
+     "slot": "turbo",
+     "key": "level",
+     "op": ">=",
+     "value": 2,
+     "level": "bloqueia",
+     "msg": "Intercooler só serve com o kit turbo."
+    }
+   ]
+  },
+  "intake_cold": {
+   "mul": {
+    "engine.ve_gain": 1.012
+   }
+  },
+  "dp_stock": {
+   "name": "Coletor de escape original",
+   "desc": "Coletor de ferro com catalisador integrado."
+  },
+  "dp_sport": {
+   "name": "Coletor 4-2-1",
+   "desc": "Tubos longos que ajudam a esvaziar o cilindro no médio giro.",
+   "mul": {
+    "engine.ve_gain": 1.03,
+    "engine.turbine_k": 1.0
+   }
+  },
+  "dp_race": {
+   "name": "Coletor de pista",
+   "desc": "Tubos de 2\" com flange para turbina.",
+   "mul": {
+    "engine.ve_gain": 1.034
+   }
+  },
+  "exhaust_sport": {
+   "mul": {
+    "engine.ve_gain": 1.008
+   }
+  },
+  "exhaust_race": {
+   "mul": {
+    "engine.ve_gain": 1.012
+   }
+  },
+  "inj_stock": {
+   "provides": {
+    "flow": 17.0
+   }
+  },
+  "inj_sport": {
+   "set": {
+    "engine.injector_g_s": 24.0
+   },
+   "provides": {
+    "flow": 24.0
+   }
+  },
+  "inj_race": {
+   "set": {
+    "engine.injector_g_s": 36.0
+   },
+   "provides": {
+    "flow": 36.0
+   },
+   "needs": {
+    "fuel_pump.flow": 26
+   }
+  },
+  "pump_stock": {
+   "provides": {
+    "flow": 18.0
+   }
+  },
+  "pump_sport": {
+   "set": {
+    "engine.pump_g_s": 26.0
+   },
+   "provides": {
+    "flow": 26.0
+   }
+  },
+  "pump_race": {
+   "set": {
+    "engine.pump_g_s": 38.0
+   },
+   "provides": {
+    "flow": 38.0
+   }
+  },
+  "pistons_stock": {
+   "provides": {
+    "pressure": 88
+   }
+  },
+  "pistons_forged": {
+   "set": {
+    "ratings.peak_pressure": 165,
+    "engine.compression_ratio": 9.5
+   },
+   "provides": {
+    "pressure": 165
+   }
+  },
+  "rods_stock": {
+   "provides": {
+    "torque": 300
+   }
+  },
+  "rods_forged": {
+   "set": {
+    "ratings.rod_torque": 560,
+    "ratings.rod_rpm": 8100
+   },
+   "provides": {
+    "torque": 560
+   }
+  },
+  "clutch_stock": {
+   "provides": {
+    "torque": 240
+   }
+  },
+  "clutch_sport": {
+   "set": {
+    "converter.lockup_capacity_nm": 420
+   },
+   "provides": {
+    "torque": 420
+   }
+  },
+  "trans_stock": {
+   "name": "CVT original",
+   "desc": "Relação contínua de 2,526 a 0,408, com conversor de torque.",
+   "provides": {
+    "torque": 215
+   }
+  },
+  "trans_sport": {
+   "name": "CVT reforçado",
+   "desc": "Correia e polias para mais torque; a relação muda mais rápido.",
+   "set": {
+    "gearbox.shift_time_s": 0.16,
+    "ratings.trans_torque": 400
+   },
+   "provides": {
+    "torque": 400
+   }
+  },
+  "diff_stock": {
+   "provides": {
+    "torque": 300
+   }
+  },
+  "diff_lsd": {
+   "provides": {
+    "torque": 500
+   }
+  }
+ }
+}

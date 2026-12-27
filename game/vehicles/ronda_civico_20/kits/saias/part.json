@@ -1,0 +1,15 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "kits",
+ "slot": "skirts",
+ "id": "saias",
+ "name": "Saias esportivas",
+ "model": "model.glb",
+ "mount": {
+  "kit_skirts": "body"
+ },
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

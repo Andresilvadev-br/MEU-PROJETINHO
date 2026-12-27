@@ -1,0 +1,17 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "seats",
+ "slot": "seats",
+ "id": "concha",
+ "name": "Concha esportivos",
+ "model": "model.glb",
+ "mount": {
+  "seat_sport_fl": "seat_fl",
+  "seat_sport_fr": "seat_fr"
+ },
+ "replace": true,
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

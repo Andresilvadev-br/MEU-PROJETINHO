@@ -1,0 +1,16 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "steering",
+ "slot": "steering",
+ "id": "borboletas",
+ "name": "Esportivo com borboletas de alumínio",
+ "model": "model.glb",
+ "mount": {
+  "steering_sport": "steering"
+ },
+ "replace": true,
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

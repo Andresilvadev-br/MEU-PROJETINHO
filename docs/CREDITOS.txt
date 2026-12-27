@@ -1,0 +1,14 @@
+MEU PROJETINHO, versão 0.1 (Fase 01)
+Seu carro. Suas regras. Seu projetinho.
+
+COMO ABRIR
+Descompacte a pasta inteira e abra MeuProjetinho.exe. Os três arquivos (exe, pck e dll) precisam ficar juntos.
+O Windows pode avisar que o programa é de autor desconhecido, porque ele não tem assinatura digital.
+Requisitos testados: Windows 11, placa de vídeo com Vulkan (RTX 3060 Laptop). Outras placas ainda não foram testadas.
+
+CRÉDITOS
+Carros, oficina, peças, sons e músicas: criados para o projeto, por programas próprios.
+Motor do jogo: Godot Engine 4.8, licença MIT. Textos completos em LICENCAS_TERCEIROS.txt.
+
+MARCAS
+Os carros são inspirados em modelos reais, com nomes próprios. O projeto não tem ligação com nenhuma montadora.

@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "projetinho_init"
+compatibility_minimum = "4.4"
+reloadable = false
+
+[libraries]
+windows.release.x86_64 = "res://native/bin/projetinho_sound.dll"
+windows.debug.x86_64 = "res://native/bin/projetinho_sound.dll"

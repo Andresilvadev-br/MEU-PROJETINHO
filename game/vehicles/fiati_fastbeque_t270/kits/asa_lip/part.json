@@ -1,0 +1,15 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "kits",
+ "slot": "wing",
+ "id": "asa_lip",
+ "name": "Lábio na tampa",
+ "model": "model.glb",
+ "mount": {
+  "wing_lip": "tailgate"
+ },
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

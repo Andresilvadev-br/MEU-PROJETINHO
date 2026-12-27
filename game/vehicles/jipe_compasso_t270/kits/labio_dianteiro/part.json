@@ -1,0 +1,15 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "kits",
+ "slot": "front_kit",
+ "id": "labio_dianteiro",
+ "name": "Lábio esportivo",
+ "model": "model.glb",
+ "mount": {
+  "kit_front_lip": "bumper_f"
+ },
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

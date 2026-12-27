@@ -1,0 +1,62 @@
+{
+ "schema": "projetinho.vehicle/1",
+ "id": "jipe_compasso_t270",
+ "display_name": "Jipe Compasso T270",
+ "category": "suv_medio",
+ "fictional": true,
+ "files": {
+  "spec": "spec.json",
+  "physics": "physics.json",
+  "ecu": "ecu.json",
+  "sound": "sound.json",
+  "customization": "customization.json",
+  "animations": "animations.json",
+  "license": "license.json",
+  "model": "model.glb"
+ },
+ "stock_build": {
+  "ecu": "ecu_stock",
+  "turbo": "turbo_stock",
+  "intercooler": "ic_stock",
+  "radiator": "rad_stock",
+  "intake": "intake_stock",
+  "air_filter": "filter_stock",
+  "exhaust": "exhaust_stock",
+  "downpipe": "dp_stock",
+  "muffler": "muffler_stock",
+  "injectors": "inj_stock",
+  "fuel_pump": "pump_stock",
+  "pistons": "pistons_stock",
+  "rods": "rods_stock",
+  "clutch": "clutch_stock",
+  "transmission": "trans_stock",
+  "differential": "diff_stock",
+  "suspension": "susp_stock",
+  "brakes": "brakes_stock",
+  "wheels": "wheels_quina_18",
+  "tires": "tires_rua_225_55_18",
+  "spark_plugs": "plugs_stock",
+  "battery": "battery_stock"
+ },
+ "stages": {
+  "stage3": {
+   "wheels": "wheels_lamina_19_8",
+   "tires": "tires_esportivo_235_45_19"
+  }
+ },
+ "parts": {
+  "brakes_stock": {
+   "desc": "Disco ventilado 305 mm e sólido 278 mm."
+  },
+  "brakes_sport": {
+   "msg": {
+    "wheels.rim": "Discos de 330 mm não cabem em rodas menores que 17\"."
+   }
+  },
+  "brakes_race": {
+   "msg": {
+    "wheels.rim": "Discos de 350 mm exigem rodas de 18\" ou mais."
+   }
+  }
+ }
+}

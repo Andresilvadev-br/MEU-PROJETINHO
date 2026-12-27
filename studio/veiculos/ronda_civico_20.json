@@ -1,0 +1,142 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "ronda_civico_20",
+ "nome": "Ronda Cívico 2.0",
+ "corpo": "civico_body",
+ "obra": "ronda_civico_20",
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.012,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.249,
+ "eixos": ".899,3.599,.771,.3234",
+ "textos": {
+  "placa": "RCV2A20",
+  "letreiros": [
+   {
+    "no": "bumper_f",
+    "texto": "R",
+    "altura": 0.052,
+    "pos": [
+     0,
+     0,
+     0.607
+    ],
+    "rot": [
+     90,
+     0,
+     -90
+    ],
+    "assenta": "gloss_black",
+    "material": "chrome"
+   },
+   {
+    "no": "tailgate",
+    "texto": "R",
+    "altura": 0.046,
+    "pos": [
+     0,
+     0,
+     0.943
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "gloss_black",
+    "material": "chrome"
+   },
+   {
+    "no": "tailgate",
+    "texto": "CÍVICO",
+    "altura": 0.03,
+    "pos": [
+     0,
+     -0.43,
+     0.85
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "chrome"
+   },
+   {
+    "no": "tailgate",
+    "texto": "2.0 EXL",
+    "altura": 0.022,
+    "pos": [
+     0,
+     0.43,
+     0.85
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "chrome"
+   }
+  ]
+ },
+ "fora": "tire_*,seat_sport_*,steering_sport",
+ "pecas": {
+  "jogo:parts/wheels/decimo/model.glb": [
+   "rim_stock"
+  ],
+  "carro:kits/labio_dianteiro/model.glb": [
+   "kit_front_lip"
+  ],
+  "carro:kits/saias/model.glb": [
+   "kit_skirts"
+  ],
+  "carro:kits/difusor/model.glb": [
+   "kit_diffuser"
+  ],
+  "carro:kits/asa_lip/model.glb": [
+   "wing_lip"
+  ],
+  "carro:kits/asa_gt/model.glb": [
+   "wing_gt"
+  ]
+ },
+ "partes": {
+  "*|structure|jamb": 65000,
+  "*|structure|dash_hard": 26000,
+  "*|structure|headliner": 26000,
+  "*|structure|black": 14000,
+  "*|structure|carpet": 16000,
+  "*|door_*|jamb": 24000,
+  "*|door_*|black": 9000,
+  "*|door_*|dash_hard": 14000,
+  "*|hood|jamb": 48000,
+  "*|hood|black": 34000,
+  "*|tailgate|jamb": 70000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 44000,
+  "*|dash|dash_soft": 26000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 30000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "wheels|rim_*|rim_face": 44000,
+  "wheels|rim_*|rim_pocket": 40000,
+  "exterior|wing_*": 16000,
+  "enginebay|engine_bay|jamb": 26000,
+  "enginebay|*|engine_plastic": 30000,
+  "exterior|bumper_f|black": 80000,
+  "exterior|bumper_r|black": 60000,
+  "exterior|body|clad": 85000,
+  "*|valve_cover|*": 16000
+ }
+}

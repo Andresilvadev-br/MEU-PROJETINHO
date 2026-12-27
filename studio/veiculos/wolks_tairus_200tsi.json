@@ -1,0 +1,131 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "wolks_tairus_200tsi",
+ "nome": "Wolks Tairus 200TSI",
+ "corpo": "tairus_body",
+ "obra": "",
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.012,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.138,
+ "textos": {
+  "placa": "TRS2A00",
+  "letreiros": [
+   {
+    "no": "tailgate",
+    "texto": "T A I R U S",
+    "altura": 0.036,
+    "pos": [
+     0,
+     0,
+     0.734
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint"
+   },
+   {
+    "no": "tailgate",
+    "texto": "200TSI",
+    "altura": 0.025,
+    "pos": [
+     0,
+     0.465,
+     0.734
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint"
+   },
+   {
+    "no": "valve_cover",
+    "texto": "200TSI",
+    "altura": 0.034,
+    "pos": [
+     0.64,
+     0.19,
+     0.8482
+    ],
+    "rot": [
+     0,
+     0,
+     -90
+    ],
+    "relevo": 0.0008
+   }
+  ]
+ },
+ "fora": "tire_*",
+ "pecas": {
+  "jogo:parts/wheels/original/model.glb": [
+   "rim_stock"
+  ],
+  "jogo:parts/wheels/lamina/model.glb": [
+   "rim_lamina"
+  ],
+  "jogo:parts/wheels/ypsilon/model.glb": [
+   "rim_forged"
+  ],
+  "jogo:parts/seats/concha/model.glb": [
+   "seat_sport_fl",
+   "seat_sport_fr"
+  ],
+  "jogo:parts/steering/borboletas/model.glb": [
+   "steering_sport"
+  ],
+  "carro:kits/labio_dianteiro/model.glb": [
+   "kit_front_lip"
+  ],
+  "carro:kits/saias/model.glb": [
+   "kit_skirts"
+  ],
+  "carro:kits/difusor/model.glb": [
+   "kit_diffuser"
+  ],
+  "carro:kits/asa_lip/model.glb": [
+   "wing_lip"
+  ],
+  "carro:kits/asa_gt/model.glb": [
+   "wing_gt"
+  ]
+ },
+ "partes": {
+  "*|structure|jamb": 65000,
+  "*|structure|dash_hard": 26000,
+  "*|structure|headliner": 26000,
+  "*|structure|black": 14000,
+  "*|structure|carpet": 16000,
+  "*|door_*|jamb": 24000,
+  "*|door_*|black": 9000,
+  "*|door_*|dash_hard": 14000,
+  "*|hood|jamb": 48000,
+  "*|hood|black": 34000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 44000,
+  "*|dash|dash_soft": 26000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 30000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "wheels|rim_*|rim_face": 44000,
+  "wheels|rim_*|rim_pocket": 40000,
+  "exterior|wing_*": 16000,
+  "enginebay|engine_bay|jamb": 26000,
+  "exterior|body|clad": 85000,
+  "*|valve_cover|*": 16000,
+  "exterior|bumper_f|black": 80000
+ }
+}

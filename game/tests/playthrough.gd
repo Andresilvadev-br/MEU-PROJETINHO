@@ -1,0 +1,325 @@
+extends Node
+## Roteiro automático dentro do jogo aberto: percorre telas, comandos e grava imagens.
+var main: Node3D
+var what := "fotos"
+var fails := 0
+var DIR := "res://tests/out" if OS.has_feature("editor") else "user://roteiro"      ## no executável o pacote é só de leitura
+
+
+func shot(n: String, wait := 45) -> void:
+	for i in wait:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [DIR, what, n])
+
+
+func check(n: String, ok: bool) -> void:
+	print("%s  %s" % ["OK  " if ok else "FALHOU", n])
+	fails += 0 if ok else 1
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	await get_tree().create_timer(1.0).timeout
+	call("_" + what)
+
+
+func _end() -> void:
+	print("RESULTADO: %d falhas" % fails)
+	get_tree().quit(1 if fails else 0)
+
+
+func _fotos() -> void:
+	var cam: CameraRig = main.lab.cam
+	main.enter("dyno"); main.hud.open_tab("dyno"); main.hud.visible = false
+	main.s.start_engine()
+	main.s.lights.low = true
+	for v in [["frente", "carro", -35.0, 9.0, 4.6], ["lado", "carro", -90.0, 5.0, 5.4], ["tras", "carro", 145.0, 10.0, 4.6], ["farol", "frente", -32.0, 6.0, 1.7], ["lanterna", "traseira", 150.0, 10.0, 1.9]]:
+		cam.set_mode(v[1], true); cam.yaw = v[2]; cam.pitch = v[3]; cam.dist = v[4]
+		await shot(v[0], 60)
+	var car: Node3D = cam.car
+	for v in [["vidro", -28.0, 24.0, 2.9], ["rack", -62.0, 16.0, 3.4]]:
+		cam.set_mode("carro", true); cam.yaw = v[1]; cam.pitch = v[2]; cam.dist = v[3]
+		await shot(v[0], 50)
+	main.s.lights.wiper = true
+	cam.set_mode("carro", true); cam.yaw = -20.0; cam.pitch = 24.0; cam.dist = 2.9
+	while car._wiper_t < 0.32:
+		await get_tree().process_frame
+	await shot("limpador", 1)
+	main.s.lights.wiper = false
+	cam.set_mode("motorista", true)
+	await shot("cabine", 60)
+	_end()
+
+
+## Portas, capô e tampa abertos: confere batentes, forrações e caixas de roda.
+func _acabamento() -> void:
+	var cam: CameraRig = main.lab.cam
+	main.enter("dyno"); main.hud.visible = false
+	var car: Node3D = cam.car
+	for v in [["capo", -20.0, 24.0, 2.9], ["topo", -8.0, 55.0, 3.6], ["roda_d", -100.0, 2.0, 2.6], ["roda_t", 100.0, 2.0, 2.6]]:
+		cam.set_mode("carro", true); cam.yaw = v[1]; cam.pitch = v[2]; cam.dist = v[3]
+		await shot(v[0], 25)
+	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "hood", "tailgate"]:
+		car.goal[h] = 1.0
+	await get_tree().create_timer(2.0).timeout
+	for v in [["porta_lado", 90.0, 4.0, 4.6], ["porta_tras", 140.0, 12.0, 4.4], ["porta_frente", 40.0, 14.0, 4.6], ["mala", 172.0, 14.0, 4.6], ["coluna", 100.0, 8.0, 2.7], ["cofre", 14.0, 30.0, 3.4], ["soleira", 60.0, 10.0, 3.0], ["avesso", 165.0, -2.0, 3.6]]:
+		cam.set_mode("carro", true); cam.yaw = v[1]; cam.pitch = v[2]; cam.dist = v[3]
+		await shot(v[0], 25)
+	_end()
+
+
+## Troca cada roda, pneu, kit, banco, volante e cor livre e fotografa.
+func _pecas() -> void:
+	var cam: CameraRig = main.lab.cam
+	var s: Session = main.s
+	main.enter("dyno"); main.hud.visible = false
+	var stock: String = s.pkg.manifest.stock_build.wheels
+	for p in PartsCatalog.in_slot("wheels"):
+		if not s.pkg.physics.fitment.bolt in p.fits.bolt or p.provides.rim < 16.0:
+			continue
+		var b := PartLibrary.with_wheel(s.pkg, s.build, p.id)
+		var r := s.install_set(b, p.name)
+		check("%s com %s" % [p.name, PartsCatalog.part(b.tires).name], s.build.wheels == p.id and not r.any(func(i): return i.level == "bloqueia"))
+	for v in [["original", "", stock, "original", {}], ["lamina19", "", "wheels_lamina_19_8", "", {"rim_color": "bronze", "paint": "#1f6f5c", "front_kit": "labio_dianteiro", "skirts": "saias", "wing": "asa_gt", "diffuser": "difusor"}], ["ypsilon17", "", "wheels_ypsilon_17_75", "", {"rim_color": "#d0b040", "paint": "branco_cambraia", "wing": "asa_lip"}]]:
+		s.state.custom = v[4].duplicate()
+		s.install_set(PartLibrary.with_wheel(s.pkg, s.build, v[2]), v[0])
+		check("instalou " + v[0], s.build.wheels == v[2])
+		cam.set_mode("carro", true); cam.yaw = -62.0 if v[0] != "lamina19" else 128.0; cam.pitch = 7.0; cam.dist = 4.6
+		await shot(v[0], 20)
+	s.state.custom = {"seats": "concha", "steering": "borboletas", "leather": "caramelo"}; s.custom_changed.emit()
+	cam.set_mode("motorista", true)
+	await shot("interior", 30)
+	main.hud.visible = true; main.hud._set_group("Rodas"); main.hud.open_tab("visual")
+	await shot("menu", 90)
+	s.state.custom = {}
+	s.install_set(s.pkg.manifest.stock_build.duplicate(), "original")
+	check("voltou ao original", s.build == s.pkg.manifest.stock_build)
+	_end()
+
+
+func _click_button(text: String) -> bool:
+	for b in main.get_tree().root.find_children("*", "Button", true, false):
+		if b.text == text and b.is_visible_in_tree() and not b.disabled:
+			b.pressed.emit()
+			return true
+	return false
+
+
+func _key(action: String) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		var src: InputEventKey = InputMap.action_get_events(action).filter(func(x): return x is InputEventKey)[0]
+		e.physical_keycode = src.physical_keycode; e.keycode = src.physical_keycode; e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+
+
+func _until(cond: Callable, limit: float) -> bool:
+	var t0 := Time.get_ticks_msec()
+	while not cond.call():
+		if Time.get_ticks_msec() - t0 > limit * 1000.0:
+			return false
+		await get_tree().process_frame
+	return true
+
+
+## Passeia pelo jogo como um jogador: menus, abas, comandos, teste de potência, elevador e música.
+func _telas() -> void:
+	var s: Session = main.s; var hud: Hud = main.hud; var lab: DynoLab = main.lab; var car: VehicleView = lab.car
+	await shot("a_menu", 60)
+	main.menu._open("config"); await shot("b_config", 20); main.menu._open("config")
+	check("botão Entrar no Dyno Lab", _click_button("Entrar no Dyno Lab") and main.playing)
+	_click_button("Entendi")
+	for t in Hud.TABS:
+		if hud.current != t[0]:
+			hud.open_tab(t[0])
+		await shot("c_" + t[0], 40)
+		check("aba " + t[1], hud.current == t[0] and hud.body.get_child_count() > 1)
+	hud.open_tab(hud.current)
+	# comandos pelo teclado
+	await _key("motor")
+	check("tecla de partida liga o motor", await _until(func(): return s.sim.engine.running, 6.0))
+	for a in [["farol", func(): return s.lights.low], ["alerta", func(): return s.lights.hazard], ["capo", func(): return car.goal.hood > .5], ["mala", func(): return car.goal.tailgate > .5], ["vidros", func(): return car.goal.window_fl > .5]]:
+		await _key(a[0])
+		check("tecla " + a[0], a[1].call())
+	lab.cam.set_mode("carro", true); lab.cam.yaw = 40.0
+	await shot("d_comandos", 90)
+	for a in ["alerta", "capo", "mala", "vidros"]:
+		await _key(a)
+	var era: String = lab.cam.mode
+	await _key("porta")
+	check("entra e sai do carro", await _until(func(): return (lab.cam.mode == "motorista") != (era == "motorista"), 3.0))
+	# teste de potência
+	s.sim.engine.reset_temperatures(true); s.lights.low = false
+	lab.cam.set_mode("motorista", true); hud.open_tab("dyno")
+	check("botão do teste de potência", _click_button("Iniciar teste de potência") and s.dyno.busy())
+	await _until(func(): return s.dyno.phase == "puxada", 20.0)
+	await shot("e_puxada", 150)
+	var n: int = s.state.history.size()
+	check("teste termina e fica salvo", await _until(func(): return s.state.history.size() > n, 40.0))
+	if s.state.history.size() > n:
+		var p: Dictionary = s.state.history[0].peak
+		check("potência medida coerente: %.1f cv, %.1f kgfm" % [p.power_cv, p.torque_nm / 9.80665], absf(p.power_cv - s.pkg.value("engine.power_ethanol_kw") * 1.35962) < 0.06 * p.power_cv)
+	await shot("f_resultado", 40)
+	hud.open_tab("hist"); await shot("g_historico", 30)
+	# troca recusada com motor ligado, depois elevador
+	check("recusa troca com motor ligado", s.install("intake", PartsCatalog.in_slot("intake")[1].id).any(func(i): return i.level == "bloqueia"))
+	s.stop_engine()
+	await _until(func(): return not s.sim.engine.running and s.sim.engine.rpm() < 5.0, 5.0)
+	check("vai para o elevador", lab.go_lift(true) == "")
+	lab.lift_goal = 0.6; lab.cam.set_mode("carro", true)
+	await get_tree().create_timer(3.2).timeout
+	hud.open_tab("saude"); await shot("h_elevador", 30)
+	check("elevador sobe", lab.lift > 0.5)
+	lab.lift_goal = 0.0
+	# multimídia
+	s.ignition = Session.IGN_ON
+	hud.open_tab("som"); main.deck.play(0); lab.cam.set_mode("motorista", true)
+	await shot("i_musica", 60)
+	check("música toca", main.deck.playing() and main.deck.players[0].playing)
+	await _until(func(): return lab.lift < 0.01, 6.0)
+	check("volta ao dinamômetro", lab.go_lift(false) == "")
+	main.to_menu(); await shot("j_menu", 60)
+	_end()
+
+
+## Mede quadros por segundo em cada qualidade, com a sincronização vertical desligada, em 1920x1080.
+func _fps() -> void:
+	var cam: CameraRig = main.lab.cam
+	main.enter("dyno")
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0
+	get_window().size = Vector2i(1920, 1080)
+	main.s.start_engine()
+	await get_tree().create_timer(2.0).timeout
+	print("janela ", get_window().size, "  3D ", get_viewport().get_visible_rect().size)
+	for q in ["baixo", "medio", "alto", "ultra"]:
+		App.settings.quality = q; main.lab.apply_quality()
+		main.hud.visible = false; cam.set_mode("carro", true); await shot(q, 40); main.hud.visible = true
+		for m in ["motorista", "carro", "motor"]:
+			cam.set_mode(m, true)
+			await get_tree().create_timer(0.7).timeout
+			var ts := []
+			var t0 := Time.get_ticks_usec(); var last := t0
+			while last - t0 < 2000000:
+				await get_tree().process_frame
+				var now := Time.get_ticks_usec(); ts.append((now - last) / 1000.0); last = now
+			ts.sort()
+			print("%s %s: média %.0f FPS, 1%% pior %.0f FPS | desenho %d chamadas, %.2f M tri, VRAM %.0f MB, RAM %.0f MB" % [q, m, 1000.0 * ts.size() / ((last - t0) / 1000.0), 1000.0 / ts[int(ts.size() * .99)], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, OS.get_static_memory_usage() / 1048576.0])
+	_end()
+
+
+## Descobre o que pesa: liga e desliga cada recurso e mede o tempo da placa de vídeo.
+func _custo() -> void:
+	var cam: CameraRig = main.lab.cam; var lab: DynoLab = main.lab; var vp := get_viewport().get_viewport_rid()
+	main.enter("dyno"); main.hud.visible = false
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0
+	get_window().size = Vector2i(1920, 1080)
+	App.settings.quality = "alto"; lab.apply_quality()
+	cam.set_mode("motorista", true)
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var subs := main.find_children("*", "SubViewport", true, false)
+	for v in subs:
+		RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), true)
+	var med := func(n: String) -> void:
+		await get_tree().create_timer(0.5).timeout
+		var g := 0.0; var c := 0.0; var t0 := Time.get_ticks_usec(); var k := 0
+		while Time.get_ticks_usec() - t0 < 1200000:
+			await get_tree().process_frame
+			g += RenderingServer.viewport_get_measured_render_time_gpu(vp); c += RenderingServer.viewport_get_measured_render_time_cpu(vp); k += 1
+		var sub := ""
+		for v in subs:
+			var x := RenderingServer.viewport_get_measured_render_time_gpu(v.get_viewport_rid())
+			if x > 0.05:
+				sub += " %s=%.1f" % [v.name, x]
+		print("%-26s quadro %.1f ms | placa %.1f ms | cpu desenho %.1f | script %.1f | telas:%s" % [n, 1200.0 / k, g / k, c / k, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, sub])
+	await med.call("tudo ligado")
+	var L: Array = lab.lights3d
+	for l in L:
+		l.light_size = 0.0
+	await med.call("light_size 0")
+	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW); await med.call("filtro baixo")
+	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_HARD); await med.call("filtro duro")
+	lab.car.set_process(false); lab.set_process(false); await med.call("oficina parada")
+	lab.set_process(true)
+	L[1].shadow_enabled = false; await med.call("uma sombra")
+	L[0].shadow_enabled = false; await med.call("nenhuma sombra")
+	for k in [2, 3, 4, 5]:
+		L[k].set("area_range", 5.0)
+	await med.call("pontas com alcance 5")
+	for k in [2, 3, 4, 5]:
+		L[k].visible = false
+	await med.call("só as do centro")
+	_end()
+
+
+## O que pesa na qualidade Ultra: desliga um recurso por vez e religa.
+func _custoultra() -> void:
+	var cam: CameraRig = main.lab.cam; var lab: DynoLab = main.lab; var vp := get_viewport(); var rid := vp.get_viewport_rid(); var env: Environment = lab.env; var L: Array = lab.lights3d
+	main.enter("dyno"); main.hud.visible = false
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0
+	get_window().size = Vector2i(1920, 1080)
+	App.settings.quality = "ultra"; lab.apply_quality(); cam.set_mode("motorista", true)
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var med := func(n: String) -> void:
+		await get_tree().create_timer(0.8).timeout
+		var g := 0.0; var t0 := Time.get_ticks_usec(); var k := 0
+		while Time.get_ticks_usec() - t0 < 1500000:
+			await get_tree().process_frame
+			g += RenderingServer.viewport_get_measured_render_time_gpu(rid); k += 1
+		print("%-34s quadro %.1f ms | placa %.1f ms" % [n, 1500.0 / k, g / k])
+	await med.call("ultra")
+	for q: Array in [["sem MSAA", func(): vp.msaa_3d = Viewport.MSAA_DISABLED], ["sem SSIL", func(): env.ssil_enabled = false], ["sem SSR", func(): env.ssr_enabled = false], ["SSR 32 passos", func(): env.ssr_max_steps = 32],
+			["penumbra só nas duas do centro", func(): for i in range(2, 6): L[i].light_size = 0.0], ["sem penumbra", func(): for l in L: l.light_size = 0.0], ["duas sombras", func(): L[2].shadow_enabled = false; L[3].shadow_enabled = false],
+			["filtro médio", func(): RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)], ["filtro baixo", func(): RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)],
+			["pontas com alcance 6", func(): for i in range(2, 6): L[i].set("area_range", 6.0)], ["malha menos fina", func(): vp.mesh_lod_threshold = 1.0], ["atlas 4096", func(): RenderingServer.viewport_set_positional_shadow_atlas_size(rid, 4096, true)]]:
+		(q[1] as Callable).call(); await med.call(q[0]); lab.apply_quality()
+	await med.call("ultra de novo")
+	_end()
+
+
+## Fotos de perto para achar defeito: frente, traseira, cabine, bancos e motor.
+func _perto() -> void:
+	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car
+	main.enter("dyno"); main.hud.visible = false
+	main.s.ignition = Session.IGN_ON; main.s.lights.low = true
+	var c := Camera3D.new(); c.near = 0.02; c.fov = 45.0; main.add_child(c)
+	var see := func(n: String, p: Vector3, t: Vector3, fov := 45.0) -> void:
+		cam.set_process(false); c.current = true; c.fov = fov; c.position = p; c.look_at(t)
+		await shot(n, 22)
+	await see.call("farol", Vector3(-1.55, .95, -2.75), Vector3(-.55, .72, -1.95))
+	for q in main.lab.find_children("fan*", "Node3D", true, false):           # o ventilador fica bem na frente do carro
+		q.visible = false
+	await see.call("frente", Vector3(0, .75, -3.9), Vector3(0, .62, -2.0), 40.0)
+	await see.call("traseira", Vector3(0, .95, 4.1), Vector3(0, .75, 2.0), 40.0)
+	await see.call("lanterna", Vector3(-1.5, 1.1, 2.9), Vector3(-.6, .85, 2.0))
+	await see.call("painel", Vector3(0.0, 1.22, .55), Vector3(-.05, .86, -.5), 70.0)
+	await see.call("volante", Vector3(-.40, 1.18, .42), Vector3(-.36, .88, -.4), 60.0)
+	await see.call("console", Vector3(.02, 1.25, .55), Vector3(0, .5, -.1), 60.0)
+	for h in ["door_fl", "door_rl", "hood"]:
+		car.goal[h] = 1.0
+	await get_tree().create_timer(1.8).timeout
+	await see.call("bancos", Vector3(-1.75, 1.15, .1), Vector3(-.2, .62, .35), 50.0)
+	await see.call("porta", Vector3(-.35, 1.1, .1), Vector3(-1.25, .75, -.55), 60.0)
+	await see.call("cinto", Vector3(.30, 1.15, -.25), Vector3(-.80, .90, .30), 70.0)
+	await see.call("motor", Vector3(0, 1.75, -2.35), Vector3(0, .75, -1.35), 45.0)
+	await see.call("motor2", Vector3(.55, 1.25, -2.15), Vector3(-.05, .72, -1.4), 45.0)
+	await see.call("roda", Vector3(-1.75, .42, -1.45), Vector3(-.75, .33, -1.28), 40.0)
+	_end()
+
+
+## Troca de carro pelo menu, clicando de verdade, até passar por todos. A cena recomeça a cada troca; o que já foi visto fica no App.
+func _troca() -> void:
+	var seen: Array = App.get_meta("trocas", []); var s: Session = main.s
+	seen.append(App.vehicle_id); App.set_meta("trocas", seen)
+	check("%s é o carro da sessão" % App.vehicle_id, s.pkg.manifest.id == App.vehicle_id)
+	await shot(App.vehicle_id, 60)
+	_click_button("Entrar no Dyno Lab"); _click_button("Entendi")
+	s.toggle_engine(); check("%s liga" % App.vehicle_id, await _until(func(): return s.sim.engine.running, 8.0))
+	var left: Array = Array(VehiclePackage.list_ids()).filter(func(i): return not i in seen)
+	if left.is_empty():
+		check("passou por todos", seen.size() == VehiclePackage.list_ids().size()); _end(); return
+	main.to_menu(); await get_tree().create_timer(.5).timeout
+	check("abre a lista de carros", _click_button("Trocar de carro")); await get_tree().create_timer(.3).timeout
+	var bs: Array = main.menu.find_children("*", "Button", true, false).filter(func(b): return b.text == "Escolher" and b.is_visible_in_tree())
+	check("botões Escolher", bs.size() == VehiclePackage.list_ids().size() - 1)
+	bs[Array(VehiclePackage.list_ids()).filter(func(i): return i != App.vehicle_id).find(left[0])].pressed.emit()

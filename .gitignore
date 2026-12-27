@@ -1,0 +1,24 @@
+# ferramentas locais, caches e pesos de IA (nunca versionar)
+.tools/
+.cache/
+**/__pycache__/
+game/.godot/
+game/native/build/
+*.obj
+*.pdb
+*.lib
+*.exp
+*.ilk
+*.safetensors
+*.ckpt
+*.pth
+studio/workspace/
+build/
+*.tmp
+*.log
+.env
+game/tests/out/
+native/build/
+.mcp.json
+studio/app/.godot/
+studio/**/.godot/

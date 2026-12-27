@@ -1,0 +1,411 @@
+{
+ "schema": "projetinho.spec/1",
+ "note": "Veículo fictício. Os valores seguem a categoria SUV médio 1.3 turbo flex. 'ref' aponta a fonte (compiladas no dossiê entregue pelo autor em 26/12/2026) e 'conf' diz se é confirmado na fonte, derivado por cálculo ou estimado.",
+ "sources": {
+  "shopcar_compass": {
+   "title": "ShopCar, Compass Longitude T270 2026-2027 (citado como T2 no dossiê)",
+   "url": ""
+  },
+  "stellantis_compass_27": {
+   "title": "Stellantis, ficha técnica Longitude T270 27/27 (citado como T3 no dossiê)",
+   "url": ""
+  },
+  "projetinho": {
+   "title": "Estimativa de engenharia do projeto",
+   "url": ""
+  }
+ },
+ "identity": {
+  "manufacturer": "Jipe",
+  "model": "Compasso",
+  "generation": "2",
+  "version": "T270 AT6",
+  "year": 2026
+ },
+ "values": {
+  "engine.displacement_cc": {
+   "v": 1332,
+   "unit": "cm³",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.cylinders": {
+   "v": 4,
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.layout": {
+   "v": "inline",
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.valves_per_cylinder": {
+   "v": 4,
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.bore_mm": {
+   "v": 70,
+   "unit": "mm",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "engine.stroke_mm": {
+   "v": 86.5,
+   "unit": "mm",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "engine.compression_ratio": {
+   "v": 10.5,
+   "unit": ":1",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "engine.firing_order": {
+   "v": [
+    1,
+    3,
+    4,
+    2
+   ],
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.fuel": {
+   "v": "flex",
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.injection": {
+   "v": "direta",
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.aspiration": {
+   "v": "turbo",
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.power_ethanol_kw": {
+   "v": 129.4,
+   "unit": "kW",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.power_gasoline_kw": {
+   "v": 129.4,
+   "unit": "kW",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.power_rpm": {
+   "v": 5750,
+   "unit": "rpm",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "engine.power_rpm_ethanol": {
+   "v": 5250,
+   "unit": "rpm",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "engine.torque_nm": {
+   "v": 270,
+   "unit": "N·m",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "engine.torque_rpm_min": {
+   "v": 2000,
+   "unit": "rpm",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "engine.torque_rpm_max": {
+   "v": 3750,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.redline_rpm": {
+   "v": 6000,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cut_rpm": {
+   "v": 6300,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.idle_rpm": {
+   "v": 780,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.coolant_target_c": {
+   "v": 92,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_target_c": {
+   "v": 100,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cooling_capacity_kw": {
+   "v": 86,
+   "unit": "kW",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_capacity_l": {
+   "v": 4.5,
+   "unit": "L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "turbo.type": {
+   "v": "geometria fixa, wastegate elétrica",
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "turbo.boost_peak_bar": {
+   "v": 1.3,
+   "unit": "bar",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.type": {
+   "v": "automatic",
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "transmission.ratios": {
+   "v": [
+    4.459,
+    2.508,
+    1.556,
+    1.142,
+    0.852,
+    0.672
+   ],
+   "unit": ":1",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "transmission.reverse_ratio": {
+   "v": 3.185,
+   "unit": ":1",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "transmission.final_drive": {
+   "v": 3.683,
+   "unit": ":1",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "transmission.drive": {
+   "v": "fwd",
+   "unit": "",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "mass.kerb_kg": {
+   "v": 1585,
+   "unit": "kg",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "mass.front_fraction": {
+   "v": 0.6,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "mass.cg_height_m": {
+   "v": 0.64,
+   "unit": "m",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.length_mm": {
+   "v": 4404,
+   "unit": "mm",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "dim.width_mm": {
+   "v": 1819,
+   "unit": "mm",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "dim.height_mm": {
+   "v": 1628,
+   "unit": "mm",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "dim.wheelbase_mm": {
+   "v": 2636,
+   "unit": "mm",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "dim.track_front_mm": {
+   "v": 1550,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.track_rear_mm": {
+   "v": 1550,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.ground_clearance_mm": {
+   "v": 205,
+   "unit": "mm",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "dim.approach_deg": {
+   "v": 20.5,
+   "unit": "°",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "dim.departure_deg": {
+   "v": 30.7,
+   "unit": "°",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "dim.turning_circle_m": {
+   "v": 11.3,
+   "unit": "m",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "dim.trunk_l": {
+   "v": 410,
+   "unit": "L",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "mass.payload_kg": {
+   "v": 400,
+   "unit": "kg",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "suspension.front": {
+   "v": "McPherson, mola helicoidal, barra estabilizadora",
+   "unit": "",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "suspension.rear": {
+   "v": "Independente McPherson, mola helicoidal, barra estabilizadora",
+   "unit": "",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "brakes.front": {
+   "v": "Disco ventilado 305 x 28 mm",
+   "unit": "",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "brakes.rear": {
+   "v": "Disco sólido 278 x 12 mm",
+   "unit": "",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "tires.size": {
+   "v": "225/55 R18",
+   "unit": "",
+   "ref": "stellantis_compass_27",
+   "conf": "confirmado"
+  },
+  "fuel.tank_l": {
+   "v": 55,
+   "unit": "L",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "aero.cd": {
+   "v": 0.36,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "aero.frontal_area_m2": {
+   "v": 2.5,
+   "unit": "m²",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.accel_0_100_ethanol_s": {
+   "v": 9.8,
+   "unit": "s",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "reference.accel_0_100_gasoline_s": {
+   "v": 9.8,
+   "unit": "s",
+   "ref": "shopcar_compass",
+   "conf": "derivado"
+  },
+  "reference.top_speed_kmh": {
+   "v": 202,
+   "unit": "km/h",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "reference.economy_highway_ethanol_kml": {
+   "v": 8.6,
+   "unit": "km/L",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "reference.economy_highway_gasoline_kml": {
+   "v": 12.1,
+   "unit": "km/L",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "reference.economy_city_ethanol_kml": {
+   "v": 7.3,
+   "unit": "km/L",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  },
+  "reference.economy_city_gasoline_kml": {
+   "v": 10.1,
+   "unit": "km/L",
+   "ref": "shopcar_compass",
+   "conf": "confirmado"
+  }
+ }
+}

@@ -1,0 +1,548 @@
+class_name VehicleView
+extends Node3D
+## Projetinho Motion/Garage — corpo 3D do veículo: peças, materiais, aberturas, luzes e rodas.
+## Tudo vem do pacote (model.glb + animations.json + customization.json); nada aqui é de um carro específico.
+
+signal clicked(action: String, node: String)
+
+var pkg: VehiclePackage
+var model: Node3D              ## nó raiz do GLB, já no referencial do jogo
+var body: Node3D               ## recebe altura, mergulho, rolagem e vibração
+var wheels_root: Node3D
+var nodes := {}
+var mats := {}
+var anim := {}
+var custom := {}
+var open := {}                 ## nó -> 0..1 atual
+var goal := {}                 ## nó -> 0..1 pedido
+var wheels := []               ## [direção, giro, pinça, lado]
+var lamps := []
+var lights := {"low": false, "high": false, "drl": false, "tail": false, "brake": false, "reverse": false, "left": false, "right": false, "dome": false, "ambient": 0.0}
+var wiper_on := false
+var steer := 0.0
+## Só estas peças fazem sombra; o resto fica escondido atrás delas.
+const CASTERS := ["body", "bumper", "hood", "tailgate", "door", "mirror", "dash", "seat", "steering", "engine_block", "kit", "wing"]
+var _attached := {}             ## peças de pasta já montadas: "posição/id" -> [nós]
+var _hidden := []               ## peças de fábrica escondidas por uma substituta
+var _wiper_t := 0.0
+var _root_xf := Transform3D.IDENTITY
+var _base := {}
+var _dome: OmniLight3D
+var _plate_tris := 0
+var _rim_drop := 0.0
+var _rgb := false
+
+
+func setup(p: VehiclePackage) -> bool:
+	pkg = p
+	anim = p.animations
+	var ps: PackedScene = load(p.model_path())
+	if ps == null:
+		push_error("Modelo 3D não encontrado: " + p.model_path())
+		return false
+	body = Node3D.new()
+	add_child(body)
+	var inst := ps.instantiate()
+	body.add_child(inst)
+	model = inst.get_node("root")
+	_root_xf = model.transform
+	MaterialLib.apply(inst, mats)
+	for n in model.find_children("*", "Node3D", true, false):
+		nodes[String(n.name)] = n
+		_base[String(n.name)] = n.transform
+	wheels_root = Node3D.new()
+	wheels_root.transform = _root_xf
+	add_child(wheels_root)
+	_build_wheels()
+	_build_lights()
+	_build_pickers()
+	for h in anim.hinges:
+		open[h] = 0.0
+		goal[h] = 0.0
+	for s in anim.slides:
+		open[s] = 0.0
+		goal[s] = 0.0
+	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if not CASTERS.any(func(c): return String(m.name).begins_with(c)):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return true
+
+
+func to_model(p: Array) -> Vector3:
+	return _root_xf * Vector3(p[0], p[1], p[2])
+
+
+func _build_wheels() -> void:
+	var w: Dictionary = anim.wheels
+	for i in 4:                                     # 0 DE, 1 DD, 2 TE, 3 TD
+		var left := i % 2 == 0
+		var st := Node3D.new()
+		st.position = Vector3(w.front_x if i < 2 else w.rear_x, w.height, w.half_track * (1.0 if left else -1.0))
+		var side := Node3D.new()
+		side.rotation.y = PI if left else 0.0
+		var spin := Node3D.new()
+		var fixed := Node3D.new()
+		wheels_root.add_child(st)
+		st.add_child(side)
+		side.add_child(spin)
+		side.add_child(fixed)
+		wheels.append([st, spin, fixed, -1.0 if left else 1.0])
+
+
+func _wheel_part(key: String) -> MeshInstance3D:
+	var src: MeshInstance3D = nodes[key]
+	var m := MeshInstance3D.new()
+	m.mesh = src.mesh
+	for i in m.mesh.get_surface_count():
+		m.set_surface_override_material(i, src.get_surface_override_material(i))
+	return m
+
+
+func _tire(t: Dictionary) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = TireMesh.build(t.width, t.aspect, t.rim, PartLibrary.find("tires", t.line).get("tread", "touring"))
+	m.material_override = _mat("rubber")
+	return m
+
+
+## O desenho da roda é esticado para o aro e a tala escolhidos.
+func _rim(design: Dictionary, size: Dictionary) -> Node3D:
+	var n: Node3D = PartLibrary.mesh_scene(design).instantiate()
+	MaterialLib.apply(n, mats)
+	var out := Node3D.new()
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		m.get_parent().remove_child(m)
+		m.owner = null
+		m.transform = Transform3D.IDENTITY
+		out.add_child(m)
+	n.free()
+	var k: float = size.rim / design.model_rim
+	out.scale = Vector3(k, k, size.width / design.model_width)
+	return out
+
+
+func _mat(key: String) -> Material:
+	if not mats.has(key):
+		mats[key] = MaterialLib.make(key)
+	return mats[key]
+
+
+## Monta no carro os bancos, volantes e kits escolhidos. Ponto de montagem = nome de um nó do carro.
+func _apply_extras() -> void:
+	for h: MeshInstance3D in _hidden:
+		h.layers = 2
+	_hidden.clear()
+	for key in pkg.extras:
+		var p: Dictionary = pkg.extras[key]
+		var on: bool = str(custom.get(p.slot, "")) == p.id
+		if on and not _attached.has(key):
+			_attached[key] = _mount(p)
+		for n in _attached.get(key, []):
+			n.visible = on
+		if on and p.get("replace", false):
+			for m in p.mount.values():
+				if nodes.has(m) and nodes[m] is MeshInstance3D:
+					nodes[m].layers = 0
+					_hidden.append(nodes[m])
+
+
+func _mount(p: Dictionary) -> Array:
+	var out := []
+	var inst: Node3D = PartLibrary.mesh_scene(p).instantiate()
+	MaterialLib.apply(inst, mats)
+	var root: Node3D = inst.get_node("root")
+	for name_ in p.mount:
+		var m: MeshInstance3D = inst.find_child(name_, true, false)
+		var to: Node3D = nodes.get(p.mount[name_])
+		if m == null or to == null:
+			push_error("%s: montagem impossível de %s em %s" % [p.dir, name_, p.mount[name_]])
+			continue
+		var xf := m.transform                          # posição em relação ao carro
+		var q := m.get_parent()
+		while q != root and q is Node3D:
+			xf = q.transform * xf
+			q = q.get_parent()
+		m.get_parent().remove_child(m)
+		m.owner = null
+		m.layers = 2
+		to.add_child(m)
+		if p.kind == "kits":
+			var base := Transform3D.IDENTITY
+			var a: Node = to
+			while a != model:
+				base = _base[String(a.name)] * base
+				a = a.get_parent()
+			m.transform = base.affine_inverse() * xf
+		else:
+			m.transform = Transform3D.IDENTITY          # peças universais usam o ponto de montagem do carro
+		nodes[name_] = m
+		_base[name_] = m.transform
+		out.append(m)
+	inst.free()
+	return out
+
+
+## Mostra as peças do conjunto de preparação instalado.
+func set_build(build: Dictionary, resolved: Dictionary) -> void:
+	var v: Dictionary = resolved.visual
+	var vis := func(prefix: String, names: Array, chosen: String) -> void:
+		for n in names:
+			if nodes.has(prefix + n):
+				nodes[prefix + n].visible = n == chosen
+	vis.call("exhaust_", ["stock", "dual", "quad"], v.get("exhaust", "stock"))
+	vis.call("intake_", ["stock", "cold"], v.get("intake", "stock"))
+	vis.call("turbo_", ["stock", "hybrid", "big"], build.turbo.trim_prefix("turbo_"))
+	vis.call("downpipe_", ["stock", "sport"], "stock" if build.downpipe == "dp_stock" else "sport")
+	vis.call("radiator_", ["stock", "sport"], "stock" if build.radiator == "rad_stock" else "sport")
+	vis.call("opt_ic_", ["front", "front_big"], v.get("intercooler", ""))
+	var t: Dictionary = PartsCatalog.part(build.tires).get("provides", {})
+	var wp: Dictionary = PartsCatalog.part(build.wheels).get("provides", {})
+	var design := PartLibrary.find("wheels", v.get("rim", "original"))
+	var br: String = v.get("brakes", "stock")
+	for n in nodes:
+		if n.begins_with("disc_") or n.begins_with("caliper_"):
+			nodes[n].visible = false
+	for i in 4:
+		for c in wheels[i][1].get_children() + wheels[i][2].get_children():
+			c.queue_free()
+		wheels[i][1].add_child(_tire(t))
+		wheels[i][1].add_child(_rim(design, wp))
+		wheels[i][1].add_child(_wheel_part("disc_" + (br if i < 2 else "rear")))
+		wheels[i][2].add_child(_wheel_part("caliper_" + (br if i < 2 else "rear")))
+	_rim_drop = resolved.chassis.get("ride_drop", 0.0)
+	var r: float = resolved.tire.rim_in * 0.0127 + resolved.tire.width_mm * resolved.tire.aspect * 1e-5
+	for i in 4:
+		wheels[i][0].position.y = r
+	if t.is_empty():
+		push_error("Pneu sem medidas no catálogo: " + build.tires)
+
+
+func opt_color(key: String, idx := 1) -> Color:
+	var v: Variant = custom[key]
+	if v is String and v.begins_with("#"):        # cor livre escolhida pelo jogador
+		return Color(v).lightened(0.35) if idx > 1 else Color(v)
+	return Color(pkg.customization.options[key].values[v][idx])
+
+
+## Aplica pintura, acabamentos e acessórios.
+func set_custom(c: Dictionary) -> void:
+	custom = pkg.customization.defaults.duplicate()
+	for k in c:
+		if custom.has(k):
+			custom[k] = c[k]
+	for k in custom:
+		var o: Dictionary = pkg.customization.options.get(k, {})
+		if o.get("type", "") == "color" and custom[k] is String and Color.html_is_valid(custom[k]) and custom[k].begins_with("#"):
+			continue
+		if o.has("values") and not o.values.has(custom[k]):
+			custom[k] = pkg.customization.defaults[k]
+	_apply_extras()
+	var p: ShaderMaterial = _mat("paint")
+	_paint(p, opt_color("paint"), opt_color("paint", 2), custom.finish)
+	p.set_shader_parameter("stripe", 0.0 if custom.stripe == "nenhuma" else 1.0)
+	p.set_shader_parameter("stripe_col", opt_color("stripe"))
+	for n: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in n.mesh.get_surface_count():
+			if n.get_surface_override_material(i) == p:
+				n.set_meta("own_paint", true)     # flocos e faixas seguem a posição no carro
+	_paint_pieces(p)
+	var roof: Material = _mat("roof_paint")
+	if custom.roof == "carroceria":
+		roof = p
+	elif custom.roof == "carbono":
+		if not mats.has("roof_carbon"):
+			mats.roof_carbon = MaterialLib.make("paint")
+		_paint(mats.roof_carbon, Color("0c0c0e"), Color("303034"), "env_carbono")
+		roof = mats.roof_carbon
+	_swap("body", "roof_paint", roof)
+	_mat("jamb").albedo_color = opt_color("paint").darkened(0.25)
+	_mat("rim_face").albedo_color = opt_color("rim_color")
+	_mat("caliper").albedo_color = opt_color("caliper")
+	var a: float = pkg.customization.options.tint.values[custom.tint][1]
+	_mat("glass_side").albedo_color.a = a
+	for k in ["light_low", "light_high", "light_drl"]:
+		mats[k].emission = opt_color("headlight")
+	for l in lamps:
+		l.light_color = opt_color("headlight")
+	_mat("lens_red").albedo_color = {"original": Color(.13, .006, .010, .78), "fume": Color(.03, .008, .01, .84), "clara": Color(.75, .55, .55, .22)}[custom.taillight]
+	nodes.opt_subwoofer.visible = int(custom.subwoofer) == 1
+	_mat("rail").albedo_color.a = 1.0
+	_hide_surface("body", "rail", int(custom.get("racks", 0)) == 0)
+	_mat("leather").set_shader_parameter("col", opt_color("leather"))
+	_mat("leather").set_shader_parameter("col2", opt_color("leather").darkened(0.25))
+	_mat("leather_accent").set_shader_parameter("col", opt_color("accent"))
+	_mat("leather_accent").set_shader_parameter("col2", opt_color("accent").darkened(0.2))
+	_mat("dash_soft").set_shader_parameter("col", opt_color("dash"))
+	_mat("dash_soft").set_shader_parameter("col2", opt_color("dash").darkened(0.25))
+	_mat("stitch").albedo_color = opt_color("stitch")
+	_rgb = custom.ambient == "rgb"
+	_mat("ambient").emission = opt_color("ambient")
+
+
+func _paint(m: ShaderMaterial, base: Color, pearl: Color, finish: String) -> void:
+	#            metal, rugos., verniz, flocos, pérola, trama
+	var f: Array = {"solido": [0.0, .40, 1.0, 0.0, 0.0, 0.0], "metalico": [.55, .32, 1.0, .65, .15, 0.0], "perolizado": [.35, .30, 1.0, .55, .85, 0.0], "fosco": [.15, .62, 0.0, 0.0, 0.0, 0.0], "acetinado": [.35, .42, .15, .2, .1, 0.0],
+		"env_fosco": [0.0, .72, 0.0, 0.0, 0.0, 0.0], "env_carbono": [.2, .38, .9, 0.0, 0.0, 1.0], "env_cromo": [1.0, .06, 0.0, 0.0, .2, 0.0]}[finish]
+	var keys := ["metal", "rough", "coat", "flake", "pearl_amt", "wrap_tex"]
+	for i in 6:
+		m.set_shader_parameter(keys[i], f[i])
+	m.set_shader_parameter("base", base.lightened(0.35) if finish == "env_cromo" else (base.darkened(0.55) if finish == "env_carbono" and base.get_luminance() > .05 else base))
+	m.set_shader_parameter("pearl", pearl)
+
+
+## Portas têm pivô próprio; cada uma recebe uma cópia da pintura com a origem corrigida.
+func _paint_pieces(p: ShaderMaterial) -> void:
+	for n: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if not n.has_meta("own_paint"):
+			continue
+		var key := "paint@" + String(n.name)
+		if not mats.has(key):
+			mats[key] = p.duplicate()
+		var q: ShaderMaterial = mats[key]
+		for u in ["base", "pearl", "metal", "rough", "coat", "flake", "pearl_amt", "wrap_tex", "stripe", "stripe_col"]:
+			q.set_shader_parameter(u, p.get_shader_parameter(u))
+		var o: Vector3 = _base[String(n.name)].origin
+		var par := n.get_parent()
+		if _base.has(String(par.name)) and par != model:
+			o += _base[String(par.name)].origin
+		q.set_shader_parameter("origin", o)
+		_swap(String(n.name), "paint", q)
+
+
+func _swap(node: String, mat_name: String, m: Material) -> void:
+	var n: MeshInstance3D = nodes[node]
+	for i in n.mesh.get_surface_count():
+		if n.mesh.surface_get_material(i).resource_name == mat_name:
+			n.set_surface_override_material(i, m)
+
+
+func _hide_surface(node: String, mat_name: String, hide: bool) -> void:
+	if not mats.has("hidden"):
+		var h := ShaderMaterial.new()
+		h.shader = Shader.new()
+		h.shader.code = "shader_type spatial; render_mode unshaded, shadows_disabled; void vertex(){ POSITION = vec4(2.0, 2.0, 2.0, 1.0); }"
+		mats.hidden = h
+	_swap(node, mat_name, mats.hidden if hide else mats[mat_name])
+
+
+func _build_lights() -> void:
+	var at: Array = anim.lamps
+	for s in [1.0, -1.0]:
+		var l := SpotLight3D.new()
+		l.position = Vector3(at[0], at[1], at[2] * s)
+		l.rotation = Vector3(deg_to_rad(-4.0), PI / 2, 0)
+		l.spot_range = 22.0
+		l.spot_angle = 38.0
+		l.spot_angle_attenuation = 1.6
+		l.light_energy = 0.0
+		l.visible = false
+		l.shadow_enabled = false
+		model.add_child(l)
+		lamps.append(l)
+	_dome = OmniLight3D.new()
+	_dome.position = Vector3(anim.dome[0], anim.dome[1], anim.dome[2])
+	_dome.omni_range = 1.9
+	_dome.light_color = Color("ffdfb0")
+	_dome.light_energy = 0.9
+	_dome.visible = false
+	model.add_child(_dome)
+	for i in 2:
+		var m := "mirror_l" if i == 0 else "mirror_r"
+		var b: ShaderMaterial = mats.light_turn.duplicate()
+		b.set_shader_parameter("side_only", 1.0 if i == 0 else -1.0)
+		mats["turn_" + m] = b
+		_swap(m, "light_turn", b)
+
+
+func apply_lights() -> void:
+	_mat("light_low").emission_energy_multiplier = 9.0 if lights.low else 0.0
+	_mat("light_high").emission_energy_multiplier = 9.0 if lights.high else 0.0
+	_mat("light_drl").emission_energy_multiplier = 6.0 if lights.drl or lights.low else 0.0
+	_mat("light_tail").emission_energy_multiplier = 3.2 if lights.tail or lights.low else 0.0
+	_mat("light_brake").emission_energy_multiplier = 9.0 if lights.brake else 0.0
+	_mat("light_reverse").emission_energy_multiplier = 5.0 if lights.reverse else 0.0
+	_mat("light_dome").emission_energy_multiplier = 4.0 if lights.dome else 0.0
+	_mat("ambient").emission_energy_multiplier = 2.2 * lights.ambient
+	for k in ["light_turn", "turn_mirror_l", "turn_mirror_r"]:
+		mats[k].set_shader_parameter("left", 1.0 if lights.left else 0.0)
+		mats[k].set_shader_parameter("right", 1.0 if lights.right else 0.0)
+	for l in lamps:
+		l.visible = lights.low or lights.high
+		l.light_energy = 14.0 if lights.high else 7.0
+	_dome.visible = lights.dome
+
+
+# ---------- aberturas e interação
+func toggle(node: String) -> void:
+	set_open(node, 0.0 if goal[node] > 0.5 else 1.0)
+
+
+func set_open(node: String, v: float) -> void:
+	if is_equal_approx(goal[node], v):
+		return
+	goal[node] = v
+	if anim.hinges.has(node) and v > 0.0:
+		App.sfx(anim.hinges[node].open, nodes[node].global_position, self)
+
+
+func is_moving_window() -> bool:
+	for s in anim.slides:
+		if absf(open[s] - goal[s]) > 0.001:
+			return true
+	return false
+
+
+func any_open() -> float:
+	var m := 0.0
+	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "tailgate", "window_fl", "window_fr", "window_rl", "window_rr"]:
+		m = maxf(m, open.get(h, 0.0))
+	return m
+
+
+func _build_pickers() -> void:
+	var acts := {"door_fl": "porta", "door_fr": "porta", "door_rl": "porta", "door_rr": "porta", "hood": "abrir", "tailgate": "abrir", "start_button": "motor", "shifter": "cambio", "handbrake": "freio_mao", "steering": "buzina", "seat_fl": "sentar", "wiper_l": "limpador", "turbo_stock": "peca", "engine_block": "peca", "battery": "peca", "intake_stock": "peca", "radiator_stock": "peca"}
+	if pkg.physics.engine.get("aspirated", false):
+		acts.erase("turbo_stock")
+		acts["intake_manifold"] = "peca"
+	for k in acts:
+		_picker(k, acts[k])
+	for s in ["screen_center"]:
+		var b := _picker_box(nodes[s], AABB(Vector3(-0.02, -0.08, -0.15), Vector3(0.05, 0.16, 0.30)))
+		b.set_meta("action", "multimidia")
+		b.set_meta("node", s)
+
+
+func _picker(node: String, action: String) -> void:
+	var n: MeshInstance3D = nodes.get(node)
+	if n == null:
+		push_error("Peça interativa ausente no modelo: " + node)
+		return
+	var b := _picker_box(n, n.mesh.get_aabb().grow(0.012))
+	b.set_meta("action", action)
+	b.set_meta("node", node)
+
+
+func _picker_box(parent: Node3D, box: AABB) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.collision_layer = 2
+	b.collision_mask = 0
+	var c := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = box.size
+	c.shape = s
+	c.position = box.get_center()
+	b.add_child(c)
+	parent.add_child(b)
+	return b
+
+
+func screen_quad(node: String, tex: Texture2D) -> MeshInstance3D:
+	var n: Node3D = nodes[node]
+	var ex: Dictionary = n.get_meta("extras")
+	var q := MeshInstance3D.new()
+	var m := QuadMesh.new()
+	m.size = Vector2(ex.size[0], ex.size[1])
+	q.mesh = m
+	var t := deg_to_rad(ex.tilt)
+	q.basis = Basis(Vector3(0, 0, -1), Vector3(-sin(t), cos(t), 0), Vector3(cos(t), sin(t), 0))
+	q.material_override = screen_material(tex)
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(q)
+	return q
+
+
+static func screen_material(tex: Texture2D, energy := 1.6) -> StandardMaterial3D:
+	var s := StandardMaterial3D.new()
+	s.albedo_color = Color(.01, .01, .012)
+	s.roughness = 0.12
+	s.emission_enabled = true
+	s.emission = Color.BLACK
+	s.emission_texture = tex
+	s.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	s.emission_energy_multiplier = energy
+	return s
+
+
+func _process(dt: float) -> void:
+	if model == null:
+		return
+	for h in anim.hinges:
+		var d: Dictionary = anim.hinges[h]
+		if open[h] != goal[h]:
+			var was: float = open[h]
+			open[h] = move_toward(open[h], goal[h], dt / float(d.time))
+			if open[h] == 0.0 and was > 0.0:
+				App.sfx(d.close, nodes[h].global_position, self)
+			var e := ease(open[h], -1.8)
+			var ax := Vector3(d.axis[0], d.axis[1], d.axis[2])
+			nodes[h].transform = _base[h] * Transform3D(Basis(ax, deg_to_rad(d.angle) * e), Vector3.ZERO)
+	for s in anim.slides:
+		if open[s] != goal[s]:
+			open[s] = move_toward(open[s], goal[s], dt / float(anim.slides[s].time))
+			var o: Array = anim.slides[s].offset
+			nodes[s].position = _base[s].origin + Vector3(o[0], o[1], o[2]) * open[s]
+	# limpadores: terminam o ciclo antes de parar
+	if wiper_on or _wiper_t > 0.0:
+		var before := _wiper_t
+		_wiper_t += dt / float(anim.wipers.period)
+		if before == 0.0 or _wiper_t >= 1.0:
+			if _wiper_t >= 1.0:
+				_wiper_t = fmod(_wiper_t, 1.0) if wiper_on else 0.0
+			if wiper_on:
+				App.sfx("limpador", to_global(Vector3(0, 1.1, -0.9)), self, -6.0)
+		var u := 0.5 - 0.5 * cos(_wiper_t * TAU)
+		for w in ["wiper_l", "wiper_r"]:                # posições calculadas pelo Studio: a palheta segue a curva do vidro
+			var ks: Array = anim.wipers.keys[w]
+			var f := u * (ks.size() - 1)
+			var i := mini(int(f), ks.size() - 2)
+			var q0 := Quaternion(ks[i][0], ks[i][1], ks[i][2], ks[i][3])
+			var q1 := Quaternion(ks[i + 1][0], ks[i + 1][1], ks[i + 1][2], ks[i + 1][3])
+			nodes[w].transform = _base[w] * Transform3D(Basis(q0.slerp(q1, f - i)), Vector3.ZERO)
+	if _rgb:
+		_mat("ambient").emission = Color.from_hsv(fmod(Time.get_ticks_msec() * 0.00006, 1.0), 0.85, 1.0)
+
+
+## Copia o estado da simulação para o modelo.
+## Só mexe na peça se ela andou: peça parada mantém a sombra já calculada e não custa nada à placa.
+static func _put(n: Node3D, x: Transform3D) -> void:
+	if not n.transform.is_equal_approx(x):
+		n.transform = x
+
+
+static func _rot(n: Node3D, axis: int, v: float) -> void:
+	if absf(n.rotation[axis] - v) > 1e-5:
+		var r := n.rotation; r[axis] = v; n.rotation = r
+
+
+func sync(sim: VehicleSim, dt: float, vib: float) -> void:
+	steer = move_toward(steer, sim.steer, dt * 2.2)
+	var ratio := deg_to_rad(sim.cfg.steering.max_wheel_deg)
+	for i in 4:
+		var w: Array = wheels[i]
+		_rot(w[0], 1, steer * ratio * (0.35 if sim.on_dyno else 1.0) if i < 2 else 0.0)
+		_rot(w[1], 2, fmod(sim.ang[i], TAU) * w[3])
+	var st: Node3D = nodes.steering
+	var ex: Array = nodes.steering.get_meta("extras").axis
+	_put(st, _base.steering * Transform3D(Basis(Vector3(ex[0], ex[2], -ex[1]).normalized(), steer * ratio * sim.cfg.steering.ratio * 0.6), Vector3.ZERO))
+	_rot(nodes.pedal_gas, 2, -0.20 * sim.pedal)
+	_rot(nodes.pedal_brake, 2, -0.16 * sim.brake)
+	_rot(nodes.shifter, 2, lerpf(nodes.shifter.rotation.z, {Gearbox.Sel.P: 0.20, Gearbox.Sel.R: 0.10, Gearbox.Sel.N: 0.0, Gearbox.Sel.D: -0.10, Gearbox.Sel.M: -0.10}[sim.gearbox.selector], minf(dt * 12.0, 1.0)))
+	_rot(nodes.shifter, 0, lerpf(nodes.shifter.rotation.x, 0.14 if sim.gearbox.selector == Gearbox.Sel.M else 0.0, minf(dt * 12.0, 1.0)))
+	_rot(nodes.handbrake, 2, lerpf(nodes.handbrake.rotation.z, float(anim.get("handbrake", -0.42)) if sim.handbrake else 0.0, minf(dt * 10.0, 1.0)))
+	if sim.engine.fan:
+		nodes.fan_l.rotate_x(dt * 26.0)
+		nodes.fan_r.rotate_x(-dt * 26.0)
+	# carroceria: suspensão + vibração do motor na ordem de meia volta e de ignição
+	var ph := sim.engine.crank_phase
+	var amp := vib * 0.0016 + (0.00022 if sim.engine.running else 0.0) * clampf(1.6 - sim.engine.rpm() / 2500.0, 0.25, 1.0)
+	var lift := sin(ph * 0.5) * amp
+	var drop := _rim_drop - float(custom.get("ride_m", 0.0))
+	_put(body, Transform3D(Basis.from_euler(Vector3(-sim.pitch, 0, -sim.roll + sin(ph * 0.5 + 0.7) * amp * 0.9)), Vector3(0, sim.heave - drop + lift, 0)))
+	# as rodas do dinamômetro ficam apoiadas nos rolos; o motor inclina com o torque
+	var tq := clampf(sim.engine.t_out / float(pkg.value("engine.torque_nm")), -1.0, 1.6)
+	var piv := Vector3(anim.mount[0], anim.mount[1], anim.mount[2])
+	for n in ["engine_block", "gearbox", "valve_cover", "intake_manifold", "manifold", "spark_plugs", "oil", "belt_drive", "alternator", "turbo_stock", "turbo_hybrid", "turbo_big"]:
+		if not nodes.has(n):
+			continue
+		var rt := Basis(Vector3(0, 0, 1), 0.010 * tq + sin(ph) * amp * 1.5)
+		_put(nodes[n], Transform3D(rt, piv - rt * piv))

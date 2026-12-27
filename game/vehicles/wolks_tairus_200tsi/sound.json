@@ -1,0 +1,11 @@
+{
+ "schema": "projetinho.sound/1",
+ "_nota": "Som sintetizado pelo Projetinho Sound. Nenhuma gravação é usada.",
+ "cylinders": 3,
+ "firing_order": [1, 2, 3],
+ "firing_deg": [0, 240, 480],
+ "exhaust": {"pipe_len": 3.5, "runner_len": 0.30, "muffler_cut": 330, "muffler_dry": 0.05, "bore": 0.10},
+ "intake": 0.38,
+ "turbo_whine": 0.42,
+ "levels": {"exhaust": 1.0, "bay": 0.75, "road": 0.7}
+}
