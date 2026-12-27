@@ -32,7 +32,7 @@
   "transmission": "trans_stock",
   "differential": "diff_stock",
   "suspension": "susp_stock",
-  "brakes": "brakes_stock",
+  "brakes": "brakes_stock", "weight": "weight_stock", "aero": "aero_stock",
   "wheels": "wheels_quina_18",
   "tires": "tires_rua_225_55_18",
   "spark_plugs": "plugs_stock",

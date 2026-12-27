@@ -32,7 +32,7 @@
   "transmission": "trans_stock",
   "differential": "diff_stock",
   "suspension": "susp_stock",
-  "brakes": "brakes_stock",
+  "brakes": "brakes_stock", "weight": "weight_stock", "aero": "aero_stock",
   "wheels": "wheels_losango_18",
   "tires": "tires_rua_215_45_18",
   "spark_plugs": "plugs_stock",

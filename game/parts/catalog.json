@@ -20,6 +20,8 @@
   "differential": "Diferencial",
   "suspension": "Suspensão",
   "brakes": "Freios",
+  "weight": "Peso",
+  "aero": "Aerodinâmica",
   "wheels": "Rodas",
   "tires": "Pneus",
   "battery": "Bateria"
@@ -1846,6 +1848,150 @@
    "visual": {
     "brakes": "race"
    },
+   "boost_extra": []
+  },
+  {
+   "id": "weight_stock",
+   "slot": "weight",
+   "name": "Acabamento completo",
+   "desc": "Isolamento, estepe e ferramentas de fábrica.",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.95,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {},
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "weight_light",
+   "slot": "weight",
+   "name": "Alívio de peso",
+   "desc": "Sem estepe, ferramentas e parte do isolamento. O motor se ouve mais por dentro.",
+   "brand": "Pena",
+   "price": 900,
+   "mass": -38,
+   "quality": 0.9,
+   "life": 1,
+   "level": 1,
+   "set": {},
+   "mul": {},
+   "add": {
+    "chassis.cg_h": 0.004
+   },
+   "provides": {},
+   "requires": [],
+   "fits": {},
+   "sound": {
+    "mech": 1.12
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "weight_race",
+   "slot": "weight",
+   "name": "Alívio de pista",
+   "desc": "Sem isolamento nem forros do assoalho e com vidros traseiros finos.",
+   "brand": "Pena",
+   "price": 3800,
+   "mass": -86,
+   "quality": 0.9,
+   "life": 1,
+   "level": 2,
+   "set": {},
+   "mul": {},
+   "add": {
+    "chassis.cg_h": 0.01
+   },
+   "provides": {},
+   "requires": [],
+   "fits": {},
+   "sound": {
+    "mech": 1.3
+   },
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "aero_stock",
+   "slot": "aero",
+   "name": "Assoalho original",
+   "desc": "",
+   "brand": "Original",
+   "price": 0,
+   "mass": 0.0,
+   "quality": 0.95,
+   "life": 1.0,
+   "level": 0,
+   "set": {},
+   "mul": {},
+   "add": {},
+   "provides": {},
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "aero_flat",
+   "slot": "aero",
+   "name": "Assoalho liso",
+   "desc": "Placas embaixo do carro: menos arrasto na estrada.",
+   "brand": "Vento Leste",
+   "price": 1900,
+   "mass": 4.5,
+   "quality": 0.9,
+   "life": 1,
+   "level": 1,
+   "set": {},
+   "mul": {
+    "chassis.cd": 0.945
+   },
+   "add": {
+    "handling.cl_f": -0.03,
+    "handling.cl_r": -0.03
+   },
+   "provides": {},
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
+   "boost_extra": []
+  },
+  {
+   "id": "aero_track",
+   "slot": "aero",
+   "name": "Assoalho com difusor",
+   "desc": "Puxa o carro para o chão em alta. Segura mais nas curvas rápidas e perde um pouco de velocidade final.",
+   "brand": "Vento Leste",
+   "price": 6200,
+   "mass": 9.0,
+   "quality": 0.9,
+   "life": 1,
+   "level": 3,
+   "set": {},
+   "mul": {
+    "chassis.cd": 1.03
+   },
+   "add": {
+    "handling.cl_f": -0.16,
+    "handling.cl_r": -0.19
+   },
+   "provides": {},
+   "requires": [],
+   "fits": {},
+   "sound": {},
+   "visual": {},
    "boost_extra": []
   }
  ]

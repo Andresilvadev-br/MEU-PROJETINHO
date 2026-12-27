@@ -25,6 +25,7 @@ var mode := "normal"
 var abs_on := true
 var tcs_on := true
 var esc_on := true
+var esc_nivel := 2            ## 1 deixa o carro soltar um pouco antes de agir, 2 age cedo
 
 # dinamômetro
 var on_dyno := false
@@ -36,6 +37,8 @@ var roller_force := 0.0
 
 # chassi
 var pos := Vector3.ZERO
+var mx := 0.0                  ## posição no mundo em dupla precisão; pos é a cópia de 32 bits
+var my := 0.0
 var yaw := 0.0
 var vx := 0.0
 var vy := 0.0
@@ -79,6 +82,21 @@ var _tcs_cut := 0.0
 var _acc := 0.0
 var _front_share := 1.0
 
+# rua: sem chão definido vale a pista plana de sempre
+var chao: Chao
+var gz: PackedFloat64Array = [0, 0, 0, 0]          ## altura do chão em cada roda
+var piso: PackedInt32Array = [1, 1, 1, 1]
+var batida := 0.0             ## força da última batida em m/s; quem lê zera
+var batida_em := Vector2.ZERO ## onde bateu, no carro: x para a frente, y para a esquerda
+var batida_dir := Vector2.ZERO ## para onde a chapa foi empurrada, no carro
+var no_ar := 0.0              ## segundos com as quatro rodas no ar
+var volta_nm := 0.0           ## força que os pneus fazem no volante, em N·m no eixo de direção; positiva puxa para a esquerda
+var esterco: PackedFloat64Array = [0, 0]           ## ângulo de cada roda dianteira, em radianos
+var _des: PackedFloat64Array = [0, 0, 0, 0]        ## escorregamento lateral já com o atraso do pneu
+var _geo_x := 0.0
+var _dir := {}
+var _rampa := Vector2.ZERO    ## inclinação do chão para a frente e para a esquerda
+
 
 func configure(resolved: Dictionary) -> void:
 	cfg = resolved
@@ -114,6 +132,7 @@ func configure(resolved: Dictionary) -> void:
 	var b: float = c.wheelbase * c.front_fraction
 	px = [a, a, -b, -b]
 	py = [c.track_f * 0.5, -c.track_f * 0.5, c.track_r * 0.5, -c.track_r * 0.5]
+	_dir = resolved.get("handling", {})
 	tires.clear()
 	for i in 4:
 		var t := TireModel.new()
@@ -161,6 +180,7 @@ func step(dt: float) -> void:
 	turbine_rpm = wt * EngineModel.RPM
 	var lean := engine.running and pedal > 0.3 and engine.lambda > 1.15 and engine.lambda < 5.0
 	gearbox.starved = clampf(gearbox.starved + (dt * 0.8 if lean else -dt * 0.04), 0.0, 1.0)
+	gearbox.motor_rpm = engine.rpm()
 	gearbox.step(dt, pedal, turbine_rpm)
 	if coupling is Coupling.TorqueConverter:
 		coupling.want_lock = gearbox.gear >= int(cfg.converter.lockup_min_gear) and turbine_rpm > cfg.converter.lockup_rpm and not gearbox.shifting()
@@ -198,32 +218,59 @@ func step(dt: float) -> void:
 
 	# ---------- suspensão e transferência de carga ----------
 	var c: Dictionary = cfg.chassis
+	var gv: PackedFloat64Array = [0, 0, 0, 0]
+	if chao and not on_dyno:
+		_pisa(dt, gv)
 	var sum_z := 0.0
 	var m_pitch := 0.0
 	var m_roll := 0.0
 	for i in 4:
 		var ax_s: Dictionary = cfg.susp_front if i < 2 else cfg.susp_rear
-		var h := heave + pitch * px[i] + roll * py[i]
-		var hv := heave_v + pitch_v * px[i] + roll_v * py[i]
+		var h := heave + pitch * px[i] + roll * py[i] - gz[i]
+		var hv := heave_v + pitch_v * px[i] + roll_v * py[i] - gv[i]
 		comp[i] = -h
 		var o := i ^ 1
-		var other := -(heave + pitch * px[o] + roll * py[o])
+		var other := -(heave + pitch * px[o] + roll * py[o] - gz[o])
 		var f: float = ax_s.spring_n_m * comp[i] + ax_s.arb_n_m * (comp[i] - other)
 		f -= (ax_s.damper_bump if hv < 0.0 else ax_s.damper_rebound) * hv
 		if absf(comp[i]) > ax_s.travel_m * 0.5:
-			f += 160000.0 * (comp[i] - signf(comp[i]) * ax_s.travel_m * 0.5)
+			f += 160000.0 * (comp[i] - signf(comp[i]) * ax_s.travel_m * 0.5) - 5200.0 * minf(hv, 0.0)
+		# parte da transferência de peso passa pelos braços da suspensão, sem comprimir a mola
+		if fz[i] > 0.0:
+			f += _geo_x * (-1.0 if i < 2 else 1.0)
 		fz[i] = maxf(tires[i].fz_ref + f, 0.0)
 		var up := fz[i] - tires[i].fz_ref
 		sum_z += up
 		m_pitch += up * px[i]
 		m_roll += up * py[i]
 
+	if not on_dyno and (vx > 8.0 or vx < -8.0):          # o ar alivia ou carrega cada eixo
+		var q: float = 0.5 * RHO * c.area * vx * vx
+		var lf: float = q * (_dir.get("cl_f", 0.0) + c.get("cl_f", 0.0))
+		var lr: float = q * (_dir.get("cl_r", 0.0) + c.get("cl_r", 0.0))
+		sum_z += lf + lr
+		m_pitch += lf * px[0] + lr * px[2]
+
 	# ---------- rodas ----------
 	var delta: float = steer * deg_to_rad(cfg.steering.max_wheel_deg) if not on_dyno else 0.0
+	esterco[0] = delta; esterco[1] = delta
+	var toe_t := 0.0
+	if not on_dyno:
+		if absf(delta) > 0.02:          # geometria de Ackermann: a roda de dentro vira mais
+			var tg := tan(delta)
+			esterco[0] = atan(c.wheelbase * tg / (c.wheelbase - c.track_f * 0.5 * tg))
+			esterco[1] = atan(c.wheelbase * tg / (c.wheelbase + c.track_f * 0.5 * tg))
+		# buchas, pneus e coluna cedem com a força lateral: é o que dá peso à direção
+		var cede: float = _dir.get("compliance_f", 0.0) * (fy[0] + fy[1])
+		toe_t = _dir.get("compliance_r", 0.0) * (fy[2] + fy[3])
+		esterco[0] -= cede; esterco[1] -= cede
+	var relax: float = _dir.get("relax_m", 0.4)
+	volta_nm = 0.0
 	var tot_x := 0.0
 	var tot_y := 0.0
 	var m_yaw := 0.0
 	var surf := 0.0
+	var patina := 0.0
 	abs_active = false
 	tcs_active = false
 	esc_active = false
@@ -239,7 +286,7 @@ func step(dt: float) -> void:
 			drive += _diff_lock(i) * share
 		var vlx := roller_v
 		var vly := 0.0
-		var d := delta if front else 0.0
+		var d: float = esterco[i] if front else toe_t
 		if not on_dyno:
 			var cx := vx - yaw_rate * py[i]
 			var cy := vy + yaw_rate * px[i]
@@ -247,14 +294,25 @@ func step(dt: float) -> void:
 			vly = -cx * sin(d) + cy * cos(d)
 		var den := maxf(absf(vlx), 2.5)
 		kappa[i] = (w[i] * t.radius - vlx) / den
-		alpha[i] = atan2(vly, den)
+		_des[i] += (atan2(vly, den) - _des[i]) * minf(dt * (absf(vlx) + 3.0) / relax, 1.0)      # a borracha precisa rolar para torcer
+		alpha[i] = _des[i]
 		var grip := cfg.tire_grip as float
+		var arrasto := 1.0
+		if chao and not on_dyno:
+			grip *= chao.aderencia(piso[i])
+			arrasto = Chao.PISOS[piso[i]][2]
+			if chao.agua > 0.6 and absf(vx) > 18.0 and piso[i] in [1, 2, 7, 9]:       # lâmina d'água: pneu largo e rápido sobe nela
+				var sobe := smoothstep(20.0, 46.0, absf(vx) * sqrt(float(cfg.tire.width_mm) / 205.0)) * smoothstep(0.6, 1.0, chao.agua)
+				grip *= 1.0 - 0.42 * sobe
+				arrasto *= 1.0 + 1.2 * sobe
 		var f := t.force(kappa[i], alpha[i], fz[i], grip)
+		if front:
+			volta_nm -= f.y * (0.018 + 0.034 * maxf(1.0 - absf(alpha[i]) * 5.5, 0.0))
 		fx[i] = f.x
 		fy[i] = f.y
 		# freios
 		var bmax: float = cfg.brakes.front_torque_max if front else cfg.brakes.rear_torque_max
-		var fade := clampf(1.0 - (brake_c[i] - 273.0 - cfg.brakes.fade_c * lerpf(0.6, 1.0, pads)) / 500.0, 0.35, 1.0) * pads
+		var fade := clampf(1.0 - (brake_c[i] - 273.0 - cfg.brakes.fade_c * lerpf(0.6, 1.0, pads)) / 330.0, 0.35, 1.0) * pads
 		var want := brake
 		if abs_on and brake > 0.05 and vlx > 2.0:
 			if kappa[i] < -0.115:
@@ -270,10 +328,11 @@ func step(dt: float) -> void:
 			tb += cfg.brakes.handbrake_torque
 		if parked and share > 0.0:
 			tb += 3000.0
-		if tcs_on and share > 0.0 and pedal > 0.05 and not on_dyno and kappa[i] > 0.13:
+		if tcs_on and share > 0.0 and pedal > 0.05 and not on_dyno and kappa[i] > 0.115:
 			tcs_active = true
-			tb += clampf((kappa[i] - 0.13) * 2600.0, 0.0, 500.0)
-		var rr := t.rolling * fz[i] * t.radius * (1.0 + pow(vlx / 62.0, 2.0))
+			patina = maxf(patina, kappa[i])
+			tb += clampf((kappa[i] - 0.12) * 2600.0, 0.0, 500.0)
+		var rr := t.rolling * arrasto * fz[i] * t.radius * (1.0 + pow(vlx / 62.0, 2.0))
 		var resist := tb + (rr if absf(w[i]) > 0.05 else 0.0)
 		# integração semi-implícita: estável mesmo com o pneu quase colado
 		var secant := absf(f.x / kappa[i]) if absf(kappa[i]) > 1e-5 else 0.0
@@ -291,7 +350,7 @@ func step(dt: float) -> void:
 		m_yaw += px[i] * by - py[i] * bx
 		surf += f.x
 	if tcs_on and tcs_active:
-		_tcs_cut = minf(_tcs_cut + dt * 6.0, 0.95)
+		_tcs_cut = move_toward(_tcs_cut, clampf((patina - 0.105) * 5.0, 0.0, 0.92), dt * 9.0)
 	else:
 		_tcs_cut = maxf(_tcs_cut - dt * 3.0, 0.0)
 
@@ -309,16 +368,25 @@ func step(dt: float) -> void:
 	else:
 		var drag: float = 0.5 * RHO * c.cd * c.area * vx * absf(vx)
 		ax = (tot_x - drag) / m
-		ay = tot_y / m
+		ay = tot_y / m - 0.9 * RHO * c.area * vy * absf(vy) / m
+		if chao:                    # o peso puxa ladeira abaixo; no ar não há apoio que o desvie
+			var apoio := clampf(sum_z / (m * G) + 1.0, 0.0, 1.0)
+			ax -= G * _rampa.x * apoio
+			ay -= G * _rampa.y * apoio
 		vx += dt * (ax + vy * yaw_rate)
 		vy += dt * (ay - vx * yaw_rate)
 		yaw_rate += dt * m_yaw / c.i_yaw
 		if absf(vx) < 0.4 and pedal < 0.02:
 			vy *= 0.98
 			yaw_rate *= 0.98
+			if chao and absf(vx) < 0.12 and (brake > 0.3 or handbrake or parked):      # parado na ladeira: atrito estático
+				vx *= 0.9
 		yaw += yaw_rate * dt
-		pos += Vector3(vx * cos(yaw) - vy * sin(yaw), vx * sin(yaw) + vy * cos(yaw), 0.0) * dt
+		mx += (vx * cos(yaw) - vy * sin(yaw)) * dt
+		my += (vx * sin(yaw) + vy * cos(yaw)) * dt
+		pos = Vector3(mx, my, heave)
 		distance += absf(vx) * dt
+	_geo_x = tot_x * c.cg_h / c.wheelbase * 0.5 * (float(_dir.get("anti_dive", 0.0)) if tot_x < 0.0 else float(_dir.get("anti_squat", 0.0)))
 	var react := -tq.x * 0.10        # reação do conjunto nos coxins, sentida na carroceria
 	heave_v += dt * sum_z / m
 	pitch_v += dt * (m_pitch + tot_x * c.cg_h) / c.i_pitch
@@ -328,6 +396,153 @@ func step(dt: float) -> void:
 	roll += roll_v * dt
 	if damage:
 		damage.accumulate(self, dt)
+
+
+## Lê o chão nas quatro rodas. gv recebe a velocidade vertical do chão sob cada roda.
+func _pisa(dt: float, gv: PackedFloat64Array) -> void:
+	var cy := cos(yaw)
+	var sy := sin(yaw)
+	var ar := true
+	var andou := (absf(vx) + absf(vy)) * dt
+	for i in 4:
+		var x := mx + px[i] * cy - py[i] * sy
+		var y := my + px[i] * sy + py[i] * cy
+		var a := chao.amostra(x, y, heave)
+		piso[i] = int(a.y)
+		var p: Array = Chao.PISOS[piso[i]]
+		var z := a.x + float(p[3]) * Chao.ruido(x, y, p[4])
+		# o pneu é redondo: sobe degrau como rampa, não como parede
+		var passo := andou * 0.9 + 0.0004
+		var nz := clampf(z, gz[i] - 0.05 - passo * 3.0, gz[i] + passo) if absf(z - gz[i]) < 0.6 else z
+		gv[i] = clampf((nz - gz[i]) / dt, -12.0, 12.0)
+		gz[i] = nz
+		if fz[i] > 1.0:
+			ar = false
+	no_ar = no_ar + dt if ar else 0.0
+	var l: float = px[0] - px[2]
+	_rampa = Vector2((gz[0] + gz[1] - gz[2] - gz[3]) * 0.5 / l, ((gz[0] - gz[1]) / (py[0] - py[1]) + (gz[2] - gz[3]) / (py[2] - py[3])) * 0.5)
+
+
+## Plano em que as rodas se apoiam, para quem desenha: [altura sob o centro, subida, inclinação lateral, sobra de cada roda].
+## Roda no ar fica pendurada no fim do curso, não colada no chão.
+func apoio() -> PackedFloat64Array:
+	var o: PackedFloat64Array = [0, 0, 0, 0, 0, 0, 0]
+	if chao == null or on_dyno:
+		return o
+	var z: PackedFloat64Array = [0, 0, 0, 0]
+	for i in 4:
+		z[i] = maxf(gz[i], heave + pitch * px[i] + roll * py[i] - 0.09)
+	var l: float = px[0] - px[2]
+	o[1] = (z[0] + z[1] - z[2] - z[3]) * 0.5 / l
+	o[2] = ((z[0] - z[1]) / (py[0] - py[1]) + (z[2] - z[3]) / (py[2] - py[3])) * 0.5
+	o[0] = (z[0] + z[1] + z[2] + z[3]) * 0.25 - o[1] * (px[0] + px[2]) * 0.5
+	for i in 4:
+		o[3 + i] = z[i] - (o[0] + o[1] * px[i] + o[2] * py[i])
+	return o
+
+
+## Coloca o carro parado num ponto do mundo, já assentado no chão.
+func poe(x: float, y: float, rumo: float, perto_z := 1.0e6) -> void:
+	mx = x; my = y; yaw = rumo
+	vx = 0.0; vy = 0.0; yaw_rate = 0.0; heave_v = 0.0; pitch_v = 0.0; roll_v = 0.0
+	heave = perto_z
+	var gv: PackedFloat64Array = [0, 0, 0, 0]
+	for i in 4:
+		gz[i] = -1.0e6
+		w[i] = 0.0
+		_des[i] = 0.0
+	_pisa(DT, gv)
+	heave = (gz[0] + gz[1] + gz[2] + gz[3]) * 0.25
+	pitch = _rampa.x
+	roll = _rampa.y
+	pos = Vector3(mx, my, heave)
+
+
+## Bate em paredes, muros, postes e árvores. Uma vez por quadro: a caixa do carro contra cada obstáculo próximo.
+func colide() -> void:
+	if chao == null or on_dyno:
+		return
+	var c: Dictionary = cfg.chassis
+	var hl: float = c.get("length", c.wheelbase + 1.55) * 0.5
+	var hw: float = c.get("width", c.track_f + 0.24) * 0.5
+	var mid := (px[0] + px[2]) * 0.5 + 0.04
+	for passada in 2:
+		var cy := cos(yaw)
+		var sy := sin(yaw)
+		var o0 := Vector2(mid * cy, mid * sy)
+		var eu := Vector2(cy, sy)
+		var ev := Vector2(-sy, cy)
+		var achou := false
+		for o in chao.obstaculos(mx + o0.x, my + o0.y, hl + hw):
+			if heave > o[6]:
+				continue
+			var oc := Vector2(o[0] - mx, o[1] - my)
+			var d := oc - o0
+			var n := Vector2.ZERO
+			var fundo := 1.0e9
+			var ponto := oc
+			if o[3] <= 0.0:                      # círculo
+				var lx := d.dot(eu)
+				var ly := d.dot(ev)
+				var q := Vector2(clampf(lx, -hl, hl), clampf(ly, -hw, hw))
+				var dif := Vector2(lx, ly) - q
+				var dist := dif.length()
+				if dist >= o[2] or dist < 1e-4:
+					continue
+				n = -(eu * dif.x + ev * dif.y) / dist
+				fundo = o[2] - dist
+				ponto = o0 + eu * q.x + ev * q.y
+			else:                                # caixa contra caixa, eixos separadores
+				var au := Vector2(o[4], o[5])
+				var av := Vector2(-o[5], o[4])
+				var livre := false
+				for e in [eu, ev, au, av]:
+					var ra := hl * absf(e.dot(eu)) + hw * absf(e.dot(ev))
+					var rb: float = o[2] * absf(e.dot(au)) + o[3] * absf(e.dot(av))
+					var s := d.dot(e)
+					var pen := ra + rb - absf(s)
+					if pen <= 0.0:
+						livre = true
+						break
+					if pen < fundo:
+						fundo = pen
+						n = e * (-1.0 if s > 0.0 else 1.0)
+				if livre:
+					continue
+				# ponto de contato: o canto do carro mais enfiado, ou o canto do obstáculo dentro do carro
+				var melhor := 1.0e9
+				for k in 4:
+					var q := o0 + eu * (hl if k < 2 else -hl) + ev * (hw if k % 2 == 0 else -hw)
+					if (q - oc).dot(n) < melhor - 0.02:
+						melhor = (q - oc).dot(n); ponto = q
+				for k in 4:
+					var q: Vector2 = oc + au * (o[2] if k < 2 else -o[2]) + av * (o[3] if k % 2 == 0 else -o[3])
+					var r := q - o0
+					if absf(r.dot(eu)) < hl and absf(r.dot(ev)) < hw:
+						ponto = q
+			achou = true
+			mx += n.x * fundo
+			my += n.y * fundo
+			pos = Vector3(mx, my, heave)
+			var r := ponto - n * fundo
+			var vm := Vector2(vx * cy - vy * sy, vx * sy + vy * cy) + Vector2(-r.y, r.x) * yaw_rate
+			var vn := vm.dot(n)
+			if vn < 0.0:
+				var t := Vector2(-n.y, n.x)
+				var rn := r.x * n.y - r.y * n.x
+				var rt := r.x * t.y - r.y * t.x
+				var jn: float = -vn * 1.12 / (1.0 / c.mass + rn * rn / c.i_yaw)
+				var jt: float = clampf(-vm.dot(t) / (1.0 / c.mass + rt * rt / c.i_yaw), -0.35 * jn, 0.35 * jn)
+				var dv: Vector2 = (n * jn + t * jt) / c.mass
+				vx += dv.x * cy + dv.y * sy
+				vy += -dv.x * sy + dv.y * cy
+				yaw_rate += (rn * jn + rt * jt) / c.i_yaw
+				if -vn > batida:
+					batida = -vn
+					batida_em = Vector2(r.dot(eu), r.dot(ev))
+					batida_dir = Vector2(n.dot(eu), n.dot(ev))
+		if not achou:
+			break
 
 
 func _diff_lock(i: int) -> float:
@@ -348,12 +563,17 @@ func _esc(delta: float) -> PackedFloat64Array:
 	var lim: float = 0.92 * cfg.tire.mu * G / vx
 	ref = clampf(ref, -lim, lim)
 	var err := yaw_rate - ref
-	if absf(err) < 0.09:
+	var folga := 0.09 if esc_nivel > 1 else 0.20
+	# a traseira andando de lado conta mais que o giro: é ela que vira rodada
+	var tras := atan2(vy + yaw_rate * px[2], vx)
+	var solta := absf(tras) - (0.13 if esc_nivel > 1 else 0.24)
+	if handbrake or (absf(err) < folga and solta < 0.0):
 		return out
 	esc_active = true
-	var k := clampf((absf(err) - 0.09) * 2.2, 0.0, 0.7)
-	if absf(yaw_rate) > absf(ref):      # sobre-esterço: freia a dianteira externa
-		out[1 if err > 0.0 else 0] = k
+	var k := clampf(maxf((absf(err) - folga) * 2.2, solta * 5.0), 0.0, 0.7)
+	if absf(yaw_rate) > absf(ref) or solta > 0.0:      # sobre-esterço: freia a dianteira externa
+		out[1 if yaw_rate > 0.0 else 0] = k
+		_tcs_cut = maxf(_tcs_cut, k * 0.6)
 	else:                               # subesterço: freia a traseira interna
 		out[2 if ref > 0.0 else 3] = k
 	return out
@@ -367,6 +587,19 @@ func set_speed(v: float) -> void:
 		vx = v
 	for i in 4:
 		w[i] = v / tires[i].radius
+	# entra já na marcha certa: em primeira a 100 km/h o tranco queimaria o conversor
+	if gearbox.gear < 1 or v < 3.0:
+		return
+	var giro := v / tires[0].radius * EngineModel.RPM
+	if gearbox.kind == "cvt":
+		gearbox.cvt_r = clampf(2200.0 / (giro * gearbox.final_drive), gearbox.cvt.high, gearbox.cvt.low)
+	else:
+		var g := 1
+		while g < gearbox.ratios.size() and giro * gearbox.ratio_of(g) > gearbox.rpm_red * 0.55:
+			g += 1
+		gearbox._go(g, true)
+	if engine.running:
+		engine.omega = maxf(giro * gearbox.ratio() / EngineModel.RPM, gearbox.idle / EngineModel.RPM)
 
 
 func consumption_lph() -> float:
@@ -376,3 +609,8 @@ func consumption_lph() -> float:
 func consumption_kml() -> float:
 	var l := consumption_lph()
 	return absf(speed_ms()) * 3.6 / l if l > 0.02 else 0.0
+
+
+## Posição para desenhar: soma o tempo que sobrou do último passo fixo, senão o carro anda aos soquinhos em telas rápidas.
+func onde() -> Vector2:
+	return Vector2(mx + (vx * cos(yaw) - vy * sin(yaw)) * _acc, my + (vx * sin(yaw) + vy * cos(yaw)) * _acc)

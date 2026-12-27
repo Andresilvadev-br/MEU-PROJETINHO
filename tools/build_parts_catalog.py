@@ -76,6 +76,13 @@ part("susp_coil","suspension","Coilover regulável","Altura e carga ajustáveis.
 part("brakes_stock","brakes","Freios originais","Disco ventilado 276 mm e sólido 230 mm.",prov={"min_rim":15})
 part("brakes_sport","brakes","Discos 312 mm","Pinças maiores e pastilhas de alto atrito.","Mordida",4600,3.4,.9,1,2,mul={"brakes.front_torque_max":1.28,"brakes.rear_torque_max":1.12,"brakes.heat_kj_k_front":1.4},add={"brakes.fade_c":90},prov={"min_rim":17},req=[need("wheels","rim",">=",17,B,"Discos de 312 mm não cabem em rodas menores que 17\".")],visual={"brakes":"sport"})
 part("brakes_race","brakes","Kit 345 mm de 6 pistões","Resistência a fadiga para uso contínuo.","Mordida",11800,2.0,.95,1.1,3,mul={"brakes.front_torque_max":1.5,"brakes.rear_torque_max":1.2,"brakes.heat_kj_k_front":1.9},add={"brakes.fade_c":180},prov={"min_rim":18},req=[need("wheels","rim",">=",18,B,"Discos de 345 mm exigem rodas de 18\" ou mais.")],visual={"brakes":"race"})
+# ---------------- peso e ar por baixo: nada aqui aparece por fora, por isso não pede peça 3D
+part("weight_stock","weight","Acabamento completo","Isolamento, estepe e ferramentas de fábrica.",quality=.95)
+part("weight_light","weight","Alívio de peso","Sem estepe, ferramentas e parte do isolamento. O motor se ouve mais por dentro.","Pena",900,-38,.9,1,1,add={"chassis.cg_h":.004},sound={"mech":1.12})
+part("weight_race","weight","Alívio de pista","Sem isolamento nem forros do assoalho e com vidros traseiros finos.","Pena",3800,-86,.9,1,2,add={"chassis.cg_h":.010},sound={"mech":1.3})
+part("aero_stock","aero","Assoalho original","",quality=.95)
+part("aero_flat","aero","Assoalho liso","Placas embaixo do carro: menos arrasto na estrada.","Vento Leste",1900,4.5,.9,1,1,mul={"chassis.cd":.945},add={"handling.cl_f":-.03,"handling.cl_r":-.03})
+part("aero_track","aero","Assoalho com difusor","Puxa o carro para o chão em alta. Segura mais nas curvas rápidas e perde um pouco de velocidade final.","Vento Leste",6200,9.0,.9,1,3,mul={"chassis.cd":1.03},add={"handling.cl_f":-.16,"handling.cl_r":-.19})
 # rodas e pneus: uma pasta por modelo em game/parts/wheels e game/parts/tires (ver docs/PECAS.md)
 stock = None
 stages = {
@@ -84,7 +91,7 @@ stages = {
  "stage2":{"name":"Stage 2","parts":{"ecu":"ecu_s2","air_filter":"filter_sport","spark_plugs":"plugs_cold","intake":"intake_cold","intercooler":"ic_sport","downpipe":"dp_sport","exhaust":"exhaust_sport","muffler":"muffler_sport","clutch":"clutch_sport","radiator":"rad_sport"}},
  "stage3":{"name":"Stage 3","parts":{"ecu":"ecu_s3","air_filter":"filter_sport","spark_plugs":"plugs_cold","intake":"intake_cold","intercooler":"ic_race","downpipe":"dp_race","exhaust":"exhaust_race","muffler":"muffler_sport","clutch":"clutch_sport","radiator":"rad_race","turbo":"turbo_big","injectors":"inj_race","fuel_pump":"pump_race","pistons":"pistons_forged","rods":"rods_forged","transmission":"trans_sport","differential":"diff_lsd","suspension":"susp_coil","brakes":"brakes_sport","wheels":"wheels_18","tires":"tires_215_45_18"}},
 }
-slots = {k:v for k,v in [("ecu","ECU"),("turbo","Turbina"),("intercooler","Intercooler"),("radiator","Radiador"),("intake","Admissão"),("air_filter","Filtro de ar"),("downpipe","Downpipe"),("exhaust","Escapamento"),("muffler","Abafador"),("injectors","Injetores"),("fuel_pump","Bomba de combustível"),("spark_plugs","Velas"),("pistons","Pistões"),("rods","Bielas"),("clutch","Embreagem"),("transmission","Transmissão"),("differential","Diferencial"),("suspension","Suspensão"),("brakes","Freios"),("wheels","Rodas"),("tires","Pneus"),("battery","Bateria")]}
+slots = {k:v for k,v in [("ecu","ECU"),("turbo","Turbina"),("intercooler","Intercooler"),("radiator","Radiador"),("intake","Admissão"),("air_filter","Filtro de ar"),("downpipe","Downpipe"),("exhaust","Escapamento"),("muffler","Abafador"),("injectors","Injetores"),("fuel_pump","Bomba de combustível"),("spark_plugs","Velas"),("pistons","Pistões"),("rods","Bielas"),("clutch","Embreagem"),("transmission","Transmissão"),("differential","Diferencial"),("suspension","Suspensão"),("brakes","Freios"),("weight","Peso"),("aero","Aerodinâmica"),("wheels","Rodas"),("tires","Pneus"),("battery","Bateria")]}
 out = pathlib.Path(__file__).parents[1]/"game/parts/catalog.json"
 ids=[p["id"] for p in P]; assert len(ids)==len(set(ids)); assert all(p["slot"] in slots for p in P)
 for s in stages.values(): assert all(v in ids for k,v in s["parts"].items() if k not in ("wheels","tires"))

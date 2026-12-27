@@ -1,0 +1,48 @@
+{
+ "nome": "Vale do Aruá",
+ "semente": 932,
+ "setores": 40,
+ "costa": {"x": 9480, "ondas": 110},
+ "rio": {"nome": "Rio Aruá", "largura": 46, "pontos": [[-300, 7150], [900, 6900], [2050, 6620], [3100, 7050], [4300, 6720], [5500, 6400], [6500, 6430], [7600, 6200], [8500, 6420], [9500, 6330], [10500, 6330]], "nivel": [34, 0]},
+ "relevo": {
+  "morros": {"x0": 1200, "x1": 5400, "altura": 34, "onda": 760},
+  "serra": {"centro": [1100, 9300], "raio": 3600, "altura": 330},
+  "tabuleiro": {"centro": [900, 1500], "raio": 3000, "altura": 95}
+ },
+ "cidades": [
+  {"id": "nova_aurora", "nome": "Nova Aurora", "pronta": true, "centro": [7060, 5080], "raio": 1750,
+   "avenidas": {
+    "Avenida Boa Esperança": {"tipo": "avenida", "pontos": [[5860, 4940], [6250, 4930], [6650, 4980], [7060, 5080], [7500, 5110], [7950, 5020], [8320, 4900]]},
+    "Avenida Doutor Zeferino": {"tipo": "avenida", "pontos": [[7100, 3860], [7130, 4300], [7090, 4700], [7060, 5080], [7010, 5500], [6990, 5900], [6960, 6290]]},
+    "Avenida Beira-Rio": {"tipo": "avenida_simples", "pontos": [[5990, 6250], [6480, 6300], [6960, 6290], [7480, 6100], [7880, 6130], [8330, 6240]]},
+    "Contorno Oeste": {"tipo": "coletora", "pontos": [[5930, 3960], [5870, 4450], [5860, 4940], [5900, 5500], [5990, 6250]]},
+    "Contorno Sul": {"tipo": "coletora", "pontos": [[5930, 3960], [6500, 3890], [7100, 3860], [7700, 3890], [8230, 4010]]},
+    "Contorno Leste": {"tipo": "coletora", "pontos": [[8230, 4010], [8290, 4450], [8320, 4900], [8300, 5500], [8330, 6240]]}
+   },
+   "rotatorias": [[5860, 4940, 27], [8320, 4900, 24]],
+   "bairros": [
+    {"nome": "Centro", "ponto": [7550, 5550], "ang": -4, "quadra": [92, 64], "via": "rua", "zona": "centro"},
+    {"nome": "Vila Operária", "ponto": [6450, 5550], "ang": 3, "quadra": [118, 66], "via": "rua", "zona": "misto"},
+    {"nome": "Alto da Boa Vista", "ponto": [6500, 4400], "ang": -7, "quadra": [104, 58], "via": "pedra", "zona": "popular"},
+    {"nome": "Jardim das Mangueiras", "ponto": [7700, 4450], "ang": 8, "quadra": [126, 72], "via": "rua", "zona": "residencial"}
+   ],
+   "pracas": [[7180, 5200], [6420, 4470], [7750, 4400]]}
+ ],
+ "rodovias": [
+  {"id": "BR-932", "nome": "BR-932", "tipo": "br", "limite": 110, "pontos": [[620, 7780], [980, 7420], [1650, 7060], [2140, 6560], [2330, 5980], [2720, 5520], [3300, 5270], [4000, 5170], [4900, 5055], [5500, 4978], [5790, 4946], [5860, 4940]], "retas": [[6, 10]], "fim_cidade": "nova_aurora", "inicio": "rotatoria"},
+  {"id": "PN-015", "nome": "PN-015 Rodovia do Coqueiral", "tipo": "simples", "limite": 80, "pontos": [[8320, 4900], [8390, 4888], [8650, 4830], [8950, 4640], [9180, 4330], [9270, 3900], [9290, 3300], [9250, 2700], [9280, 2150]], "inicio": "nova_aurora", "fim": "rotatoria"},
+  {"id": "VIC-04", "nome": "Estrada do Engenho", "tipo": "terra", "limite": 40, "pontos": [[5930, 3960], [5875, 3935], [5500, 3700], [5050, 3850], [4600, 3600], [4250, 3950], [4150, 4500], [4380, 4860], [4420, 5085]], "inicio": "nova_aurora", "fim": "encosta"}
+ ],
+ "margens": [
+  {"id": "posto_mata", "via": "BR-932", "s": -2300, "lado": 1, "f": "posto", "k": "POSTO DA MATA", "tipo": "posto", "w": 34, "d": 30},
+  {"id": "usina", "via": "BR-932", "s": -3100, "lado": -1, "f": "galpao", "k": "USINA ARUÁ", "tipo": "usina", "w": 38, "d": 46, "kw": {"frente": 16.0, "h": 11.0, "cor": [0.9, 0.88, 0.8]}},
+  {"id": "caldo", "via": "PN-015", "s": 1500, "lado": 1, "f": "galpao", "k": "CALDO DE CANA", "tipo": "lanchonete", "w": 12, "d": 18, "kw": {"frente": 9.0, "h": 4.2, "vidro": true}}
+ ],
+ "cidades_futuras": [
+  {"nome": "Coqueiral do Sul", "tipo": "litorânea", "centro": [9100, 2000]},
+  {"nome": "Porto Fornalha", "tipo": "industrial", "centro": [8900, 7900]},
+  {"nome": "Serra Fria", "tipo": "serrana", "centro": [1500, 8800]},
+  {"nome": "Engenho Novo", "tipo": "rural", "centro": [3600, 2600]},
+  {"nome": "Vila dos Motores", "tipo": "automotiva", "centro": [4300, 8600]}
+ ]
+}

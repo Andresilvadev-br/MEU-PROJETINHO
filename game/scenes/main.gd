@@ -19,6 +19,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var t0 := Time.get_ticks_msec()
+	if App.direto == "":                     # no menu o fundo é sempre o laboratório
+		App.troca_modo("lab")
 	add_child(s)
 	if not s.open(App.vehicle_id):
 		_fail("O pacote do veículo está incompleto:\n" + "\n".join(s.pkg.errors)); return
@@ -28,12 +30,14 @@ func _ready() -> void:
 	lab.car.add_child(deck)
 	var ms := MediaScreen.new(); ms.deck = deck; ms.s = s
 	lab.attach_media(ms)
-	add_child(hud); hud.setup(s, lab, deck); hud.exit_requested.connect(to_menu)
-	add_child(menu); menu.setup(hud, s); menu.enter.connect(enter)
+	add_child(hud); hud.setup(s, lab, deck); hud.exit_requested.connect(_sair)
+	add_child(menu); menu.setup(hud, s); menu.enter.connect(enter); menu.mundo.connect(_mundo); menu.pista.connect(_pista)
 	s.event.connect(_on_event)
 	_load_ms = Time.get_ticks_msec() - t0
 	to_menu()
 	lab.cam.set_mode("menu", true)
+	if App.direto != "":
+		enter(App.direto); App.direto = ""
 	await get_tree().process_frame
 	wait.queue_free()
 	for a in OS.get_cmdline_user_args():
@@ -59,6 +63,27 @@ func enter(tab: String) -> void:
 	lab.cam.set_mode("carro" if tab != "dyno" else "motorista")
 	if tab != hud.current:
 		hud.open_tab(tab)
+
+
+## Mundo aberto: outra garagem, outro arquivo de progresso.
+func _mundo() -> void:
+	s.close()
+	App.direto = ""
+	App.troca_modo("mundo")
+	get_tree().change_scene_to_file("res://scenes/rua/mundo.tscn")
+
+
+func _pista() -> void:
+	s.close()
+	get_tree().change_scene_to_file("res://scenes/rua/pista.tscn")
+
+
+## Da oficina se sai para a rua ou para o menu, conforme de onde se veio.
+func _sair() -> void:
+	if App.modo == "mundo":
+		_mundo()
+	else:
+		to_menu()
 
 
 func to_menu() -> void:
@@ -170,13 +195,13 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e.is_action_pressed("foto"):
 		_photo(); return
-	if e.is_action_pressed("ui_cancel"):
+	if e.is_action_pressed("ui_cancel") or e.is_action_pressed("pausa"):
 		if not playing:
-			return
+			menu.voltar(); return
 		if hud.current != "":
 			hud.open_tab(hud.current)
 		else:
-			to_menu()
+			_sair()
 		return
 	if not playing:
 		return

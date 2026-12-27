@@ -10,6 +10,7 @@ var b_lat := 9.0
 var c_lat := 1.35
 var e := -0.2
 var load_sens := 0.09
+var lateral := 1.0            ## aderência de lado em relação à de frente
 var fz_ref := 3000.0
 var radius := 0.32            ## raio dinâmico
 var free_radius := 0.329
@@ -19,7 +20,7 @@ var inertia := 1.1
 
 func configure(c: Dictionary, corner_load: float) -> void:
 	mu = c.mu; b_long = c.b_long; c_long = c.c_long; b_lat = c.b_lat; c_lat = c.c_lat
-	e = c.e; load_sens = c.load_sensitivity; rolling = c.rolling_coef
+	e = c.e; load_sens = c.load_sensitivity; lateral = c.get("lateral", 1.0); rolling = c.rolling_coef
 	fz_ref = corner_load
 	free_radius = radius_from_size(c.width_mm, c.aspect, c.rim_in)
 	radius = free_radius * 0.975
@@ -50,5 +51,5 @@ func force(kappa: float, alpha: float, fz: float, grip: float) -> Vector2:
 	if s < 1e-6:
 		return Vector2.ZERO
 	var fx := peak * magic(s / b_long, b_long, c_long, e)
-	var fy := peak * magic(s / b_lat, b_lat, c_lat, e)
+	var fy := peak * lateral * magic(s / b_lat, b_lat, c_lat, e)
 	return Vector2(fx * sx / s, -fy * sy / s)

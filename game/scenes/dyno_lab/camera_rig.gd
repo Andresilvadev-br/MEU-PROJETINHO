@@ -75,6 +75,9 @@ func _process(dt: float) -> void:
 	if car == null:
 		return
 	_t += dt
+	var an := App.controle.olhar() if mode != "menu" else Vector2.ZERO
+	if an != Vector2.ZERO:
+		drag(an * dt * 700.0 * float(App.settings.controle.olhar) / maxf(App.settings.mouse, 0.1))
 	var goal := Transform3D.IDENTITY
 	var fov := 45.0
 	if mode == "menu":

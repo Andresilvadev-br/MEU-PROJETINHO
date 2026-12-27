@@ -26,6 +26,15 @@ def sfx():
     p = [(i / 17 + .004 * rng.normal(), at([(0, modes(.12, [1450, 2900, 4300], [.012, .008, .005], [1, .7, .5]), 1), (0, click(3200, .005), .8)], .12), .7 + .3 * rng.random()) for i in range(16)]; p = [(max(a, 0), b, c) for a, b, c in p]; save("parafusadeira", at(p, 1.1) + .16 * noise(1.1, 900, 5000) * np.minimum(1, (1.1 - T(1.1)) * 6), .7); save("catraca", at([(i * .055, click(2700, .003), 1 - .03 * i) for i in range(11)], .75), .5); save("ferro", modes(1.1, [620, 1490, 2710, 4200], [.25, .16, .10, .05], [1, .8, .5, .3]), .4)
     t = T(4.0); save("elevador_loop", loop(sum(np.sin(2 * np.pi * f * t) * a for f, a in ((58, 1), (116, .7), (174, .35), (348, .3))) * (1 + .15 * np.sin(2 * np.pi * 3 * t)) + .8 * noise(4.0, 80, 700), .4), .5); t = T(3.4); save("ventilador_loop", loop(noise(3.4, 60, 1100) * (1 + .22 * np.sin(2 * np.pi * 96 / 3.4 * round(3.4) * t / 1)) + .35 * np.sin(2 * np.pi * 116 * t), .4), .6); save("oficina_loop", loop(noise(6.0, 40, 260) + .15 * np.sin(2 * np.pi * 120 * T(6.0)) + .06 * noise(6, 1500, 6000), .8), .22)
     save("ui_move", at([(0, modes(.09, [1320, 2640], [.02, .01], [1, .3]), 1)], .09), .22); save("ui_ok", at([(0, modes(.2, [660, 1320], [.05, .03], [1, .4]), 1), (.06, modes(.2, [990, 1980], [.07, .03], [1, .4]), 1)], .3), .32); save("ui_erro", at([(0, modes(.2, [220, 330], [.07, .05], [1, .6]), 1), (.1, modes(.2, [196, 294], [.09, .05], [1, .6]), 1)], .35), .35); save("aviso", at([(i * .42, modes(.35, [880, 1760], [.12, .06], [1, .3]), 1) for i in range(3)], 1.3), .35); save("concluido", at([(i * .11, modes(.6, [f, 2 * f], [.18, .09], [1, .35]), 1) for i, f in enumerate((523, 659, 784, 1046))], 1.0), .4); save("alarme_turbo", modes(.3, [2100], [.1], [1]), .2)
+def rua():
+    """Sons da rua. Sorteio próprio, para não mudar os outros sons."""
+    global rng
+    rng = np.random.default_rng(932); x = noise(5.0, 700, 9000) * .5 + noise(5.0, 150, 900) * .5
+    for _ in range(420): i = int(rng.random() * 4.9 * SR); g = click(1500 + 3500 * rng.random(), .002 + .003 * rng.random()); x[i:i + len(g)] += g[:len(x) - i] * (.4 + 1.6 * rng.random())        # pingos na lata
+    save("chuva_loop", loop(x, .5), .5)
+    save("batida", at([(0, thud(58, .11, 1.4), 1), (.004, modes(.8, [173, 391, 742, 1310, 2150], [.16, .11, .08, .05, .03], [1, .8, .6, .4, .3]), .7), (.03, noise(.5, 1200, 7000) * np.exp(-T(.5) / .07), .5), (.12, noise(.6, 2500, 9000) * np.exp(-T(.6) / .16), .22)], 1.1), .95)
+    t = T(1.2); save("buzina_loop", loop(sum(np.tanh(2.2 * np.sin(2 * np.pi * f * t)) + .35 * np.sin(2 * np.pi * 3 * f * t) for f in (415, 500)), .2), .6)
+    t = T(5.5); x = noise(5.5, 28, 260) * (np.exp(-t / 1.5) * (.55 + .45 * np.sin(2 * np.pi * .9 * t + 1.1 * np.sin(2 * np.pi * .37 * t))**2)) * np.minimum(t / .06, 1); save("trovao", at([(0, x, 1), (.02, noise(.7, 120, 2400) * np.exp(-T(.7) / .13), .22), (.55, noise(3.0, 30, 170) * np.exp(-T(3.0) / .9), .7)], 5.6), .8)
 # ---------- música original
 N = lambda m: 440 * 2**((m - 69) / 12)
 def osc(m, s, kind="saw", det=.0): t = T(s); f = N(m) * (1 + det); return sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, 14) if f * k < 9000) if kind == "saw" else np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t)
@@ -60,6 +69,7 @@ def track(name, bpm, bars, prog, style, seed):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); w = sys.argv[1]
     if w == "sfx": sfx()
+    if w == "rua": rua()
     if w == "m1": track("musica_noite_na_marginal", 104, 32, [(33, (0, 3, 7, 10)), (29, (0, 4, 7, 11)), (36, (0, 4, 7)), (31, (0, 4, 7, 9))], "synth", 5)
     if w == "m2": track("musica_garagem_de_domingo", 84, 24, [(36, (0, 4, 7, 11)), (33, (0, 3, 7, 10)), (38, (0, 3, 7, 10)), (31, (0, 4, 7, 10))], "bossa", 9)
     if w == "m3": track("musica_rolo_e_turbina", 130, 36, [(33, (0, 3, 7)), (33, (0, 3, 7)), (36, (0, 4, 7)), (28, (0, 3, 7))], "baile", 12)

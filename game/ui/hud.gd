@@ -4,13 +4,13 @@ extends CanvasLayer
 
 signal exit_requested
 
-const TABS := [["dyno", "Dinamômetro"], ["pecas", "Preparação"], ["visual", "Aparência"], ["saude", "Oficina"], ["ficha", "Ficha técnica"], ["hist", "Histórico"], ["som", "Multimídia"], ["ajustes", "Ajustes"]]
+const TABS := [["dyno", "Dinamômetro"], ["pecas", "Preparação"], ["visual", "Aparência"], ["saude", "Oficina"], ["projetos", "Projetos"], ["carros", "Carros"], ["ficha", "Ficha"], ["hist", "Histórico"], ["som", "Multimídia"], ["ajustes", "Ajustes"]]
 var s: Session
 var lab: DynoLab
 var deck: MediaDeck
 var root := Control.new()
 var panel := PanelContainer.new()
-var body := VBoxContainer.new()
+var body: VBoxContainer
 var current := ""
 var hold_throttle := 0.0
 var _tabs := {}
@@ -28,7 +28,7 @@ var _live := {}                ## rótulos do painel atual atualizados em tempo 
 var _slot := ""
 var _group := "Externo"
 var _compare := {}
-var _waiting := ""             ## ação aguardando nova tecla
+var _prova := {}
 var _perf: Label
 var _rpm: RpmBar
 var _msg_box: VBoxContainer
@@ -48,7 +48,7 @@ class RpmBar extends Control:
 func setup(session: Session, l: DynoLab, d: MediaDeck) -> void:
 	s = session; lab = l; deck = d
 	layer = 5
-	root.theme = Style.theme()
+	root.theme = Style.theme(); root.add_to_group("foco"); panel.add_to_group("foco")
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -58,6 +58,7 @@ func setup(session: Session, l: DynoLab, d: MediaDeck) -> void:
 	_toast_area()
 	s.message.connect(toast)
 	App.toast.connect(toast)
+	s.build_changed.connect(func(): _prova = {})
 	s.build_changed.connect(func(): if current in ["pecas", "saude", "visual"]: rebuild())
 	s.pull_finished.connect(_on_pull)
 	deck.changed.connect(func(): if current == "som": rebuild())
@@ -90,7 +91,7 @@ func _top() -> void:
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(sp)
 	_perf = Style.label("", 15, Style.DIM); _perf.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; h.add_child(_perf)
-	var x := Style.button("Menu", func(): exit_requested.emit()); x.flat = true
+	var x := Style.button("Sair para a rua" if App.modo == "mundo" else "Menu", func(): exit_requested.emit()); x.flat = true
 	h.add_child(x)
 
 
@@ -508,6 +509,8 @@ func _tab_saude() -> void:
 	_h("Manutenção")
 	_live.coolant = _kv("Líquido de arrefecimento", ""); _live.oil = _kv("Nível do óleo", ""); _live.charge = _kv("Carga da bateria", "")
 	_row([Style.button("Trocar óleo e completar fluidos", func(): _repair("oil")), Style.button("Carregar bateria", func(): s.damage.charge = 1.0; App.sfx("ui_ok"))])
+	if not s.state.get("lataria", []).is_empty() or s.state.get("sujeira", 0.0) > 0.05:
+		body.add_child(Style.button("Lavar e desamassar a lataria", func(): s.lava_e_desamassa(); lab.car.set_lataria([], 0.0); toast("Lataria lisa e limpa.", "ok"); rebuild()))
 	_h("Uso do motor")
 	var hi := s.damage.history
 	_kv("Tempo ligado", "%s h" % App.num(hi.seconds / 3600.0, 2)); _kv("Maior temperatura da água", "%d °C" % roundi(hi.max_coolant)); _kv("Maior pressão de turbo", "%s bar" % App.num(hi.max_boost, 2)); _kv("Tempo com detonação", "%s s" % App.num(hi.knock_s, 1)); _kv("Tempo superaquecido", "%s s" % App.num(hi.overheat_s, 1)); _kv("Giro alto com óleo frio", "%s s" % App.num(hi.cold_abuse_s, 1))
@@ -563,6 +566,64 @@ func _tab_ficha() -> void:
 	for k in s.pkg.spec.sources:
 		body.add_child(Style.para(s.pkg.spec.sources[k].title, 16))
 const LABELS_PT := {"displacement_cc": "Cilindrada", "cylinders": "Cilindros", "layout": "Disposição", "coolant_target_c": "Temperatura normal da água", "oil_target_c": "Temperatura normal do óleo", "cooling_capacity_kw": "Capacidade do radiador", "oil_capacity_l": "Óleo do motor", "boost_peak_bar": "Pressão máxima", "front": "Dianteira", "rear": "Traseira", "size": "Medida", "accel_0_100_ethanol_s": "0 a 100 km/h com etanol", "accel_0_100_gasoline_s": "0 a 100 km/h com gasolina", "brake_100_0_m": "Frenagem de 100 a 0", "economy_highway_ethanol_kml": "Consumo na estrada, etanol", "economy_highway_gasoline_kml": "Consumo na estrada, gasolina", "valves_per_cylinder": "Válvulas por cilindro", "bore_mm": "Diâmetro do cilindro", "stroke_mm": "Curso", "compression_ratio": "Taxa de compressão", "firing_order": "Ordem de ignição", "fuel": "Combustível", "injection": "Injeção", "aspiration": "Aspiração", "power_ethanol_kw": "Potência com etanol", "power_gasoline_kw": "Potência com gasolina", "power_rpm": "Rotação da potência", "torque_nm": "Torque", "torque_rpm_min": "Torque a partir de", "torque_rpm_max": "Torque até", "idle_rpm": "Marcha lenta", "redline_rpm": "Faixa vermelha", "cut_rpm": "Corte de giro", "ratios": "Relações", "reverse_ratio": "Ré", "final_drive": "Diferencial", "drive": "Tração", "type": "Tipo", "gears": "Marchas", "kerb_kg": "Peso em ordem de marcha", "wheelbase_mm": "Entre-eixos", "length_mm": "Comprimento", "width_mm": "Largura", "height_mm": "Altura", "track_front_mm": "Bitola dianteira", "track_rear_mm": "Bitola traseira", "tank_l": "Tanque", "cd": "Coeficiente de arrasto", "area_m2": "Área frontal", "frontal_area_m2": "Área frontal", "accel_0_100_s": "0 a 100 km/h", "top_speed_kmh": "Velocidade máxima", "front_fraction": "Peso na dianteira", "cg_height_m": "Altura do centro de gravidade", "payload_kg": "Carga útil", "trunk_l": "Porta-malas", "ground_clearance_mm": "Vão livre"}
+
+
+# ---------- projetos: o carro montado, guardado com nome
+func _tab_carros() -> void:
+	MainMenu.lista_carros(body, s)
+
+
+func _tab_projetos() -> void:
+	_h("Projetos deste carro")
+	body.add_child(Style.para("Um projeto guarda peças, mapa da ECU, combustível e aparência. O desgaste e os testes continuam sendo do carro."))
+	var ps: Array = Projetos.lista(s)
+	var nome := LineEdit.new(); nome.placeholder_text = "Nome do projeto"; nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nome.max_length = 40
+	_row([nome, Style.button("Salvar como está", func(): Projetos.salva(s, nome.text); App.sfx("ui_ok"); rebuild())])
+	for p in ps:
+		var igual := Projetos.igual(s, p)
+		var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 0)
+		v.add_child(Style.label(p.nome, 20, Style.GREEN if igual else Style.TXT, 600)); v.add_child(Style.label("montado agora" if igual else String(p.quando).left(16), 15, Style.DIM))
+		_row([v, Style.button("Montar", func(): _monta_projeto(p)), Style.button("Duplicar", func(): Projetos.duplica(s, p); rebuild()), Style.button("Apagar", func(): Projetos.apaga(s, p); rebuild())])
+	_h("Voltar ao original")
+	body.add_child(Style.button("Remontar tudo de fábrica", func(): _monta_projeto(Projetos.fabrica(s))))
+	_h("Original contra modificado")
+	body.add_child(Style.para("O mesmo carro simulado duas vezes, com a mesma física da rua: piso seco, motor quente, câmbio em D e o combustível que está no tanque."))
+	var b := Style.button("Medindo…" if _prova.get("rodando", false) else "Medir os dois", _mede); b.disabled = _prova.get("rodando", false); body.add_child(b)
+	if _prova.has("a"):
+		var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 8); body.add_child(g)
+		for t in ["", "Original", "Este carro", "Diferença"]:
+			g.add_child(Style.label(t, 17, Style.DIM))
+		for q in Provas.LINHAS:
+			var a: float = _prova.a[q[0]]; var m: float = _prova.b[q[0]]; var falta := a < 0.0 or m < 0.0
+			var fm := func(x: float) -> String: return "não atinge" if x < 0.0 else App.torque_text(x) if q[2] == "nm" else "%s %s" % [App.num(x, q[3]), q[2]]
+			var d := m - a; var bom: bool = (d > 0.0) == q[4]
+			var dt := "" if falta else ("igual" if absf(d) < 0.05 else ("+" if d > 0.0 else "−") + (App.torque_text(absf(d)) if q[2] == "nm" else App.num(absf(d), q[3])))
+			g.add_child(Style.label(q[1], 18)); g.add_child(Style.label(fm.call(a), 18)); g.add_child(Style.label(fm.call(m), 18, Style.TXT, 600)); g.add_child(Style.label(dt, 18, Style.DIM if dt in ["", "igual"] else (Style.GREEN if bom else Style.RED), 600))
+
+
+func _monta_projeto(p: Dictionary) -> void:
+	var r := Projetos.monta(s, p)
+	_issues(r)
+	if not r.any(func(i): return i.level == "bloqueia"):
+		App.sfx("ui_ok"); toast("Projeto montado: %s" % p.nome, "ok")
+	rebuild()
+
+
+## Roda fora da thread principal: a oficina continua respondendo enquanto o carro virtual acelera.
+func _mede() -> void:
+	_prova = {"rodando": true}
+	rebuild()
+	var pk := s.pkg; var st: Dictionary = s.state.duplicate(true); var bd := s.build.duplicate()
+	var ids := [0, 0]; var res := [{}, {}]
+	ids[0] = WorkerThreadPool.add_task(func(): res[0] = Provas.roda(pk, pk.manifest.stock_build, {}, st.ethanol))
+	ids[1] = WorkerThreadPool.add_task(func(): res[1] = Provas.roda(pk, bd, st.get("ecu_custom", {}), st.ethanol))
+	for i in 2:
+		while not WorkerThreadPool.is_task_completed(ids[i]):
+			await get_tree().process_frame
+		WorkerThreadPool.wait_for_task_completion(ids[i])
+	_prova = {"a": res[0], "b": res[1]}
+	if current == "projetos":
+		rebuild()
 
 
 # ---------- histórico
@@ -636,44 +697,8 @@ func _tab_ajustes() -> void:
 	build_settings(body, rebuild)
 
 
-func build_settings(into: VBoxContainer, again: Callable) -> void:
-	var keep := body; body = into
-	_h("Imagem")
-	_choice([["baixo", "Baixo"], ["medio", "Médio"], ["alto", "Alto"], ["ultra", "Ultra"]], App.settings.quality, func(v): App.set_setting("quality", v); again.call())
-	_slider("Resolução 3D", 0.5, 1.0, 0.05, App.settings.scale, func(x: float) -> String: return "%d%%" % roundi(x * 100), func(x: float): App.set_setting("scale", x), false)
-	_slider("Campo de visão", 45, 85, 1, App.settings.fov, func(x: float) -> String: return "%d°" % x, func(x: float): App.set_setting("fov", x))
-	_toggle("Tela cheia", App.settings.fullscreen, func(x): App.set_setting("fullscreen", x)); _toggle("Sincronização vertical", App.settings.vsync, func(x): App.set_setting("vsync", x)); _toggle("Mostrar FPS e memória", App.settings.show_fps, func(x): App.set_setting("show_fps", x))
-	body.add_child(Style.label("Limite de quadros", 18, Style.DIM)); _choice([[0, "Livre"], [30, "30"], [60, "60"], [120, "120"], [165, "165"]], int(App.settings.fps_limit), func(v): App.set_setting("fps_limit", v); again.call())
-	_h("Som")
-	for q in [["Master", "Geral"], ["Motor", "Motor e escape"], ["Efeitos", "Efeitos do carro"], ["Multimidia", "Multimídia"], ["Interface", "Interface"]]:
-		_slider(q[1], 0, 1, 0.01, App.settings.volume[q[0]], func(x: float) -> String: return "%d%%" % roundi(x * 100), func(x: float): App.settings.volume[q[0]] = x; App.apply_settings(); App.mark_dirty())
-	_h("Atualizações")
-	body.add_child(Style.label("Versão %s" % Atualizador.versao(), 18, Style.DIM))
-	_toggle("Procurar ao abrir o jogo", App.settings.updates, func(x): App.set_setting("updates", x))
-	body.add_child(Style.button("Procurar agora", func():
-		var at := App.atualizador
-		if not OS.has_feature("template"):
-			App.toast.emit("As atualizações funcionam no jogo instalado, não no editor.", "aviso"); return
-		await at.procurar()
-		App.toast.emit(at.erro if at.estado == Atualizador.ERRO else ("Versão %s disponível. O aviso está no menu principal." % at.info.versao if at.estado == Atualizador.DISPONIVEL else "Você já está na versão mais nova."), "erro" if at.estado == Atualizador.ERRO else "ok")))
-	_h("Unidade de torque")
-	_choice([["kgfm", "kgfm"], ["nm", "N·m"]], App.settings.torque_unit, func(v): _set_torque_unit(v); again.call())
-	_h("Controles")
-	_slider("Sensibilidade do mouse", 0.3, 2.5, 0.1, App.settings.mouse, func(x: float) -> String: return App.num(x, 1), func(x: float): App.set_setting("mouse", x)); _toggle("Inverter eixo vertical", App.settings.invert_y, func(x): App.set_setting("invert_y", x))
-	for k in App.bindings:
-		var b := Style.button("Aperte uma tecla…" if _waiting == k else App.key_text(k), func(): _waiting = k; again.call()); b.custom_minimum_size.x = 190; var l := Style.label(App.bindings[k].label, 18); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; _row([l, b])
-	body = keep
-
-
-func _input(e: InputEvent) -> void:
-	if _waiting != "" and e is InputEventKey and e.pressed:
-		get_viewport().set_input_as_handled()
-		if e.physical_keycode != KEY_ESCAPE:
-			var err := App.rebind(_waiting, e.physical_keycode)
-			if err != "":
-				toast(err, "aviso")
-		_waiting = ""
-		rebuild()
+func build_settings(into: VBoxContainer, _again: Callable) -> void:
+	var a := Ajustes.new(); a.unidade.connect(func(): lab.refresh_graphs()); into.add_child(a)
 
 
 func _write_map(d: Dictionary) -> void:
@@ -690,11 +715,6 @@ func _eq_preset(v: Array) -> void:
 	App.apply_settings()
 	App.mark_dirty()
 	rebuild()
-
-
-func _set_torque_unit(v: String) -> void:
-	App.set_setting("torque_unit", v)
-	lab.refresh_graphs()
 
 
 # ---------- avisos
@@ -720,11 +740,11 @@ func toast(t: String, kind := "info") -> void:
 
 
 func _help() -> void:
-	var p := PanelContainer.new(); p.set_anchors_preset(Control.PRESET_CENTER); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BOTH; p.add_theme_stylebox_override("panel", Style.box(Color("14181bfa"), 6, 0, Style.LINE, 28)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v); v.custom_minimum_size.x = 620
+	var p := PanelContainer.new(); p.add_to_group("foco"); p.set_anchors_preset(Control.PRESET_CENTER); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BOTH; p.add_theme_stylebox_override("panel", Style.box(Color("14181bfa"), 6, 0, Style.LINE, 28)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v); v.custom_minimum_size.x = 620
 	v.add_child(Style.label("Primeira vez no Dyno Lab", 28, Style.TXT, 700)); v.add_child(Style.para("Ligue o motor, espere o óleo passar de 60 °C e inicie o teste de potência. Troque peças com o motor desligado e meça de novo.", 19, Style.TXT))
 	for q in [["motor", ""], ["acelerar", ""], ["frear", ""], ["camera", ""], ["porta", ""], ["capo", ""], ["puxada", ""]]:
-		_kv(App.bindings[q[0]].label, App.key_text(q[0]), Style.YELLOW, v)
-	_kv("Girar a câmera", "arraste com o botão direito", Style.YELLOW, v); _kv("Abrir portas, capô e tampa", "clique na peça", Style.YELLOW, v)
+		_kv(App.bindings[q[0]].label, App.key_text(q[0]) if not App.controle.em_uso else App.controle.texto(q[0]), Style.YELLOW, v)
+	_kv("Girar a câmera", "analógico direito" if App.controle.em_uso else "arraste com o botão direito", Style.YELLOW, v); _kv("Abrir portas, capô e tampa", "clique na peça", Style.YELLOW, v)
 	v.add_child(Style.button("Entendi", func(): p.queue_free(); App.set_setting("start_help", false))); root.add_child(p)
 
 

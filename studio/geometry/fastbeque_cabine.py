@@ -9,18 +9,18 @@ def volante(sport):
     for _ in range(3): z = (np.roll(z, 1) + 2 * z + np.roll(z, -1)) / 4
     path = np.c_[np.zeros(120), y, z]; r = .0163 + (.0024 if sport else .0014) * (np.abs(np.sin(t)) > .72); k["leather"] = sweep(path, r, 16, closed=True, caps=False, up=(1, 0, 0))
     padp = [(-.001, .062), (.060, .060), (.088, .050), (.096, .030), (.092, -.004), (.080, -.040), (.056, -.064), (.030, -.074), (-.001, -.076)]; dome = lambda y, z: 1.35 * (y * y + z * z)
-    pad = lambda x, y, z: smax(smax(polygon(np.abs(y), z, padp, .008), np.abs(x + .017 + dome(y, z)) - .031, .016), -np.maximum(np.abs(polygon(np.abs(y), z, INN, .006)) - .0030, .0085 - x - dome(y, z)), .003)
-    INN = [(-.001, .028), (.052, .028), (.070, .019), (.073, .002), (.064, -.022), (.042, -.036), (-.001, -.039)]
+    PD = redonda(padp); pad = lambda x, y, z: smax(smax(polygon(y, z, PD, .006), np.abs(x + .017 + dome(y, z)) - .031, .016), -np.maximum(np.abs(polygon(y, z, PI_, .0048)) - .0030, .0085 - x - dome(y, z)), .003)
+    INN = [(-.001, .028), (.052, .028), (.070, .019), (.073, .002), (.064, -.022), (.042, -.036), (-.001, -.039)]; PI_ = redonda(INN)
     arm = lambda x, y, z: smax(polygon(np.abs(y), z, [(.070, .040), (.125, .040), (.182, .022), (.182, -.012), (.150, -.030), (.075, -.038)], .003), np.abs(x + .024) - .009, .006)
-    k["dash_soft"] = mesh(pad, (-.085, -.112, -.092), (.03, .112, .078), .0014); k["dash_hard"] = mesh(arm, (-.05, -.20, -.055), (.01, .20, .056), .0042); tr, b, X0 = [], [], -.0130
-    q = np.array(INN[1:-1]); q = np.r_[q, (q * [-1, 1])[::-1]]; q = fechado(q); tr.append(sweep(np.c_[.0125 - dome(q[:, 0], q[:, 1]), q], .0026, 8, closed=True, caps=False))
+    k["dash_soft"] = mesh(pad, (-.085, -.112, -.092), (.03, .112, .078), .0014); k["dash_hard"] = mesh(arm, (-.05, -.20, -.055), (.01, .20, .056), .0026); tr, X0 = [], -.0130
+    q = PI_ * 1.0; tr.append(sweep(np.c_[.0125 - dome(q[:, 0], q[:, 1]), q], .0026, 8, closed=True, caps=False))
     for s in (1, -1):
         o = curve([(.096, .036), (.126, .0345), (.158, .024), (.170, .006), (.164, -.008), (.146, -.012), (.120, -.0125), (.094, -.013)], 6); tr.append(sweep(np.c_[np.full(len(o), X0), s * o[:, 0], o[:, 1]], 1, section=np.array([(-.003, -.0040), (.0025, -.0040), (.0042, 0), (.0025, .0040), (-.003, .0040)]), up=(1, 0, 0)))
-        for yy, zz, w_, h_ in ((.110, .018, .010, .009), (.110, .000, .010, .0065), (.133, .010, .010, .014), (.152, .008, .0065, .010)): b.append(rbox((-.0138, s * yy, zz), (.0022, w_, h_), .0018, 2))
-    for yy in (.108, .128, .147): b.append(rbox((-.0142, yy, -.0240), (.0022, .0092, .0062), .0018, 2))
-    b.append(rbox((-.0142, -.106, -.0240), (.0022, .0080, .0062), .0018, 2)); k["red_part"] = rbox((-.0128, -.134, -.0220), (.0040, .0165, .0082), .003, 2)
+    POD = [(.0985, .0315), (.126, .0300), (.1555, .0205), (.1650, .0060), (.1600, -.0060), (.144, -.0085), (.0985, -.0092)]
+    BAI = [(.0960, -.0165), (.146, -.0160), (.1610, -.0175), (.1580, -.0255), (.146, -.0315), (.0960, -.0345)]
+    comandos(k, POD); comandos(k, BAI, "_baixo")
     u = [(.050, -.058), (.046, -.092), (.040, -.130), (.034, -.146), (.022, -.152)]; u = np.array(u + [(-a, c) for a, c in u[::-1]]); u = curve(u, 6); tr.append(sweep(np.c_[np.full(len(u), X0 - .006), u], 1, section=np.array([(-.006, -.0088), (.003, -.0088), (.0052, -.004), (.0052, .004), (.003, .0088), (-.006, .0088)]), up=(1, 0, 0)))
-    k["trim_silver"] = merge(*tr); k["dash_accent"] = merge(*b); k["chrome"] = merge(*[xform(rbox((0, 0, 0), (.0012, .0020, .0095), .0009, 2), rot=("x", -14), move=(.0158 - dome(yy, -.004), yy, -.004)) for yy in (-.0135, -.0045, .0045, .0135)])      # quatro barras inclinadas, marca própria
+    k["trim_silver"] = merge(*tr); k["chrome"] = merge(*[xform(rbox((0, 0, 0), (.0012, .0020, .0095), .0009, 2), rot=("x", -14), move=(.0158 - dome(yy, -.004), yy, -.004)) for yy in (-.0135, -.0045, .0045, .0135)])      # quatro barras inclinadas, marca própria
     if sport: k["stitch_light"] = sweep(path[[118, 119, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 

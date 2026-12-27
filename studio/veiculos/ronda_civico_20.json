@@ -3,7 +3,201 @@
  "id": "ronda_civico_20",
  "nome": "Ronda Cívico 2.0",
  "corpo": "civico_body",
- "freios": {"discos": [0.282, 0.305, 0.33], "esp": 0.024, "tras": [0.26, 0.01], "et": 45},
+ "freios": {
+  "discos": [
+   0.282,
+   0.305,
+   0.33
+  ],
+  "esp": 0.024,
+  "tras": [
+   0.26,
+   0.01
+  ],
+  "et": 45
+ },
+ "volante": {
+  "esq": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     0.33
+    ],
+    "teclas": [
+     [
+      "voz"
+     ],
+     [
+      "fone:verde"
+     ],
+     [
+      "desliga:vermelho"
+     ]
+    ]
+   },
+   {
+    "tipo": "redondo",
+    "faixa": [
+     0.33,
+     1
+    ],
+    "teclas": [
+     "mais",
+     "menos",
+     "ant",
+     "prox",
+     "lista"
+    ]
+   }
+  ],
+  "dir": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     0.33
+    ],
+    "teclas": [
+     [
+      "SET"
+     ],
+     [
+      "RES"
+     ],
+     [
+      "CANC"
+     ]
+    ]
+   },
+   {
+    "tipo": "redondo",
+    "faixa": [
+     0.33,
+     1
+    ],
+    "teclas": [
+     "mais",
+     "menos",
+     "dist",
+     "faixa",
+     "piloto"
+    ]
+   }
+  ]
+ },
+ "porta": {
+  "faixa": "trim_silver",
+  "filete": "gloss_black",
+  "centro": "leather_accent",
+  "costura": "stitch_light",
+  "aro": "black",
+  "l1": [
+   [
+    0,
+    0.07
+   ],
+   [
+    0.25,
+    0.066
+   ],
+   [
+    0.6,
+    0.082
+   ],
+   [
+    1,
+    0.112
+   ]
+  ],
+  "l2": [
+   [
+    0,
+    0.118
+   ],
+   [
+    0.25,
+    0.112
+   ],
+   [
+    0.6,
+    0.106
+   ],
+   [
+    1,
+    0.126
+   ]
+  ],
+  "l3": [
+   [
+    0,
+    0.206
+   ],
+   [
+    0.45,
+    0.222
+   ],
+   [
+    1,
+    0.226
+   ]
+  ],
+  "l4": [
+   [
+    0,
+    0.4
+   ],
+   [
+    0.25,
+    0.33
+   ],
+   [
+    0.6,
+    0.33
+   ],
+   [
+    1,
+    0.4
+   ]
+  ],
+  "puxador": {
+   "forma": "reto",
+   "u": 0.205,
+   "v": 0.09,
+   "a": 0.078,
+   "b": 0.0165
+  },
+  "braco_v": [
+   [
+    0.17,
+    0.176
+   ],
+   [
+    0.36,
+    0.172
+   ],
+   [
+    0.93,
+    0.184
+   ],
+   [
+    0.955,
+    0.236
+   ],
+   [
+    0.62,
+    0.254
+   ],
+   [
+    0.3,
+    0.25
+   ],
+   [
+    0.13,
+    0.214
+   ]
+  ]
+ },
  "obra": "ronda_civico_20",
  "modulos": {
   "wheels": null,
@@ -111,11 +305,11 @@
   "*|structure|jamb": 65000,
   "*|structure|dash_hard": 26000,
   "*|structure|headliner": 26000,
-  "*|structure|black": 14000,
+  "*|structure|black": 24000,
   "*|structure|carpet": 16000,
   "*|door_*|jamb": 24000,
-  "*|door_*|black": 9000,
-  "*|door_*|dash_hard": 14000,
+  "*|door_*|black": 14000,
+  "*|door_*|dash_hard": 20000,
   "*|hood|jamb": 48000,
   "*|hood|black": 34000,
   "exterior|tailgate|paint": 90000,

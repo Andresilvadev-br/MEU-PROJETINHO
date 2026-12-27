@@ -11,13 +11,15 @@ namespace projetinho {
 enum Param {
 	P_RPM, P_LOAD, P_THROTTLE, P_MAP, P_BOOST, P_TURBO_W, P_BLOWOFF, P_MISFIRE, P_KNOCK, P_FIRING, P_STARTER, P_WEAR, P_COLD,
 	P_CYLINDERS, P_PIPE_LEN, P_RUNNER_LEN, P_MUFFLER_CUT, P_MUFFLER_DRY, P_BORE, P_POPS, P_INTAKE, P_WHINE, P_FLUTTER,
-	P_CABIN, P_SPEED, P_SLIP, P_ROLLER, P_WIND, P_GEAR_WHINE, P_FAN, P_LEVEL, P_COUNT
+	P_CABIN, P_SPEED, P_SLIP, P_ROLLER, P_WIND, P_GEAR_WHINE, P_FAN, P_LEVEL,
+	P_STONES, P_GRIT, P_WET, P_BRAKE, P_SHIFT, P_REVERSE, P_COUNT
 };
 
 inline const char *const PARAM_NAMES[P_COUNT] = {
 	"rpm", "load", "throttle", "map", "boost", "turbo_w", "blowoff", "misfire", "knock", "firing", "starter", "wear", "cold",
 	"cylinders", "pipe_len", "runner_len", "muffler_cut", "muffler_dry", "bore", "pops", "intake", "whine", "flutter",
-	"cabin", "speed", "slip", "roller", "wind", "gear_whine", "fan", "level"
+	"cabin", "speed", "slip", "roller", "wind", "gear_whine", "fan", "level",
+	"stones", "grit", "wet", "brake", "shift", "reverse"
 };
 
 struct Shared {
@@ -57,8 +59,8 @@ struct Delay {
 class Synth {
 	float sr = 48000; float s[P_COUNT] = {}; bool first = true; Rng rng;
 	double cyc = 0; float t_ev[8], a_ev[8], k_ev[8]; bool fired[8] = {}; float jit[8];
-	Delay runner[8], pipe, cabin_d; OnePole turb1, turb2, refl, muf1, muf2, dc, cab1, cab2, cabdc, nlp, rlp, nz1, wl; Svf body1, body2, tail, turbw, bov, knk, plen, tick, boom, rol1, rol2, sq1, sq2, windf, mech;
-	float ph_t = 0, ph_a = 0, ph_s = 0, ph_g = 0, ph_f = 0, ph_r = 0, ph_sq = 0, pop_t = 1, pop_a = 0, bov_env = 0, flut = 0, tick_t = 1, tick_a = 0, wob = 0, bear_t = 1; int turn = 0;
+	Delay runner[8], pipe, cabin_d; OnePole turb1, turb2, refl, muf1, muf2, dc, cab1, cab2, cabdc, nlp, rlp, nz1, wl; Svf body1, body2, tail, turbw, bov, knk, plen, tick, boom, rol1, rol2, sq1, sq2, windf, mech, st1, st2, gr1, wet1, brk1, brk2, clk;
+	float ph_t = 0, ph_a = 0, ph_s = 0, ph_g = 0, ph_f = 0, ph_r = 0, ph_sq = 0, pop_t = 1, pop_a = 0, bov_env = 0, flut = 0, tick_t = 1, tick_a = 0, wob = 0, bear_t = 1, ph_c = 0, ph_b = 0, ph_h = 0, shf = 0, shf_old = 0; int turn = 0;
 
 	static float wrap(float &p, float hz, float sr) { p += hz / sr; if (p >= 1.f) p -= std::floor(p); return std::sin(6.2831853f * p); }
 
@@ -118,17 +120,32 @@ class Synth {
 			bov.run(rng.bi(), 1300.f + 2600.f * bov_env, 1.1f, sr); float fl = 1.f; if (s[P_FLUTTER] > .01f) { flut += (24.f + 16.f * bov_env) * dt; flut -= std::floor(flut); fl = 1.f - s[P_FLUTTER] * (flut < .5f ? 0.f : .95f); } out += bov.bp * bov_env * .62f * fl * (.35f + .65f * s[P_INTAKE]); }
 		// motor de partida: engrenamento que cede a cada compressão
 		if (s[P_STARTER] > .01f) { float comp = .75f + .25f * std::cos(6.2831853f * float(cyc) * n); float hz = rpm / 60.f * 118.f * comp + 60.f; float g = wrap(ph_s, hz, sr); out += s[P_STARTER] * (.10f * g + .07f * (g > 0 ? 1.f : -1.f) * comp + .05f * rng.bi() * comp); }
-		out += wrap(ph_g, s[P_SPEED] * 33.f, sr) * .03f * s[P_GEAR_WHINE] * std::fmin(s[P_SPEED] / 15.f, 1.f);
+		{ float v = std::fabs(s[P_SPEED]), pull = .45f + .55f * s[P_LOAD]; // engrenagens: o tom sobe com a velocidade e engrossa com a carga; a ré tem dente reto e canta mais
+			float w1 = wrap(ph_g, v * 33.f, sr); out += w1 * (.022f * pull * s[P_GEAR_WHINE] * std::fmin(v / 15.f, 1.f) + .10f * s[P_REVERSE] * std::fmin(v / 3.f, 1.f));
+			if (s[P_REVERSE] > .01f) out += wrap(ph_h, v * 66.f, sr) * .05f * s[P_REVERSE] * std::fmin(v / 3.f, 1.f); }
+		// troca de marcha: baque surdo do conjunto nos coxins
+		if (s[P_SHIFT] > .35f && shf_old <= .35f) shf = 1.f; shf_old = s[P_SHIFT]; clk.run(shf * (1.f + .3f * rng.bi()), 78.f, 2.6f, sr); shf *= 1.f - 260.f / sr; out += clk.bp * .30f;
 		if (s[P_FAN] > .01f) { out += s[P_FAN] * (.022f * wrap(ph_f, 172.f * (.4f + .6f * s[P_FAN]), sr) + .035f * wl.lp(rng.bi(), .10f)); } // eletroventilador
 		out -= dc.lp(out, coef(30.f, sr)); return std::tanh(out * 1.5f) * .75f;
 	}
 
 	float road() {
 		float v = std::fabs(s[P_SPEED]), out = 0, n = rng.bi(); float g = std::fmin(v / 40.f, 1.3f);
-		rol1.run(n, 90.f + 5.f * v, .9f, sr); rol2.run(n, 620.f + 9.f * v, .8f, sr); out += (rol1.lp * .5f + rol2.bp * .16f) * g * .8f; // pneu rolando
+		rol1.run(n, 90.f + 5.f * v, .9f, sr); rol2.run(n, 620.f + 9.f * v, .8f, sr); out += (rol1.lp * .5f + rol2.bp * .20f) * g * 1.7f; // pneu rolando
 		if (s[P_ROLLER] > .01f) { float h = wrap(ph_r, v / (6.2831853f * .17f) * 36.f, sr); out += s[P_ROLLER] * g * (.05f * h + .35f * rol1.bp); } // estrias do rolo
 		windf.run(rng.bi(), 380.f + 14.f * v, .6f, sr); out += windf.bp * s[P_WIND] * g * g * .35f;
 		if (s[P_SLIP] > .02f) { float f = 640.f + 240.f * s[P_SLIP] + 60.f * nz1.lp(rng.bi(), .002f) * 20.f; float q1 = wrap(ph_sq, f, sr); sq1.run(q1 + .5f * rng.bi(), f * 1.5f, 5.f, sr); out += std::fmin(s[P_SLIP], 1.f) * (.16f * q1 + .12f * sq1.bp); } // pneu cantando
+		// paralelepípedo: uma pancada por pedra, cada uma de um jeito
+		if (s[P_STONES] > .02f && v > .3f) { ph_c += v / .30f / sr; float hitc = 0; if (ph_c >= 1.f) { ph_c -= std::floor(ph_c); hitc = (.45f + .75f * rng.uni()) * std::fmin(.35f + v / 9.f, 1.5f); }
+			st1.run(hitc * 26.f, 88.f, 2.4f, sr); st2.run(hitc * 14.f + n * .10f * g, 270.f, 1.6f, sr); out += s[P_STONES] * (st1.bp * .42f + st2.bp * .26f); }
+		// terra, areia e mato: grãos soltos batendo embaixo
+		if (s[P_GRIT] > .02f && v > .3f) { float hitg = rng.uni() < (30.f + 95.f * v) / sr ? rng.bi() * (.4f + rng.uni()) : 0.f;
+			gr1.run(hitg * 9.f + n * .12f, 1500.f + 28.f * v, 1.3f, sr); out += s[P_GRIT] * std::fmin(v / 9.f, 1.4f) * (gr1.bp * .15f + rol2.lp * .14f); }
+		// água levantada pelos pneus
+		if (s[P_WET] > .02f) { wet1.run(rng.bi(), 3300.f, .7f, sr); out += s[P_WET] * g * (wet1.hp * .10f + wet1.bp * .16f); }
+		// pastilha raspando; no fim da parada, um fio de assobio
+		if (s[P_BRAKE] > .02f && v > .15f) { brk1.run(rng.bi(), 980.f + 22.f * v, 1.8f, sr); out += s[P_BRAKE] * std::fmin(v / 3.f, 1.f) * brk1.bp * .045f;
+			float fim = std::fmax(0.f, 1.f - std::fabs(v - 1.6f) / 1.5f) * std::fmax(0.f, s[P_BRAKE] - .15f); out += wrap(ph_b, 1870.f + 60.f * v, sr) * fim * .012f; }
 		return std::tanh(out) * .8f;
 	}
 

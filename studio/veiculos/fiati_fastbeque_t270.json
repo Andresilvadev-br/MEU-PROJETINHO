@@ -3,7 +3,171 @@
  "id": "fiati_fastbeque_t270",
  "nome": "Fiati Fastbeque T270",
  "corpo": "fastbeque_body",
- "freios": {"discos": [0.305, 0.33, 0.345], "esp": 0.028, "tras": [0.203, 0.01], "tambor": 1, "et": 35},
+ "freios": {
+  "discos": [
+   0.305,
+   0.33,
+   0.345
+  ],
+  "esp": 0.028,
+  "tras": [
+   0.203,
+   0.01
+  ],
+  "tambor": 1,
+  "et": 35
+ },
+ "volante": {
+  "esq": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0.05,
+     1
+    ],
+    "teclas": [
+     "cima",
+     "baixo",
+     "esq",
+     "dir",
+     "OK"
+    ]
+   }
+  ],
+  "dir": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0.05,
+     1
+    ],
+    "teclas": [
+     "mais",
+     "menos",
+     "RES",
+     "piloto",
+     "CANC"
+    ]
+   }
+  ],
+  "esq_baixo": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     [
+      "fone:verde",
+      "desliga:vermelho",
+      "som"
+     ]
+    ]
+   }
+  ],
+  "dir_baixo": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     [
+      "estrela",
+      "SPORT!"
+     ]
+    ]
+   }
+  ]
+ },
+ "porta": {
+  "faixa": "trim_silver",
+  "filete": "black",
+  "centro": "leather_accent",
+  "costura": "stitch_light",
+  "aro": "gloss_black",
+  "gomos": [
+   0.042,
+   0.55
+  ],
+  "l1": [
+   [
+    0,
+    0.06
+   ],
+   [
+    0.22,
+    0.064
+   ],
+   [
+    0.5,
+    0.086
+   ],
+   [
+    1,
+    0.074
+   ]
+  ],
+  "l2": [
+   [
+    0,
+    0.082
+   ],
+   [
+    0.22,
+    0.11
+   ],
+   [
+    0.5,
+    0.108
+   ],
+   [
+    1,
+    0.09
+   ]
+  ],
+  "l3": [
+   [
+    0,
+    0.186
+   ],
+   [
+    0.45,
+    0.23
+   ],
+   [
+    1,
+    0.236
+   ]
+  ],
+  "l4": [
+   [
+    0,
+    0.28
+   ],
+   [
+    0.35,
+    0.36
+   ],
+   [
+    0.7,
+    0.42
+   ],
+   [
+    1,
+    0.4
+   ]
+  ],
+  "puxador": {
+   "forma": "asa",
+   "u": 0.225,
+   "v": 0.087,
+   "a": 0.08,
+   "b": 0.0225
+  }
+ },
  "obra": "fiati_fastbeque_t270",
  "modulos": {
   "wheels": null,
@@ -127,11 +291,11 @@
   "*|structure|jamb": 65000,
   "*|structure|dash_hard": 26000,
   "*|structure|headliner": 26000,
-  "*|structure|black": 14000,
+  "*|structure|black": 24000,
   "*|structure|carpet": 16000,
   "*|door_*|jamb": 24000,
-  "*|door_*|black": 9000,
-  "*|door_*|dash_hard": 14000,
+  "*|door_*|black": 14000,
+  "*|door_*|dash_hard": 20000,
   "*|hood|jamb": 48000,
   "*|hood|black": 34000,
   "exterior|tailgate|paint": 90000,

@@ -1,7 +1,8 @@
 {
  "schema": "projetinho.physics/1",
  "engine": {
-  "starter_nm": 125, "inertia": 0.155,
+  "starter_nm": 125,
+  "inertia": 0.155,
   "manifold_volume_l": 3.4,
   "throttle_area_cm2": 19.0,
   "ve_curve": [
@@ -122,23 +123,24 @@
   "b_lat": 9.0,
   "c_lat": 1.35,
   "e": -0.2,
-  "load_sensitivity": 0.09,
+  "load_sensitivity": 0.16,
   "rolling_coef": 0.0108,
-  "wheel_mass_kg": 24.5
+  "wheel_mass_kg": 24.5,
+  "lateral": 0.84
  },
  "suspension": {
   "front": {
    "spring_n_m": 29500,
    "damper_bump": 2100,
    "damper_rebound": 3200,
-   "arb_n_m": 20500,
+   "arb_n_m": 14500,
    "travel_m": 0.19
   },
   "rear": {
    "spring_n_m": 28500,
    "damper_bump": 1900,
    "damper_rebound": 2900,
-   "arb_n_m": 15500,
+   "arb_n_m": 9500,
    "travel_m": 0.2
   },
   "ride_height_offset_m": 0.0
@@ -148,8 +150,8 @@
   "rear_torque_max": 1420,
   "handbrake_torque": 1700,
   "abs": true,
-  "heat_kj_k_front": 6.1,
-  "heat_kj_k_rear": 3.4,
+  "heat_kj_k_front": 4.1,
+  "heat_kj_k_rear": 2.3,
   "fade_c": 520
  },
  "steering": {
@@ -204,5 +206,14 @@
   "trans_torque": 350,
   "clutch_torque": 365,
   "ignition_pressure": 114
+ },
+ "handling": {
+  "compliance_f": 3.6e-06,
+  "compliance_r": 4e-07,
+  "relax_m": 0.5,
+  "anti_dive": 0.34,
+  "anti_squat": 0.2,
+  "cl_f": 0.1,
+  "cl_r": 0.09
  }
 }

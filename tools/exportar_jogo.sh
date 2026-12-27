@@ -3,6 +3,7 @@
 # Fora deste computador: GODOT=<executável> PYTHON=<python> bash tools/exportar_jogo.sh
 set -e
 cd "$(dirname "$0")/../game"; G=${GODOT:-../.tools/godot/Godot_v4.8-stable_win64_console.exe}; PY=${PYTHON:-../.tools/venv-studio/Scripts/python}; O=../build/MeuProjetinho; mkdir -p $O
+[ -s world/regiao.json ] || { echo "FALTA O MUNDO: em studio/, rode python -m mundo.gerar texturas mundo"; exit 1; }
 $G --headless --path . --import > /dev/null 2>&1
 $G --headless --path . --export-release "Windows" $O/MeuProjetinho.exe 2>&1 | grep -E "ERROR|WARNING" || true
 $G --headless --path . -s tests/licencas.gd -- ../build/MeuProjetinho/LICENCAS_TERCEIROS.txt > /dev/null 2>&1

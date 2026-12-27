@@ -10,23 +10,34 @@ const DEFAULTS := {
 	"torque_unit": "kgfm", "quality": "alto", "vsync": true, "fps_limit": 0, "scale": 1.0, "fullscreen": false, "show_fps": false,
 	"volume": {"Master": 0.9, "Motor": 0.9, "Cabine": 0.8, "Efeitos": 0.8, "Multimidia": 0.6, "Interface": 0.6},
 	"eq": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fov": 62.0, "mouse": 1.0, "invert_y": false, "start_help": true, "updates": true,
+	"direcao": {"nome": "equilibrada", "volta": 1, "abs": true, "tcs": true, "esc": 2, "teclado": 1.0, "controle": 1.0, "curva": 1.6},
+	"farol_auto": true, "controle": {"olhar": 1.0, "folga": 0.10, "vibra": 0.8},
+	"camera": {"macia": 0.5, "tremor": 0.5, "campo": 0.6, "olha_curva": 0.5},
+	"re_auto": true, "volante": {"ligado": false, "id": 0, "giro": [0, 0.0, -1.0], "acel": [2, 1.0, -1.0], "freio": [3, 1.0, -1.0], "forca": 1.0},
 }
 var settings := DEFAULTS.duplicate(true)
 var garage := {}               ## id do veículo -> estado salvo
 var vehicle_id := "wolks_tairus_200tsi"
 var bindings := {}
-var SAVE := "user://garagem.json"
+var SAVE := "user://garagem.json"          ## laboratório e configurações
+var SAVE_MUNDO := "user://mundo.json"     ## progresso do mundo aberto, sem misturar com o laboratório
+var modo := "lab"              ## "lab" ou "mundo": diz qual garagem está em uso
+var mundo := {"pos": [], "hora": 8.5, "clima": "limpo", "muda": true, "visitados": []}
+var direto := ""               ## tela que a oficina abre sem passar pelo menu
+var _outro := {"lab": {}, "mundo": {}}
 var _dirty := false
 var _sfx := {}
 var atualizador := Atualizador.new()
+var controle := Controle.new()
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--roteiro="):           # testes automáticos nunca tocam na garagem do jogador
 			SAVE = "user://garagem_teste.json"
+			SAVE_MUNDO = "user://mundo_teste.json"
 			if not " --trocar=" in " " + " ".join(OS.get_cmdline_user_args()):
-				for f in [SAVE, SAVE + ".anterior"]:
+				for f in [SAVE, SAVE + ".anterior", SAVE_MUNDO, SAVE_MUNDO + ".anterior"]:
 					DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	_setup_buses()
 	_setup_input()
@@ -38,6 +49,7 @@ func _ready() -> void:
 		vehicle_id = VehiclePackage.list_ids()[0]
 	apply_settings()
 	add_child(atualizador)
+	add_child(controle)
 	var t := Timer.new()
 	t.wait_time = 5.0
 	t.timeout.connect(func(): if _dirty: save_state())
@@ -94,38 +106,70 @@ func change_vehicle(id: String) -> void:
 	get_tree().reload_current_scene()
 
 
+## Passa da garagem do laboratório para a do mundo aberto e vice-versa. Quem chama troca de cena em seguida.
+func troca_modo(m: String) -> void:
+	if m == modo:
+		return
+	_outro[modo] = {"garage": garage, "vehicle": vehicle_id}
+	modo = m
+	garage = _outro[m].get("garage", {})
+	vehicle_id = _outro[m].get("vehicle", vehicle_id)
+	if not vehicle_id in VehiclePackage.list_ids():
+		vehicle_id = VehiclePackage.list_ids()[0]
+	_dirty = true
+
+
 func mark_dirty() -> void:
 	_dirty = true
 
 
 func save_state() -> void:
 	_dirty = false
-	var tmp := SAVE + ".novo"
+	_outro[modo] = {"garage": garage, "vehicle": vehicle_id}
+	var lab: Dictionary = _outro.lab
+	_grava(SAVE, {"version": VERSION, "settings": settings, "vehicle": lab.get("vehicle", vehicle_id), "garage": lab.get("garage", {}), "bindings": _export_bindings(), "controle": controle.exporta()})
+	if not _outro.mundo.is_empty():
+		_grava(SAVE_MUNDO, {"version": VERSION, "vehicle": _outro.mundo.vehicle, "garage": _outro.mundo.garage, "mundo": mundo})
+
+
+func _grava(caminho: String, d: Dictionary) -> void:
+	var tmp := caminho + ".novo"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_error("Não foi possível salvar: %s" % error_string(FileAccess.get_open_error()))
 		toast.emit("Não consegui salvar o progresso no disco.", "erro")
 		return
-	f.store_string(JSON.stringify({"version": VERSION, "settings": settings, "vehicle": vehicle_id, "garage": garage, "bindings": _export_bindings()}, " "))
+	f.store_string(JSON.stringify(d, " "))
 	f.close()
 	# troca atômica: um desligamento no meio não corrompe o salvamento anterior
-	if FileAccess.file_exists(SAVE):
-		DirAccess.copy_absolute(ProjectSettings.globalize_path(SAVE), ProjectSettings.globalize_path(SAVE + ".anterior"))
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(SAVE))
+	if FileAccess.file_exists(caminho):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(caminho), ProjectSettings.globalize_path(caminho + ".anterior"))
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(caminho))
 
 
 func load_state() -> void:
-	for path in [SAVE, SAVE + ".anterior"]:
+	var d := _le(SAVE)
+	if not d.is_empty():
+		_merge(settings, d.get("settings", {}))
+		garage = d.get("garage", {})
+		vehicle_id = d.get("vehicle", vehicle_id)
+		_import_bindings(d.get("bindings", {}))
+		controle.importa(d.get("controle", {}))
+	d = _le(SAVE_MUNDO)
+	if not d.is_empty():
+		_outro.mundo = {"garage": d.get("garage", {}), "vehicle": d.get("vehicle", vehicle_id)}
+		_merge(mundo, d.get("mundo", {}))
+
+
+func _le(caminho: String) -> Dictionary:
+	for path in [caminho, caminho + ".anterior"]:
 		if not FileAccess.file_exists(path):
 			continue
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if d is Dictionary and int(d.get("version", 0)) == VERSION:
-			_merge(settings, d.get("settings", {}))
-			garage = d.get("garage", {})
-			vehicle_id = d.get("vehicle", vehicle_id)
-			_import_bindings(d.get("bindings", {}))
-			return
+			return d
 		push_warning("Salvamento ilegível em %s; tentando a cópia anterior." % path)
+	return {}
 
 
 func _merge(into: Dictionary, from: Dictionary) -> void:
@@ -194,6 +238,7 @@ func apply_settings() -> void:
 		if fs != settings.fullscreen:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	Engine.max_fps = int(settings.fps_limit)
+	controle.aplica()
 	settings_changed.emit()
 
 
@@ -211,24 +256,15 @@ func _setup_input() -> void:
 		"farol": [KEY_L, "Faróis"], "seta_e": [KEY_COMMA, "Seta esquerda"], "seta_d": [KEY_PERIOD, "Seta direita"], "alerta": [KEY_K, "Pisca-alerta"], "limpador": [KEY_P, "Limpadores"], "luz_teto": [KEY_G, "Luz interna"],
 		"porta": [KEY_F, "Entrar / sair do carro"], "capo": [KEY_C, "Capô"], "mala": [KEY_B, "Porta-malas"], "vidros": [KEY_V, "Vidros"], "camera": [KEY_TAB, "Trocar câmera"], "puxada": [KEY_T, "Teste de potência"], "ventilador": [KEY_H, "Ventilador do dinamômetro"],
 		"som": [KEY_M, "Tocar / pausar música"], "elevador": [KEY_U, "Elevador"], "modo": [KEY_Y, "Modo de condução"], "interface": [KEY_F1, "Ocultar interface"], "desempenho": [KEY_F3, "Monitor de desempenho"], "foto": [KEY_F12, "Salvar foto"],
+		"interagir": [KEY_ENTER, "Usar o lugar"], "mapa": [KEY_N, "Mapa da região"], "recolocar": [KEY_R, "Recolocar o carro na pista"], "olhar_tras": [KEY_Q, "Olhar para trás"], "farol_alto": [KEY_J, "Farol alto"], "buzina": [KEY_BACKSPACE, "Buzina"], "centrar": [KEY_HOME, "Centralizar a câmera"], "clima": [KEY_O, "Mudar o clima"], "hora": [KEY_I, "Avançar uma hora"],
 	}
-	var pad := {"acelerar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "frear": [JOY_AXIS_TRIGGER_LEFT, 1.0], "esquerda": [JOY_AXIS_LEFT_X, -1.0], "direita": [JOY_AXIS_LEFT_X, 1.0]}
-	var btn := {"marcha_sobe": JOY_BUTTON_RIGHT_SHOULDER, "marcha_desce": JOY_BUTTON_LEFT_SHOULDER, "motor": JOY_BUTTON_Y, "camera": JOY_BUTTON_BACK, "freio_mao": JOY_BUTTON_A, "puxada": JOY_BUTTON_X, "farol": JOY_BUTTON_DPAD_UP}
 	for k in a:
 		InputMap.add_action(k, 0.05)
 		var e := InputEventKey.new()
 		e.physical_keycode = a[k][0]
 		InputMap.action_add_event(k, e)
 		bindings[k] = {"key": a[k][0], "label": a[k][1], "default": a[k][0]}
-		if pad.has(k):
-			var m := InputEventJoypadMotion.new()
-			m.axis = pad[k][0]
-			m.axis_value = pad[k][1]
-			InputMap.action_add_event(k, m)
-		if btn.has(k):
-			var j := InputEventJoypadButton.new()
-			j.button_index = btn[k]
-			InputMap.action_add_event(k, j)
+	controle.monta()
 
 
 func rebind(action: String, key: int) -> String:
@@ -268,3 +304,17 @@ func _import_bindings(d: Dictionary) -> void:
 		if bindings.has(k):
 			rebind(k, int(d[k]))
 	_dirty = false
+
+
+# ---------- volante com pedais
+## Cada eixo guarda [número, valor em repouso, valor no fim do curso]; o resultado vai de 0 a 1 (ou -1 a 1 no giro).
+func eixo_volante(nome: String) -> float:
+	var v: Dictionary = settings.volante
+	var e: Array = v[nome]
+	var curso: float = float(e[2]) - float(e[1])
+	if absf(curso) < 0.05:
+		return 0.0
+	var x := (Input.get_joy_axis(int(v.id), int(e[0]) as JoyAxis) - float(e[1])) / curso
+	if nome == "giro":
+		return clampf(x * float(v.forca), -1.0, 1.0) if absf(x) > 0.004 else 0.0
+	return clampf((x - 0.02) / 0.96, 0.0, 1.0)

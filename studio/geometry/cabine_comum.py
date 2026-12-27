@@ -1,6 +1,7 @@
 """Partes da cabine que se repetem: teto, retrovisor interno, cintos, pedais, difusores, botões e subwoofer. As cotas são do carro de referência e passam por X e Z."""
 from apoio import *
 from corpo import X, Z, SY
+from comandos import Painel, simbolo, plano, tecla, contorno
 DY = .37                                   # motorista
 _GL = dict(J=[[(.55, 1), (.55, .25), (.42, .03), (.16, .03), (0, .24)]], I=[[(0, 0), (0, 1)]], P=[[(0, 0), (0, 1), (.40, 1), (.56, .87), (.56, .59), (.40, .46), (0, .46)]], E=[[(.50, 1), (0, 1), (0, 0), (.50, 0)], [(0, .5), (.42, .5)]],
            R=[[(0, 0), (0, 1), (.40, 1), (.56, .87), (.56, .59), (.40, .46), (0, .46)], [(.30, .46), (.58, 0)]])
@@ -9,6 +10,26 @@ def letras(t, h, x, z, r, larg=1.):
     w = [(.0 if c == "I" else .56 if c in "JPR" else .50) * larg for c in t]; tot = sum(w) + .34 * larg * (len(t) - 1); u = -tot / 2; o = []
     for c, l in zip(t, w): o += [sweep([(x, -(u + a * larg) * h, z + (b - .5) * h) for a, b in q], r, 10) for q in _GL[c]]; u += l + .34 * larg
     return merge(*[m if np.einsum("ij,ij->", m.v[m.f[:, 0]], np.cross(m.v[m.f[:, 1]], m.v[m.f[:, 2]])) > 0 else Mesh(m.v, m.f[:, ::-1], -m.n) for m in o])      # o traço em curva saía do avesso
+def redonda(meia, n=132):
+    """Contorno fechado e liso da almofada a partir da metade direita, de cima para baixo."""
+    from scipy.interpolate import CubicSpline
+    p = np.asarray(meia, float)[1:-1]; q = np.r_[p, (p * [-1, 1])[::-1]]; q = np.r_[q, q[:1]]; t = np.r_[0, np.cumsum(np.sqrt(np.linalg.norm(np.diff(q, axis=0), axis=1)))]; return CubicSpline(t, q, bc_type="periodic")(np.linspace(0, t[-1], n, endpoint=False))
+def ficha(chave, padrao):
+    """Bloco da ficha de obra do carro (studio/veiculos/<id>.json); sem ele vale o padrão, então carro novo já nasce completo."""
+    import json, os, pathlib
+    for p in (pathlib.Path(__file__).parents[1] / "veiculos").glob("*.json"):
+        c = json.load(open(p, encoding="utf8"))
+        if c.get("corpo") == os.environ.get("STUDIO_CORPO", "tairus_body"): return {**padrao, **c.get(chave, {})}
+    return padrao
+VOLANTE = dict(esq=[dict(tipo="grade", faixa=[0, .34], teclas=[["fone:verde"], ["desliga:vermelho"]]), dict(tipo="setas", faixa=[.34, 1], teclas=["cima", "baixo", "esq", "dir", "OK"])],
+               dir=[dict(tipo="grade", faixa=[0, .34], teclas=[["dist"], ["faixa"]]), dict(tipo="setas", faixa=[.34, 1], teclas=["SET+", "SET-", "RES", "piloto", "CANC"])])
+def comandos(k, pod, parte="", x=-.0124, mat="black"):
+    """Teclas dos dois lados do volante dentro da moldura pod (metade direita, em metros). O desenho vem de "volante" na ficha do carro."""
+    F = ficha("volante", VOLANTE)
+    for nome, lado in (("esq", -1), ("dir", 1)):          # lado esquerdo de quem dirige = y positivo
+        if nome + parte not in F: continue
+        P = Painel(pod, lado=lado); P.fundo(mat, .0006); P.monta(F[nome + parte])
+        for mt, m in P.em((x, 0, 0), (0, -1, 0), (0, 0, 1), (1, 0, 0)).items(): k[mt] = merge(k[mt], m) if mt in k else m
 def poe_volante(k, volante, piv, tilt, marca=("emblem",)):
     """Volante de série e esportivo. A marca vai numa peça à parte, presa ao de série, e continua no lugar quando o jogador troca o volante."""
     for nm, sp in (("steering", False), ("steering_sport", True)):

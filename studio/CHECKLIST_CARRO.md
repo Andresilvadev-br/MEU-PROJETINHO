@@ -22,6 +22,15 @@ Cada item nasceu de um defeito real encontrado no Tairus. Nenhum carro é mostra
 - [ ] Nada solto, flutuando ou visto de um lado só.
 - [ ] Forro da tampa e do capô encosta na borda da chapa também onde ela é quase deitada.
 
+## 3b. Cabine de perto
+- [ ] Ficha do carro com `volante` e `porta` próprios. Sem eles o carro usa o padrão de `geometry/cabine_comum.py` (`VOLANTE`) e `geometry/porta.py` (`PORTA`): completo, mas igual ao de outro carro.
+- [ ] Todo símbolo e palavra das teclas cabe na tecla; nenhuma palavra no lado do aro, onde a moldura cobre (lá só ícone).
+- [ ] Teclas legíveis dos dois lados do carro, inclusive os vidros nas portas do carona e de trás.
+- [ ] Nada do forro aparece por dentro dos nichos (maçaneta, pega, porta-objetos), e o refletor está sobre o forro também na porta traseira.
+- [ ] `ferramentas/furos.py <id> imagem.png`: do olho do motorista, nenhum lugar deixa ver o lado de fora sem ser por vidro. A etapa `validar` roda sozinha e reprova buraco acima de 1 grau quadrado.
+- [ ] Peça que mora para dentro da lataria é recortada com `pela_lata(campo)`, nunca com o campo direto: em vidro ou teto deitado o recorte de frente abre um vão de um palmo.
+- [ ] Prévia rápida sem montar o carro: `interior.py portas` gera só os forros e `blender/previa_no.py` fotografa.
+
 ## 4. Geração
 - [ ] Mudou a carroceria: gerar de novo exterior, interior e cofre juntos.
 - [ ] Olhar as imagens de `--roteiro=fotos`, `acabamento`, `pecas` e `telas`, uma por uma, só depois de a exportação terminar.

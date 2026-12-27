@@ -4,6 +4,7 @@ extends Control
 
 var deck: MediaDeck
 var s: Session
+var relogio := Callable()          ## hora do mundo; vazio na oficina, que usa a do computador
 var _t := 0.0
 
 
@@ -21,7 +22,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, size / Vector2(1048, 568))
 	var f := Style.font(); var b := Style.font(600)
 	var tm := Time.get_time_dict_from_system()
-	draw_string(b, Vector2(44, 66), "%02d:%02d" % [tm.hour, tm.minute], HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Style.TXT)
+	draw_string(b, Vector2(44, 66), relogio.call() if relogio.is_valid() else "%02d:%02d" % [tm.hour, tm.minute], HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Style.TXT)
 	draw_string(f, Vector2(0, 62), "%s   E%d" % ["Tairus" if s.pkg == null else String(s.pkg.spec.identity.model), roundi(s.state.ethanol * 100.0)], HORIZONTAL_ALIGNMENT_RIGHT, 1004, 28, Style.DIM)
 	draw_line(Vector2(44, 92), Vector2(1004, 92), Style.LINE, 2)
 	var tr: Dictionary = deck.tracks[deck.index]

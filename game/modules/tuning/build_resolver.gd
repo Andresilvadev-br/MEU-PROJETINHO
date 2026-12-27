@@ -37,7 +37,7 @@ static func base(pkg: VehiclePackage) -> Dictionary:
 	return {
 		"engine": engine, "gearbox": gearbox, "converter": p.converter.duplicate(), "differential": p.differential.duplicate(),
 		"tire": p.tire.duplicate(), "susp_front": p.suspension.front.duplicate(), "susp_rear": p.suspension.rear.duplicate(),
-		"brakes": p.brakes.duplicate(), "steering": p.steering, "ratings": p.ratings.duplicate(), "drive_modes": p.drive_modes,
+		"brakes": p.brakes.duplicate(), "steering": p.steering.duplicate(), "handling": p.get("handling", {}).duplicate(), "ratings": p.ratings.duplicate(), "drive_modes": p.drive_modes,
 		"chassis": {
 			"mass": mass, "front_fraction": pkg.value("mass.front_fraction"), "cg_h": pkg.value("mass.cg_height_m"),
 			"wheelbase": pkg.value("dim.wheelbase_mm") * 0.001, "track_f": pkg.value("dim.track_front_mm") * 0.001,
@@ -75,7 +75,10 @@ static func resolve(pkg: VehiclePackage, build: Dictionary, custom_ecu := {}) ->
 		r.visual.merge(part.visual, true)
 		if not part.boost_extra.is_empty():
 			extra = part.boost_extra
+	var antes: float = r.chassis.mass
 	r.chassis.mass += mass - stock_mass
+	for k in ["i_yaw", "i_pitch", "i_roll"]:          # carro mais leve também gira e balança com menos inércia
+		r.chassis[k] *= r.chassis.mass / antes
 	# roda com outro offset muda a bitola: menos offset, roda mais para fora
 	var et0: float = PartsCatalog.part(pkg.manifest.stock_build.wheels).get("provides", {}).get("offset", 40.0)
 	var et: float = PartsCatalog.part(build.get("wheels", "")).get("provides", {}).get("offset", et0)

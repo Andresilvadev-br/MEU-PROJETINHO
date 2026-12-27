@@ -38,6 +38,14 @@ jobs:
           path: game/.godot
           key: importados-${{ github.ref_name }}
           restore-keys: importados-
+      # O mundo não fica no repositório: é gerado aqui, sempre igual, a partir de studio/mundo/regiao.json.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gera e confere o mundo
+        run: |
+          python -m pip install -q -r studio/requisitos_mundo.txt
+          cd studio; python -X utf8 -m mundo.gerar texturas mundo; python -X utf8 -m mundo.validar
       - name: Exporta
         run: bash tools/exportar_jogo.sh
       - name: Cria a Release

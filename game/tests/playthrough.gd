@@ -9,6 +9,7 @@ var DIR := "res://tests/out" if OS.has_feature("editor") else "user://roteiro"  
 func shot(n: String, wait := 45) -> void:
 	for i in wait:
 		await get_tree().process_frame
+	if DisplayServer.get_name() == "headless": return          # sem janela não há foto, só as conferências
 	get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [DIR, what, n])
 
 
@@ -20,12 +21,37 @@ func check(n: String, ok: bool) -> void:
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	await get_tree().create_timer(1.0).timeout
-	call("_" + what)
+	if has_method("_" + what): call("_" + what)          # nome sem roteiro ("nada") só abre a cena em saves de teste
 
 
 func _end() -> void:
 	print("RESULTADO: %d falhas" % fails)
 	get_tree().quit(1 if fails else 0)
+
+
+func _aperta(b: int) -> void:
+	for v in [true, false]:
+		var e := InputEventJoypadButton.new(); e.device = 0; e.button_index = b as JoyButton; e.pressed = v; Input.parse_input_event(e); Input.flush_buffered_events()
+		for i in 4: await get_tree().process_frame
+
+
+## Menu e oficina só com o controle.
+func _controle() -> void:
+	var f := func() -> String: var o := get_viewport().gui_get_focus_owner(); return o.text if o is Button else "nada"
+	await _aperta(12); check("direcional anda no menu: %s" % f.call(), f.call() == "Laboratório Automotivo")
+	await _aperta(12); await _aperta(12); await _aperta(0); check("A abre a lista de carros com um botão escolhido: %s" % f.call(), main.menu._which == "carros" and f.call() == "Escolher")
+	await shot("ctl_carros", 10)
+	await _aperta(1); check("B fecha a lista: %s" % f.call(), main.menu._which == "" and f.call() != "nada")
+	for i in 6:
+		if f.call() != "Laboratório Automotivo": await _aperta(11)
+	await _aperta(0); await get_tree().create_timer(1.2).timeout; check("A entra na oficina, foco em %s" % f.call(), main.playing and f.call() != "nada")
+	var y: float = main.lab.cam.yaw; var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = JOY_AXIS_RIGHT_X; e.axis_value = 1.0; Input.parse_input_event(e); await get_tree().create_timer(0.5).timeout
+	check("analógico direito gira a câmera da oficina", absf(main.lab.cam.yaw - y) + absf(main.lab.cam.look.x) > 15.0); e = e.duplicate(); e.axis_value = 0.0; Input.parse_input_event(e)
+	await shot("ctl_oficina", 10)
+	await _aperta(0); check("A fecha a ajuda e o foco vai para %s" % f.call(), f.call() != "Entendi")
+	var aba: String = main.hud.current
+	await _aperta(1); check("B fecha a aba", aba == "" or main.hud.current == "")
+	_end()
 
 
 func _fotos() -> void:
@@ -128,13 +154,13 @@ func _telas() -> void:
 	var s: Session = main.s; var hud: Hud = main.hud; var lab: DynoLab = main.lab; var car: VehicleView = lab.car
 	await shot("a_menu", 60)
 	main.menu._open("config"); await shot("b_config", 20); main.menu._open("config")
-	check("botão Entrar no Dyno Lab", _click_button("Entrar no Dyno Lab") and main.playing)
+	check("botão Laboratório Automotivo", _click_button("Laboratório Automotivo") and main.playing)
 	_click_button("Entendi")
 	for t in Hud.TABS:
 		if hud.current != t[0]:
 			hud.open_tab(t[0])
 		await shot("c_" + t[0], 40)
-		check("aba " + t[1], hud.current == t[0] and hud.body.get_child_count() > 1)
+		check("aba " + t[1], hud.current == t[0] and (hud.body.get_child_count() > 1 or hud.body.get_child(0) is Ajustes))
 	hud.open_tab(hud.current)
 	# comandos pelo teclado
 	await _key("motor")
@@ -180,6 +206,45 @@ func _telas() -> void:
 	await _until(func(): return lab.lift < 0.01, 6.0)
 	check("volta ao dinamômetro", lab.go_lift(false) == "")
 	main.to_menu(); await shot("j_menu", 60)
+	_end()
+
+
+## O que a fase 2 trouxe para a oficina: posições novas de peça, projetos, lataria e as partes que se mexem.
+func _fase2() -> void:
+	var s: Session = main.s; var hud: Hud = main.hud; var car: VehicleView = main.lab.car
+	main.enter("pecas")
+	for slot in ["weight", "aero"]:
+		var orig: String = s.build[slot]; var ps := PartsCatalog.in_slot(slot).filter(func(p): return p.id != orig)
+		check("posição %s tem opções" % slot, ps.size() > 0)
+		var m0: float = s.sim.cfg.chassis.mass
+		s.install(slot, ps[-1].id)
+		check("instala %s (%s), massa %.0f para %.0f kg" % [ps[-1].name, slot, m0, s.sim.cfg.chassis.mass], s.build[slot] == ps[-1].id)
+	var montado: Dictionary = s.build.duplicate()
+	var pr := Projetos.salva(s, "Teste")
+	Projetos.monta(s, Projetos.fabrica(s)); check("volta ao original de fábrica", s.build.weight == s.pkg.manifest.stock_build.weight)
+	Projetos.monta(s, pr); check("projeto salvo volta igual", s.build == montado)
+	Projetos.duplica(s, pr); check("duplicar cria outro nome", Projetos.lista(s).size() == 2 and Projetos.lista(s)[0].nome != Projetos.lista(s)[1].nome)
+	Projetos.apaga(s, pr); check("apagar tira só um", Projetos.lista(s).size() == 1)
+	# lataria
+	s.amassa(-0.5, .62, -2.18, Vector3(0, 0, 1), .03); s.state.sujeira = .5; car.set_lataria(s.state.lataria, .5)
+	hud.open_tab("saude"); await shot("lataria", 20)
+	check("botão de lavar e desamassar", _click_button("Lavar e desamassar a lataria") and s.state.lataria.is_empty() and s.state.sujeira == 0.0)
+	# partes que se mexem
+	s.start_engine(); check("motor liga", await _until(func(): return s.sim.engine.running, 6.0))
+	var v0: Basis = car.nodes.steering.transform.basis; s.sim.steer = .6
+	await _until(func(): return not car.nodes.steering.transform.basis.is_equal_approx(v0), 2.0)
+	check("volante gira", not car.nodes.steering.transform.basis.is_equal_approx(v0))
+	s.sim.steer = 0.0
+	s.lights.wiper = true; check("limpador anda", await _until(func(): return car._wiper_t > .2, 3.0)); s.lights.wiper = false
+	s.lights.left = true; var k: ShaderMaterial = car.mats.light_turn; check("seta tem brilho próprio", k != null); s.lights.left = false
+	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "hood", "tailgate"]:
+		var b0: Transform3D = car.nodes[h].transform; car.goal[h] = 1.0
+		await get_tree().create_timer(1.6).timeout
+		check("abre " + h, not car.nodes[h].transform.is_equal_approx(b0)); car.goal[h] = 0.0
+	# garagens separadas
+	var no_lab: String = s.build.weight; App.save_state(); App.troca_modo("mundo")
+	check("mundo aberto usa outra garagem", App.garage != null and App.modo == "mundo"); App.troca_modo("lab")
+	check("laboratório segue como estava", App.garage[App.vehicle_id].build.weight == no_lab)
 	_end()
 
 
@@ -367,7 +432,7 @@ func _troca() -> void:
 	seen.append(App.vehicle_id); App.set_meta("trocas", seen)
 	check("%s é o carro da sessão" % App.vehicle_id, s.pkg.manifest.id == App.vehicle_id)
 	await shot(App.vehicle_id, 60)
-	_click_button("Entrar no Dyno Lab"); _click_button("Entendi")
+	_click_button("Laboratório Automotivo"); _click_button("Entendi")
 	s.toggle_engine(); check("%s liga" % App.vehicle_id, await _until(func(): return s.sim.engine.running, 8.0))
 	var left: Array = Array(VehiclePackage.list_ids()).filter(func(i): return not i in seen)
 	if left.is_empty():
@@ -401,4 +466,35 @@ func _atualiza() -> void:
 	await _until(func(): return a.estado == Atualizador.ERRO, 180.0)          # dando certo, o jogo fecha antes disso
 	await shot("c_erro", 20)
 	print("erro: ", a.erro)
+	_end()
+
+
+## Portas por dentro, abertas e fechadas, e comandos do volante de perto.
+func _porta() -> void:
+	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car
+	main.enter("dyno"); main.hud.visible = false
+	main.s.ignition = Session.IGN_ON; main.s.lights.low = true
+	var c := Camera3D.new(); c.near = 0.02; main.add_child(c)
+	var see := func(nome: String, p: Vector3, t: Vector3, fov := 45.0) -> void:
+		cam.set_process(false); c.current = true; c.fov = fov; c.position = p; c.look_at(t)
+		await shot(nome, 22)
+	var o: Vector3 = (car.find_child("steering", true, false) as Node3D).global_position
+	await see.call("vol", o + Vector3(0, .13, .36), o, 48.0)
+	await see.call("vol_e", o + Vector3(-.10, .07, .17), o + Vector3(-.125, .01, .0), 45.0)
+	await see.call("vol_d", o + Vector3(.10, .07, .17), o + Vector3(.125, .01, .0), 45.0)
+	await see.call("dentro", o + Vector3(.05, .22, .62), o + Vector3(-.45, -.10, .10), 70.0)
+	# a porta é fotografada aberta, com a câmera colocada como se ela estivesse fechada: D leva um ponto da porta fechada para a aberta
+	var alvo := {}; var fechada := {}
+	for d in ["door_fl", "door_rl"]:
+		var n: Node3D = car.find_child(d, true, false); var b := AABB(); var ok := false
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			var q := m.global_transform * m.get_aabb()
+			b = b.merge(q) if ok else q; ok = true
+		alvo[d] = Vector3(b.get_center().x, b.position.y + b.size.y * .36, b.get_center().z); fechada[d] = n.global_transform.affine_inverse(); car.goal[d] = 1.0
+	await get_tree().create_timer(2.0).timeout
+	for d: String in alvo:
+		var D: Transform3D = (car.find_child(d, true, false) as Node3D).global_transform * fechada[d]; var a: Vector3 = alvo[d]; var k := "f" if d == "door_fl" else "t"
+		await see.call(k + "_toda", D * (a + Vector3(1.30, .30, .15)), D * (a + Vector3(0, .05, 0)), 46.0)
+		await see.call(k + "_puxador", D * (a + Vector3(.60, .42, .12)), D * (a + Vector3(0, .12, -.10)), 46.0)
+		await see.call(k + "_baixo", D * (a + Vector3(.70, .05, -.05)), D * (a + Vector3(0, -.14, -.05)), 46.0)
 	_end()

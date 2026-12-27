@@ -2,7 +2,7 @@
 
 *Seu carro. Suas regras. Seu projetinho.*
 
-Simulador automotivo brasileiro em 3D. Esta é a Fase 01: a oficina com dinamômetro e quatro carros completos, Wolks Tairus 200TSI, Ronda Cívico 2.0, Jipe Compasso T270 e Fiati Fastbeque T270.
+Simulador automotivo brasileiro em 3D. Tem Mundo Aberto, com cidade e rodovias, Pista de Testes e Laboratório Automotivo com dinamômetro, no teclado ou no controle de videogame. São quatro carros completos: Wolks Tairus 200TSI, Ronda Cívico 2.0, Jipe Compasso T270 e Fiati Fastbeque T270.
 
 ## Jogar
 Baixe `MeuProjetinho.zip` na [página de versões](https://github.com/Andresilvadev-br/MEU-PROJETINHO/releases/latest), descompacte em Documentos ou na Área de Trabalho e abra `MeuProjetinho.exe`. Precisa de Windows 10 ou 11 e placa de vídeo com Vulkan. Depois disso, o próprio jogo avisa e se atualiza.
@@ -11,7 +11,12 @@ Baixe `MeuProjetinho.zip` na [página de versões](https://github.com/Andresilva
 ```powershell
 godot --path game
 ```
-Use o Godot 4.8. Na primeira vez, abra a pasta `game` pelo editor para ele importar os modelos.
+Use o Godot 4.8. O mundo não vem pronto no repositório; gere uma vez, com Python 3.12:
+```bash
+pip install -r studio/requisitos_mundo.txt
+cd studio && python -m mundo.gerar texturas mundo
+```
+Depois abra a pasta `game` pelo editor uma vez, para ele importar os modelos.
 
 ## Gerar o executável
 ```bash
@@ -39,6 +44,8 @@ Cria `build/MeuProjetinho/` e `build/MeuProjetinho.zip`, com créditos e licenç
 - [Relatório da fase, para análise](docs/RELATORIO_PARA_ANALISE.md)
 - [Como criar peças novas](docs/PECAS.md)
 - [Rodas, pneus e freios: Projetinho Wheel Studio](docs/RODAS.md)
+- [Portas e botões do volante](docs/CABINE.md)
+- [Mundo e dirigibilidade: arquitetura e FPS medido](docs/FASE2_ARQUITETURA.md)
 - [Atualizações do jogo](docs/ATUALIZACOES.md)
 - [Nomes dos carros](docs/NOMES.md)
 - [Conferência de um carro novo](studio/CHECKLIST_CARRO.md)
@@ -48,6 +55,8 @@ Cria `build/MeuProjetinho/` e `build/MeuProjetinho.zip`, com créditos e licenç
 ## Testes
 ```bash
 bash tools/run_tests.sh carro=ronda_civico_20
+bash tools/roda_rua.sh mundo
+bash tools/dinamica.sh
 ```
 Auditorias em `game/tests/`: `dyno_audit.gd`, `parts_audit.gd` e `sound_audit.gd` com `tools/audita_som.py`.
 

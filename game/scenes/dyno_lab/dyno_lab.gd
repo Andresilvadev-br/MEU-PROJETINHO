@@ -8,6 +8,7 @@ var s: Session
 var car: VehicleView
 var sound: SoundRig
 var cam: CameraRig
+var fx: CarFx
 var lab: Node3D
 var n := {}
 var mats := {}
@@ -24,11 +25,9 @@ var on_lift := false
 var lift := 0.0                ## altura atual do elevador, m
 var lift_goal := 0.0
 var _roll := 0.0
-var _smoke := {}
 var _loops := {}
 var _vps := []
 var _t := 0.0
-var _flash: OmniLight3D
 var _stand: Node3D
 
 
@@ -60,7 +59,7 @@ func setup(session: Session) -> bool:
 		sound.set_parts(s.resolved.sound)
 		sound.start()
 	_screens()
-	_particles()
+	fx = CarFx.new(); car.add_child(fx); fx.setup(s, car)
 	_text()
 	_engine_on_stand()
 	for l in [["ventilador_loop", Vector3(0, .6, -3.95)], ["oficina_loop", Vector3(0, 3.5, 0)], ["elevador_loop", BAY + Vector3(1.7, 1, 0)], ["vidro_loop", Vector3(0, 1, 0)]]:
@@ -113,6 +112,7 @@ func _layers() -> void:
 
 func refresh_custom() -> void:
 	car.set_custom(s.state.custom)
+	car.set_lataria(s.state.get("lataria", []), s.state.get("sujeira", 0.0))
 	var adj: bool = s.build.suspension == "susp_coil"
 	car.custom.ride_m = float(car.custom.ride) / 1000.0 if adj else 0.0
 
@@ -311,61 +311,6 @@ func _engine_on_stand() -> void:
 		_stand.add_child(m)
 
 
-func _particles() -> void:
-	var tex := GradientTexture2D.new()
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(.5, .5)
-	tex.fill_to = Vector2(.5, 0)
-	var gr := Gradient.new()
-	gr.set_color(0, Color(1, 1, 1, .55)); gr.set_color(1, Color(1, 1, 1, 0))
-	tex.gradient = gr
-	var ex: Vector3 = car.to_model(car.anim.exhaust); var en: Vector3 = car.to_model(car.anim.engine)
-	for d in [["exhaust", ex, Vector3(0, .15, 1), 1.4, 60], ["engine", en + Vector3(0, .15, 0), Vector3(0, 1, 0), 0.5, 60], ["fire", en, Vector3(0, 1, 0), 0.9, 70]]:
-		var g := GPUParticles3D.new()
-		g.amount = d[4]
-		g.lifetime = 2.2 if d[0] != "fire" else 0.6
-		g.position = d[1]
-		var pm := ParticleProcessMaterial.new()
-		pm.direction = d[2]
-		pm.spread = 12.0
-		pm.initial_velocity_min = d[3] * 0.7
-		pm.initial_velocity_max = d[3] * 1.2
-		pm.gravity = Vector3(0, .35, 0)
-		pm.damping_min = 0.6; pm.damping_max = 1.1
-		pm.scale_min = .25; pm.scale_max = .5
-		var sc := CurveTexture.new(); var cv := Curve.new(); cv.max_value = 3.0; cv.add_point(Vector2(0, .4)); cv.add_point(Vector2(1, 2.8)); sc.curve = cv
-		pm.scale_curve = sc
-		var fade := GradientTexture1D.new(); var fg := Gradient.new(); fg.set_color(0, Color(1, 1, 1, 1)); fg.set_color(1, Color(1, 1, 1, 0)); fade.gradient = fg
-		pm.color_ramp = fade
-		if d[0] == "engine" or d[0] == "fire":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-			pm.emission_box_extents = Vector3(.35, .05, .25)
-		g.process_material = pm
-		var q := QuadMesh.new(); q.size = Vector2(.5, .5)
-		var m := StandardMaterial3D.new()
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.vertex_color_use_as_albedo = true
-		m.albedo_texture = tex
-		m.proximity_fade_enabled = true
-		m.proximity_fade_distance = 0.3
-		if d[0] == "fire":
-			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-			m.albedo_color = Color(4, 1.4, .3)
-		q.material = m
-		g.draw_pass_1 = q
-		g.emitting = false
-		car.add_child(g)
-		_smoke[d[0]] = [g, m]
-	_flash = OmniLight3D.new()
-	_flash.position = ex + Vector3(0, 0, .1)
-	_flash.light_color = Color("ff9a3a")
-	_flash.omni_range = 2.0
-	_flash.light_energy = 0.0
-	car.add_child(_flash)
-
-
 # ---------- elevador
 func go_lift(v: bool) -> String:
 	if v == on_lift:
@@ -409,25 +354,11 @@ func _process(dt: float) -> void:
 	_loops["oficina_loop"].volume_db = -20.0
 	_loops["vidro_loop"].position = car.position + Vector3(0, 1, 0)
 	_loops["vidro_loop"].volume_db = -12.0 if car.is_moving_window() else -80.0
-	# luzes do carro
-	var on := s.ignition != Session.IGN_OFF
-	var L := car.lights
-	L.low = s.lights.low and on
-	L.drl = on
-	L.tail = s.lights.low
-	L.brake = sim.brake > 0.05 and on
-	L.reverse = sim.gearbox.selector == Gearbox.Sel.R and on
-	L.left = (s.lights.left or s.lights.hazard) and s.blink_on
-	L.right = (s.lights.right or s.lights.hazard) and s.blink_on
-	L.dome = s.lights.dome or maxf(car.open.door_fl, car.open.door_fr) > 0.05
-	L.ambient = move_toward(L.ambient, 1.0 if on else 0.0, dt * 1.5)
-	car.wiper_on = s.lights.wiper and on
-	car.apply_lights()
+	fx.atualiza(dt)
 	# som: dentro da cabine fica abafado; porta ou vidro aberto deixa entrar
 	var inside := cam.mode == "motorista"
 	sound.cabin = lerpf(sound.cabin, (1.0 - 0.75 * car.any_open()) if inside else 0.0, minf(dt * 6.0, 1.0))
 	sound.update(sim, s.damage.wear.rods)
-	_smoke_update(dt)
 	if _t > 0.1:
 		_t = 0.0
 		var t := s.telemetry
@@ -435,30 +366,3 @@ func _process(dt: float) -> void:
 			for g in [graph_wall, graph_desk]:
 				g.live.append([t.rpm, t.power_engine, t.torque]); g.queue_redraw()
 		tele_desk.text = "%s rpm   %s km/h   marcha %s\n\nPotência    %s cv   (roda %s)\nTorque      %s\n%s %s bar\n\nÁgua %s °C    Óleo %s °C\nAdmissão %s °C    Escape %s °C" % [App.num(t.rpm), App.num(t.speed), t.gear, App.num(t.power_engine), App.num(t.power_wheel), App.torque_text(t.torque), "Coletor     " if s.sim.engine.cfg.aspirated else "Turbo       ", App.num(t.boost, 2), App.num(t.coolant), App.num(t.oil), App.num(t.iat), App.num(t.egt)]
-
-
-func _smoke_update(dt: float) -> void:
-	var sm := s.damage.smoke
-	var e := s.sim.engine
-	var cold := clampf(1.0 - (e.coolant - 293.0) / 45.0, 0.0, 1.0) * (0.35 if e.running else 0.0)
-	var k := maxf(maxf(sm.white, sm.blue), maxf(sm.black, cold))
-	var col := Color(.8, .8, .82)
-	if sm.blue > 0.05 and sm.blue >= sm.black:
-		col = Color(.45, .52, .72)
-	elif sm.black > maxf(sm.white, cold):
-		col = Color(.05, .05, .05)
-	_emit("exhaust", k, col)
-	_emit("engine", sm.engine, Color(.7, .7, .7))
-	_emit("fire", clampf((s.damage.fire - .3) * 1.5, 0, 1), Color(4, 1.4, .3))
-	# labareda na desaceleração quando o mapa deixa passar combustível
-	var pops: float = clampf(s.resolved.sound.pops, 0.0, 1.5)
-	_flash.light_energy = move_toward(_flash.light_energy, 0.0, dt * 40.0)
-	if pops > 0.4 and e.running and e.rpm() > 3600.0 and e.throttle < 0.1 and randf() < dt * 7.0 * pops:
-		_flash.light_energy = 5.0
-
-
-func _emit(k: String, v: float, col: Color) -> void:
-	var g: GPUParticles3D = _smoke[k][0]
-	g.emitting = v > 0.03
-	g.amount_ratio = clampf(v, 0.05, 1.0)
-	_smoke[k][1].albedo_color = Color(col.r, col.g, col.b, clampf(v * 0.8, 0.0, 0.8))

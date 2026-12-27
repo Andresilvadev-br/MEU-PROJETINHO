@@ -7,17 +7,17 @@ def wheel_local(sport):
     k = {}; R = .183; t = np.linspace(0, 2 * np.pi, 97)[:-1]; y, z = R * np.sin(t), R * np.cos(t); z = np.where(z < -.150, -.150 - (-.150 - z) * .22, z); path = np.c_[np.zeros(96), y, z]; r = .0152 + (.0024 if sport else .0010) * (np.abs(np.sin(t)) > .72)
     k["leather"] = sweep(path, r, 16, closed=True, caps=False, up=(1, 0, 0))
     padp = [(-.001, .060), (.052, .058), (.072, .044), (.076, .018), (.066, -.016), (.046, -.048), (.024, -.060), (-.001, -.061)]
-    pad = lambda x, y, z: smax(polygon(np.abs(y), z, padp, .004), np.abs(x + .016 + 2.0 * (y * y + z * z)) - .030, .012)
+    PD = redonda(padp); pad = lambda x, y, z: smax(polygon(y, z, PD, .003), np.abs(x + .016 + 2.0 * (y * y + z * z)) - .030, .012)
     arm = lambda x, y, z: smax(polygon(np.abs(y), z, [(.05, .034), (.120, .030), (.176, .038), (.176, -.014), (.130, -.024), (.05, -.026)], .003), np.abs(x + .022) - .010, .006)
     leg = lambda x, y, z: smax(smax(polygon(np.abs(y), z, [(-.001, -.05), (.056, -.022), (.042, -.090), (.034, -.166), (-.001, -.166)], .002), -polygon(np.abs(y), z, [(-.001, -.075), (.022, -.075), (.016, -.142), (-.001, -.142)], .004), .003), np.abs(x + .024) - .008, .005)
-    k["dash_soft"] = mesh(pad, (-.075, -.095, -.08), (.03, .095, .08), .0042); k["gloss_black"] = mesh(arm, (-.05, -.19, -.05), (.01, .19, .06), .0042); k["dash_hard"] = mesh(leg, (-.05, -.075, -.18), (.01, .075, 0), .0042)
+    k["dash_soft"] = mesh(pad, (-.075, -.095, -.08), (.03, .095, .08), .0026); k["gloss_black"] = mesh(arm, (-.05, -.19, -.05), (.01, .19, .06), .0028); k["dash_hard"] = mesh(leg, (-.05, -.075, -.18), (.01, .075, 0), .0028)
     tr = []; X = -.0105
     for s in (1, -1):
         tr.append(sweep([(X, s * a, b) for a, b in ((.080, .032), (.120, .030), (.170, .037))], .0022, 8)); o = curve([(.172, -.012), (.130, -.023), (.088, -.024), (.062, -.040), (.046, -.095), (.040, -.150)], 7); tr.append(sweep(np.c_[np.full(len(o), X - .001), s * o[:, 0], o[:, 1]], np.linspace(.0030, .0040, len(o)), 8))
-    o = curve([(-.040, -.150), (-.020, -.158), (.020, -.158), (.040, -.150)], 6); tr.append(sweep(np.c_[np.full(len(o), X - .002), o], .0038, 8)); k["trim_silver"] = merge(*tr); b = []
-    for s in (1, -1):
-        for yy, zz, w_ in ((.105, .017, .010), (.130, .018, .010), (.153, .019, .008), (.105, .001, .010), (.130, .000, .010), (.153, .001, .008), (.118, -.013, .016)): b.append(rbox((-.0112, s * yy, zz), (.0022, w_, .0062), .0018, 2))
-    k["dash_accent"] = merge(*b); hx = [(.022 * np.sin(a), .0205 * np.cos(a)) for a in np.arange(6) * np.pi / 3]; k["emblem"] = merge(sweep([(.0125, a, b_ + .004) for a, b_ in hx], .0019, 6, closed=True, caps=False), sweep([(.0125, a * .022, b_ * .022 + .004) for a, b_ in ((-.62, .30), (-.34, -.42), (0, .16), (.34, -.42), (.62, .30))], .0020, 6))
+    o = curve([(-.040, -.150), (-.020, -.158), (.020, -.158), (.040, -.150)], 6); tr.append(sweep(np.c_[np.full(len(o), X - .002), o], .0038, 8)); k["trim_silver"] = merge(*tr)
+    POD = [(.0835, .0262), (.121, .0245), (.1625, .0300), (.1655, .002), (.1600, -.0085), (.128, -.0180), (.0835, -.0195)]
+    comandos(k, POD)
+    hx = [(.022 * np.sin(a), .0205 * np.cos(a)) for a in np.arange(6) * np.pi / 3]; k["emblem"] = merge(sweep([(.0125, a, b_ + .004) for a, b_ in hx], .0019, 6, closed=True, caps=False), sweep([(.0125, a * .022, b_ * .022 + .004) for a, b_ in ((-.62, .30), (-.34, -.42), (0, .16), (.34, -.42), (.62, .30))], .0020, 6))
     if sport: k["stitch"] = sweep(path[[94, 95, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 

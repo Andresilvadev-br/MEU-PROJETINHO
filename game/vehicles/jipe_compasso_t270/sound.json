@@ -15,9 +15,9 @@
   540
  ],
  "exhaust": {
-  "pipe_len": 3.9,
+  "pipe_len": 4.1,
   "runner_len": 0.26,
-  "muffler_cut": 300,
+  "muffler_cut": 270,
   "muffler_dry": 0.045,
   "bore": 0.14
  },

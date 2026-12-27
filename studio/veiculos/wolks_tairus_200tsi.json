@@ -3,7 +3,133 @@
  "id": "wolks_tairus_200tsi",
  "nome": "Wolks Tairus 200TSI",
  "corpo": "tairus_body",
- "freios": {"discos": [0.276, 0.312, 0.34], "esp": 0.024, "tras": [0.23, 0.009], "et": 40},
+ "freios": {
+  "discos": [
+   0.276,
+   0.312,
+   0.34
+  ],
+  "esp": 0.024,
+  "tras": [
+   0.23,
+   0.009
+  ],
+  "et": 40
+ },
+ "volante": {
+  "esq": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     [
+      "dist",
+      "mais",
+      "piloto"
+     ],
+     [
+      "faixa",
+      "menos",
+      "SET"
+     ]
+    ]
+   }
+  ],
+  "dir": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     0.36
+    ],
+    "teclas": [
+     [
+      "som"
+     ],
+     [
+      "voz"
+     ]
+    ]
+   },
+   {
+    "tipo": "setas",
+    "faixa": [
+     0.36,
+     1
+    ],
+    "teclas": [
+     "cima",
+     "baixo",
+     "dir",
+     "esq",
+     "OK"
+    ]
+   }
+  ]
+ },
+ "porta": {
+  "faixa": "dash_accent",
+  "filete": "ambient",
+  "centro": "leather_accent",
+  "costura": "stitch",
+  "aro": "gloss_black",
+  "l1": [
+   [
+    0,
+    0.088
+   ],
+   [
+    0.3,
+    0.074
+   ],
+   [
+    1,
+    0.08
+   ]
+  ],
+  "l2": [
+   [
+    0,
+    0.112
+   ],
+   [
+    0.3,
+    0.126
+   ],
+   [
+    0.7,
+    0.13
+   ],
+   [
+    1,
+    0.108
+   ]
+  ],
+  "l3": [
+   [
+    0,
+    0.196
+   ],
+   [
+    0.45,
+    0.232
+   ],
+   [
+    1,
+    0.232
+   ]
+  ],
+  "puxador": {
+   "forma": "oval",
+   "u": 0.235,
+   "v": 0.101,
+   "a": 0.068,
+   "b": 0.0215
+  }
+ },
  "obra": "",
  "modulos": {
   "wheels": null,
@@ -97,11 +223,11 @@
   "*|structure|jamb": 65000,
   "*|structure|dash_hard": 26000,
   "*|structure|headliner": 26000,
-  "*|structure|black": 14000,
+  "*|structure|black": 24000,
   "*|structure|carpet": 16000,
   "*|door_*|jamb": 24000,
-  "*|door_*|black": 9000,
-  "*|door_*|dash_hard": 14000,
+  "*|door_*|black": 14000,
+  "*|door_*|dash_hard": 20000,
   "*|hood|jamb": 48000,
   "*|hood|black": 34000,
   "exterior|tailgate|paint": 90000,

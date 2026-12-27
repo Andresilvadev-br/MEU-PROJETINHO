@@ -16,7 +16,10 @@ var custom := {}
 var open := {}                 ## nó -> 0..1 atual
 var goal := {}                 ## nó -> 0..1 pedido
 var wheels := []               ## [direção, giro, pinça, lado]
+const CAMADA_LUZ := 8           ## camada do carro na rua: separa as luzes que são só dele das que não podem entrar nele
 var lamps := []
+var _atras: OmniLight3D         ## clarão da lanterna, do freio e da ré no chão
+var na_rua := false             ## na rua o farol alcança longe; na oficina não pode estourar a parede
 var lights := {"low": false, "high": false, "drl": false, "tail": false, "brake": false, "reverse": false, "left": false, "right": false, "dome": false, "ambient": 0.0}
 var wiper_on := false
 var steer := 0.0
@@ -30,6 +33,8 @@ var _base := {}
 var _dome: OmniLight3D
 var _plate_tris := 0
 var _rim_drop := 0.0
+var _raio := 0.33
+var _cg := 0.0                  ## centro de gravidade atrás da origem do modelo, m
 var _rim_main := "rim_face"      ## material principal do desenho de roda montado
 var _rgb := false
 
@@ -210,6 +215,8 @@ func set_build(build: Dictionary, resolved: Dictionary) -> void:
 	_rim_color()
 	_rim_drop = resolved.chassis.get("ride_drop", 0.0)
 	var r: float = resolved.tire.rim_in * 0.0127 + resolved.tire.width_mm * resolved.tire.aspect * 1e-5
+	_raio = r
+	_cg = to_model([anim.wheels.front_x, 0, 0]).z + resolved.chassis.wheelbase * (1.0 - resolved.chassis.front_fraction)
 	for i in 4:
 		wheels[i][0].position.y = r
 	if t.is_empty():
@@ -306,6 +313,21 @@ func _paint(m: ShaderMaterial, base: Color, pearl: Color, finish: String) -> voi
 	m.set_shader_parameter("pearl", pearl)
 
 
+## Lataria: amassados [[x, y, z, dx, dy, dz, fundo]...] em coordenadas do carro, e sujeira de 0 a 1.
+func set_lataria(lista: Array, sujeira: float) -> void:
+	var inv := model.transform.affine_inverse()
+	var a := []; var e := []
+	for d in lista.slice(-6):
+		var c := inv * Vector3(d[0], d[1], d[2]); a.append(Vector4(c.x, c.y, c.z, d[6])); e.append((inv.basis * Vector3(d[3], d[4], d[5])).normalized())
+	for k in mats:
+		var m: Variant = mats[k]
+		if m is ShaderMaterial and (k == "paint" or k == "roof_carbon" or String(k).begins_with("paint@")):
+			m.set_shader_parameter("dirt", sujeira)
+			m.set_shader_parameter("amassos", a.size())
+			if not a.is_empty():
+				m.set_shader_parameter("amasso", a); m.set_shader_parameter("empurra", e)
+
+
 ## Portas têm pivô próprio; cada uma recebe uma cópia da pintura com a origem corrigida.
 func _paint_pieces(p: ShaderMaterial) -> void:
 	for n: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -315,7 +337,7 @@ func _paint_pieces(p: ShaderMaterial) -> void:
 		if not mats.has(key):
 			mats[key] = p.duplicate()
 		var q: ShaderMaterial = mats[key]
-		for u in ["base", "pearl", "metal", "rough", "coat", "flake", "pearl_amt", "wrap_tex", "stripe", "stripe_col"]:
+		for u in ["base", "pearl", "metal", "rough", "coat", "flake", "pearl_amt", "wrap_tex", "stripe", "stripe_col", "dirt", "amassos", "amasso", "empurra"]:
 			q.set_shader_parameter(u, p.get_shader_parameter(u))
 		var o: Vector3 = _base[String(n.name)].origin
 		var par := n.get_parent()
@@ -355,6 +377,10 @@ func _build_lights() -> void:
 		l.shadow_enabled = false
 		model.add_child(l)
 		lamps.append(l)
+	_atras = OmniLight3D.new()
+	_atras.position = Vector3(-float(at[0]) - 0.35, 0.62, 0.0)
+	_atras.omni_range = 7.0; _atras.omni_attenuation = 1.4; _atras.visible = false; _atras.light_cull_mask = 1          # clareia o chão, não vaza para dentro da cabine
+	model.add_child(_atras)
 	_dome = OmniLight3D.new()
 	_dome.position = Vector3(anim.dome[0], anim.dome[1], anim.dome[2])
 	_dome.omni_range = 1.9
@@ -379,13 +405,26 @@ func apply_lights() -> void:
 	_mat("light_reverse").emission_energy_multiplier = 5.0 if lights.reverse else 0.0
 	_mat("light_dome").emission_energy_multiplier = 4.0 if lights.dome else 0.0
 	_mat("ambient").emission_energy_multiplier = 2.2 * lights.ambient
+	for k in ["icon", "icon_green", "icon_red"]:                       # símbolos das teclas acendem junto com as lanternas
+		_mat(k).emission_energy_multiplier = 1.6 if lights.low or lights.tail else 0.35
 	for k in ["light_turn", "turn_mirror_l", "turn_mirror_r"]:
 		mats[k].set_shader_parameter("left", 1.0 if lights.left else 0.0)
 		mats[k].set_shader_parameter("right", 1.0 if lights.right else 0.0)
 	for l in lamps:
 		l.visible = lights.low or lights.high
-		l.light_energy = 14.0 if lights.high else 7.0
+		if na_rua:
+			l.spot_range = 130.0 if lights.high else 62.0
+			l.spot_angle = 26.0 if lights.high else 36.0
+			l.spot_attenuation = 0.7
+			l.rotation.x = deg_to_rad(-1.2 if lights.high else -4.2)
+			l.light_energy = 44.0 if lights.high else 32.0
+		else:
+			l.light_energy = 14.0 if lights.high else 7.0
 	_dome.visible = lights.dome
+	var tras: bool = lights.tail or lights.low
+	_atras.visible = na_rua and (tras or lights.brake or lights.reverse)
+	_atras.light_color = Color(1.0, .82, .74) if lights.reverse else Color(1.0, .06, .03)
+	_atras.light_energy = 1.6 if lights.reverse else 2.2 if lights.brake else 0.9
 
 
 # ---------- aberturas e interação
@@ -530,13 +569,24 @@ static func _rot(n: Node3D, axis: int, v: float) -> void:
 		var r := n.rotation; r[axis] = v; n.rotation = r
 
 
+## Posição e inclinação do carro no mundo. 'onde' é o ponto do chão já em coordenadas do jogo.
+func no_mundo(sim: VehicleSim, onde: Callable) -> void:
+	var a := sim.apoio()
+	var q := sim.onde()
+	var b := Basis(Vector3.UP, sim.yaw + sim.yaw_rate * sim._acc - PI / 2) * Basis.from_euler(Vector3(atan(a[1]), 0, -atan(a[2])))
+	transform = Transform3D(b, onde.call(q.x, q.y, a[0]) - b.z * _cg)
+
+
 func sync(sim: VehicleSim, dt: float, vib: float) -> void:
-	steer = move_toward(steer, sim.steer, dt * 2.2)
+	var ap := sim.apoio()
+	steer = move_toward(steer, sim.steer, dt * 2.2) if sim.on_dyno else sim.steer
 	var ratio := deg_to_rad(sim.cfg.steering.max_wheel_deg)
 	for i in 4:
 		var w: Array = wheels[i]
-		_rot(w[0], 1, steer * ratio * (0.35 if sim.on_dyno else 1.0) if i < 2 else 0.0)
+		_rot(w[0], 1, (steer * ratio * 0.35 if sim.on_dyno else sim.esterco[i]) if i < 2 else 0.0)
 		_rot(w[1], 2, fmod(sim.ang[i], TAU) * w[3])
+		if sim.chao:
+			w[0].position.y = _raio + ap[3 + i]
 	var st: Node3D = nodes.steering
 	var ex: Array = nodes.steering.get_meta("extras").axis
 	_put(st, _base.steering * Transform3D(Basis(Vector3(ex[0], ex[2], -ex[1]).normalized(), steer * ratio * sim.cfg.steering.ratio * 0.6), Vector3.ZERO))
@@ -553,7 +603,7 @@ func sync(sim: VehicleSim, dt: float, vib: float) -> void:
 	var amp := vib * 0.0016 + (0.00022 if sim.engine.running else 0.0) * clampf(1.6 - sim.engine.rpm() / 2500.0, 0.25, 1.0)
 	var lift := sin(ph * 0.5) * amp
 	var drop := _rim_drop - float(custom.get("ride_m", 0.0))
-	_put(body, Transform3D(Basis.from_euler(Vector3(-sim.pitch, 0, -sim.roll + sin(ph * 0.5 + 0.7) * amp * 0.9)), Vector3(0, sim.heave - drop + lift, 0)))
+	_put(body, Transform3D(Basis.from_euler(Vector3(sim.pitch - ap[1], 0, -(sim.roll - ap[2]) + sin(ph * 0.5 + 0.7) * amp * 0.9)), Vector3(0, sim.heave - ap[0] - drop + lift, 0)))
 	# as rodas do dinamômetro ficam apoiadas nos rolos; o motor inclina com o torque
 	var tq := clampf(sim.engine.t_out / float(pkg.value("engine.torque_nm")), -1.0, 1.6)
 	var piv := Vector3(anim.mount[0], anim.mount[1], anim.mount[2])

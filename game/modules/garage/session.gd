@@ -19,7 +19,7 @@ var sim := VehicleSim.new()
 var damage := DamageModel.new()
 var dyno: DynoController
 var ignition := IGN_OFF
-var lights := {"low": false, "left": false, "right": false, "hazard": false, "dome": false, "wiper": false}
+var lights := {"low": false, "left": false, "right": false, "hazard": false, "dome": false, "wiper": false, "high": false}
 var blink_on := false
 var fan := true                ## ventilador do dinamômetro
 var telemetry := {}
@@ -28,6 +28,7 @@ var paused := false
 var in_car := true
 var seconds := 0.0
 var trace := []                ## últimos segundos para o gráfico ao vivo
+var fisica_us := 0               ## quanto a física custou no último quadro
 var _acc := 0.0
 var _blink := 0.0
 var _crank := 0.0
@@ -191,6 +192,22 @@ func install_set(parts: Dictionary, label: String) -> Array:
 	return issues
 
 
+## Amassado novo: junta com o vizinho em vez de encher a lista. A lataria não muda a mecânica.
+func amassa(x: float, y: float, z: float, d: Vector3, fundo: float) -> void:
+	var l: Array = state.get_or_add("lataria", [])
+	for q in l:
+		if Vector3(q[0] - x, q[1] - y, q[2] - z).length() < 0.28:
+			q[6] = minf(q[6] + fundo * 0.6, 0.055); return
+	l.append([x, y, z, d.x, d.y, d.z, minf(fundo, 0.055)])
+	if l.size() > 6:
+		l.pop_front()
+
+
+func lava_e_desamassa() -> void:
+	state.lataria = []; state.sujeira = 0.0
+	App.mark_dirty()
+
+
 func repair(component: String) -> void:
 	var slot: String = DamageModel.SLOT_OF.get(component, component)
 	if component == "oil":
@@ -252,11 +269,15 @@ func _process(dt: float) -> void:
 	seconds += dt
 	_acc = minf(_acc + dt, 0.08)
 	sim.dyno_fan = 18.0 if fan else 0.0
+	var t0 := Time.get_ticks_usec()
 	while _acc >= VehicleSim.DT:
 		if sim.on_dyno:
 			dyno.step(VehicleSim.DT)
 		sim.step(VehicleSim.DT)
 		_acc -= VehicleSim.DT
+	if sim.chao:
+		sim.colide()
+	fisica_us = Time.get_ticks_usec() - t0
 	var e := sim.engine
 	if e.starter:
 		_crank += dt

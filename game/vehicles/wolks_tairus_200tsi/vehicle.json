@@ -19,7 +19,7 @@
     "intake": "intake_stock", "air_filter": "filter_stock", "exhaust": "exhaust_stock", "downpipe": "dp_stock",
     "muffler": "muffler_stock", "injectors": "inj_stock", "fuel_pump": "pump_stock", "pistons": "pistons_stock",
     "rods": "rods_stock", "clutch": "clutch_stock", "transmission": "trans_stock", "differential": "diff_stock",
-    "suspension": "susp_stock", "brakes": "brakes_stock", "wheels": "wheels_17", "tires": "tires_205_55_17",
+    "suspension": "susp_stock", "brakes": "brakes_stock", "weight": "weight_stock", "aero": "aero_stock", "wheels": "wheels_17", "tires": "tires_205_55_17",
     "spark_plugs": "plugs_stock", "battery": "battery_stock"
   }
 }

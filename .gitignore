@@ -22,3 +22,8 @@ native/build/
 .mcp.json
 studio/app/.godot/
 studio/**/.godot/
+# mundo gerado por studio/mundo (python -m mundo.gerar); as receitas .import ficam
+game/world/setores/
+game/world/*.set
+game/world/regiao.json
+game/world/texturas/*.png

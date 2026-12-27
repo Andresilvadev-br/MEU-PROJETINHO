@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.2.1",
+  "data": "2026-12-27",
+  "itens": [
+   "Mundo Aberto: uma cidade, rodovias, estradas de terra e 142 km de vias para dirigir com os quatro carros",
+   "Pista de Testes e Laboratório Automotivo em lugares próprios, com sua garagem mantida",
+   "Direção nova, com três níveis de ajuda e comportamento próprio em cada carro",
+   "Controle do Xbox reconhecido ao ligar: gatilho direito acelera, esquerdo freia, analógico direito olha em volta. Todo botão pode ser trocado em Ajustes",
+   "Dia, noite, chuva, temporal e neblina, com farol que ilumina a rua e a cidade acesa de longe",
+   "Sete câmeras, marcas de pneu, fumaça, água, sujeira e amassados na lataria",
+   "Portas refeitas por dentro, botões do volante novos e o alto do para-brisa fechado nos quatro carros"
+  ]
+ },
+ {
   "versao": "0.2.0",
   "data": "2026-12-27",
   "itens": [

@@ -122,23 +122,24 @@
   "b_lat": 9.0,
   "c_lat": 1.35,
   "e": -0.2,
-  "load_sensitivity": 0.09,
+  "load_sensitivity": 0.14,
   "rolling_coef": 0.0105,
-  "wheel_mass_kg": 20.5
+  "wheel_mass_kg": 20.5,
+  "lateral": 0.88
  },
  "suspension": {
   "front": {
    "spring_n_m": 24500,
    "damper_bump": 1700,
    "damper_rebound": 2600,
-   "arb_n_m": 14500,
+   "arb_n_m": 11000,
    "travel_m": 0.17
   },
   "rear": {
    "spring_n_m": 22500,
    "damper_bump": 1500,
    "damper_rebound": 2300,
-   "arb_n_m": 9500,
+   "arb_n_m": 6200,
    "travel_m": 0.18
   },
   "ride_height_offset_m": 0.0
@@ -148,8 +149,8 @@
   "rear_torque_max": 980,
   "handbrake_torque": 1100,
   "abs": true,
-  "heat_kj_k_front": 4.6,
-  "heat_kj_k_rear": 2.4,
+  "heat_kj_k_front": 3.1,
+  "heat_kj_k_rear": 1.6,
   "fade_c": 520
  },
  "steering": {
@@ -204,5 +205,14 @@
   "trans_torque": 250,
   "clutch_torque": 270,
   "ignition_pressure": 112
+ },
+ "handling": {
+  "compliance_f": 3e-06,
+  "compliance_r": 6e-07,
+  "relax_m": 0.42,
+  "anti_dive": 0.38,
+  "anti_squat": 0.22,
+  "cl_f": 0.07,
+  "cl_r": 0.06
  }
 }

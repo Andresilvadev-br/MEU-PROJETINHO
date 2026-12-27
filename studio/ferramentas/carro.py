@@ -37,7 +37,7 @@ def main():
         elif e == "importar":
             ev("importando no jogo", a); r, ruim = corre([godot(), "--headless", "--path", ".", "--import"], env, r"^$^", cwd=R / "game", falha=r"^ERROR|SCRIPT ERROR"); print("\n".join(ruim[:8]))
         elif e == "validar":
-            ev("validando", a); import validar; ruim, avisos = validar.veiculo(cid); [print(("FALTA  " if t in ruim else "AVISO  ") + t) for t in ruim + avisos]
+            ev("validando", a); import validar, furos; ruim, avisos = validar.veiculo(cid); b = furos.furos(cid, str(W / "furos.png")); [(ruim if q[0] > 1 else avisos).append(f"buraco na cabine: {q[0]:.2f} graus², {abs(q[2]):.0f}° para a {'direita' if q[2] > 0 else 'esquerda'}, {q[3]:+.0f}° de altura") for q in b]; [print(("FALTA  " if t in ruim else "AVISO  ") + t) for t in ruim + avisos]
             if ruim: raise SystemExit(f"{len(ruim)} itens reprovados na validação")
         elif e == "fotos":
             ev("fotografando", a); r, ruim = corre([blender(), "-b", "--factory-startup", "-P", "blender/assemble.py", "--", "modulos=" + ",".join(c["modulos"]), "views=" + (q or "tq_f,tq_r"), "pre=foto", "eixos=" + c.get("eixos", ".855,3.421,.766,.329"), "textos=" + json.dumps(c.get("textos", {}))], env, "^$^"); print("\n".join(ruim))

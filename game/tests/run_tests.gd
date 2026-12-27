@@ -1,6 +1,6 @@
 extends SceneTree
 ## Suíte da física. Uso: godot --headless -s tests/run_tests.gd -- <grupo>
-## Grupos independentes, para rodar em paralelo: spec dyno road tuning damage rodas. carro=<id> escolhe o veículo.
+## Grupos independentes, para rodar em paralelo: spec dyno road tuning damage rodas rua. carro=<id> escolhe o veículo.
 
 var fails := 0
 var total := 0
@@ -16,7 +16,7 @@ func _init() -> void:
 		else:
 			args.append(a)
 	pkg = VehiclePackage.open(id)
-	var groups := args if not args.is_empty() else PackedStringArray(["spec", "dyno", "road", "tuning", "damage", "rodas"])
+	var groups := args if not args.is_empty() else PackedStringArray(["spec", "dyno", "road", "tuning", "damage", "rodas", "rua"])
 	for g in groups:
 		print("== ", g)
 		call("t_" + g)
@@ -331,3 +331,103 @@ func t_rodas() -> void:
 	near("bitola acompanha o offset", (rf.chassis.track_f - r.chassis.track_f) * 1000.0, 2.0 * (w.provides.offset - PartsCatalog.part("wheels_18f").provides.offset), 0.01, "mm")
 	check("roda forjada pesa menos", rf.tire.rim_mass_kg < r.tire.rim_mass_kg, "%.1f contra %.1f kg" % [rf.tire.rim_mass_kg, r.tire.rim_mass_kg])
 	near("peso do carro acompanha", rf.chassis.mass - r.chassis.mass, 4.0 * (rf.tire.rim_mass_kg - r.tire.rim_mass_kg + TireMesh.massa(rf.tire.width_mm, rf.tire.aspect, rf.tire.rim_in) - TireMesh.massa(tp.width, tp.aspect, tp.rim)), 0.3, "kg")
+
+
+## Chão de mentira para os testes: um setor plano, em rampa ou com o piso pedido.
+func chao_teste(rampa := 0.0, tipo := 1, lados := 8) -> Chao:
+	var c := Chao.new()
+	c.origem = Vector2(-Chao.LADO * lados * 0.5, -Chao.LADO * lados * 0.5)
+	for sy in lados:
+		for sx in lados:
+			var h := PackedFloat32Array(); h.resize(Chao.N * Chao.N)
+			if rampa != 0.0:
+				for iy in Chao.N:
+					for ix in Chao.N:
+						h[iy * Chao.N + ix] = (c.origem.x + sx * Chao.LADO + ix * Chao.PASSO) * rampa
+			var p := PackedByteArray(); p.resize(Chao.NS * Chao.NS); p.fill(tipo)
+			c.setores[Vector2i(sx, sy)] = {"h": h, "p": p, "d": PackedFloat32Array(), "o": PackedFloat32Array(), "grade": {}, "lomb": PackedFloat32Array()}
+	return c
+
+
+func na_rua(c: Chao, stage := "stock") -> VehicleSim:
+	var s := make(stage)
+	s.chao = c
+	s.poe(0.0, 0.0, 0.0)
+	s.gearbox.select(Gearbox.Sel.D, 0.0)
+	return s
+
+
+func para_em(s: VehicleSim, v0: float) -> float:
+	s.set_speed(v0); s.pedal = 0.15; s.brake = 0.0
+	for i in 1500:                 # deixa o câmbio achar a marcha antes de frear
+		s.step(VehicleSim.DT)
+	s.set_speed(v0); s.pedal = 0.0; s.brake = 1.0; s.distance = 0.0
+	var t := 0.0
+	while s.vx > 0.3 and t < 30.0:
+		s.step(VehicleSim.DT); t += VehicleSim.DT
+	return s.distance
+
+
+## Mundo aberto: relevo, piso, chuva, rampa e batida sobre o mesmo núcleo do dinamômetro.
+func t_rua() -> void:
+	var plano := chao_teste()
+	var a := make(); var b := na_rua(plano)
+	var ta := accel(a, 100.0); var tb := accel(b, 100.0)
+	near("0-100 no chão do mundo igual ao da pista plana", tb, ta, 0.25, "s")
+	b = na_rua(plano)
+	var seco := para_em(b, 100.0 / 3.6)
+	near("frenagem 100-0 no asfalto do mundo", seco, pkg.value("reference.brake_100_0_m", 40.0), 4.0, "m")
+	plano.agua = 1.0
+	var molhado := para_em(na_rua(plano), 100.0 / 3.6)
+	check("chuva alonga a frenagem", molhado > seco * 1.2 and molhado < seco * 1.7, "%.1f m seco, %.1f m molhado" % [seco, molhado])
+	plano.agua = 0.45
+	var garoa := para_em(na_rua(plano), 100.0 / 3.6)
+	check("garoa fica entre o seco e o temporal", garoa > seco * 1.05 and garoa < molhado * 0.95, "%.1f m" % garoa)
+	var piora := []
+	for v in [60.0, 130.0]:
+		plano.agua = 0.0; var q0 := para_em(na_rua(plano), v / 3.6)
+		plano.agua = 1.0; piora.append(para_em(na_rua(plano), v / 3.6) / q0)
+	check("temporal pesa mais em alta velocidade", piora[1] > piora[0] + 0.05, "%.2f vezes a 60, %.2f a 130 km/h" % piora)
+	plano.agua = 0.0
+	var ant := seco
+	for q in [[3, "paralelepípedo"], [4, "terra"], [0, "grama"]]:
+		var d := para_em(na_rua(chao_teste(0.0, q[0])), 100.0 / 3.6)
+		check("frenagem em %s é pior que no piso anterior" % q[1], d > ant * 1.05, "%.1f m, antes %.1f m" % [d, ant])
+		ant = d
+	var sub := na_rua(chao_teste(0.10)); var ts := accel(sub, 60.0)
+	var pl := na_rua(plano); var tp := accel(pl, 60.0)
+	check("subir 10%% deixa mais lento" % [], ts > tp * 1.15, "0-60 em %.1f s na ladeira, %.1f s no plano" % [ts, tp])
+	var p := na_rua(chao_teste(0.15)); p.handbrake = true; p.gearbox.select(Gearbox.Sel.N, 0.0)
+	for i in 5000:
+		p.step(VehicleSim.DT)
+	check("freio de mão segura em rampa de 15%", absf(p.pos.x) < 0.25 and absf(p.vx) < 0.05, "andou %.2f m em 10 s" % p.pos.x)
+	near("carroceria acompanha a rampa", p.pitch, 0.15, 0.03, "rad")
+	p.handbrake = false
+	for i in 1500:
+		p.step(VehicleSim.DT)
+	check("em ponto morto desce a ladeira", p.vx < -1.5, "%.1f m/s" % p.vx)
+	# batida: muro atravessado a 60 m
+	var o := PackedFloat32Array([60.0, 0.0, 0.2, 12.0, 1.0, 0.0, 3.0, 30.0, 1.0, 0.15, 0.0, 1.0, 0.0, 6.0])
+	var m := chao_teste()
+	for c in m.setores:
+		var canto := m.origem + Vector2(c) * Chao.LADO
+		if Rect2(canto, Vector2(Chao.LADO, Chao.LADO)).has_point(Vector2(60.0, 0.0)):
+			o[0] -= canto.x; o[1] -= canto.y; o[7] -= canto.x; o[8] -= canto.y
+			m.setores[c].o = o; m.setores[c].grade = Chao.grade_de(o)
+	for v in [15.0, 55.0]:
+		var k := na_rua(m); k.poe(0.0, -4.0, 0.0); k.set_speed(v); k.gearbox.select(Gearbox.Sel.N, v)
+		var maxx := 0.0
+		for q in 600:
+			k.advance(1.0 / 60.0); k.colide(); maxx = maxf(maxx, k.pos.x)
+		check("muro segura o carro a %d km/h" % roundi(v * 3.6), maxx < 60.0 and k.batida > v * 0.7, "parou em %.1f m, batida %.1f m/s" % [maxx, k.batida])
+	var pst := na_rua(m); pst.poe(0.0, 0.75, 0.0); pst.set_speed(14.0); pst.gearbox.select(Gearbox.Sel.N, 14.0)
+	for q in 300:
+		pst.advance(1.0 / 60.0); pst.colide()
+	check("poste segura e faz girar", pst.batida > 5.0 and absf(pst.yaw) > 0.05, "batida %.1f m/s, girou %.0f graus" % [pst.batida, rad_to_deg(pst.yaw)])
+	# curva: aceleração lateral máxima
+	var g := na_rua(plano); g.set_speed(22.0); g.esc_on = true; var pico := 0.0
+	for q in 1500:
+		g.steer = minf(q / 700.0, 1.0) * 0.32; g.pedal = clampf((22.0 - g.vx) * 0.3, 0.0, 1.0); g.step(VehicleSim.DT); pico = maxf(pico, absf(g.ay))
+	check("aderência lateral coerente com um carro de rua", pico > 7.0 and pico < 11.5, "%.2f g" % (pico / 9.81))
+	var t0 := Time.get_ticks_usec(); g.advance(1.0, 500); var us := (Time.get_ticks_usec() - t0) / 500.0
+	check("passo da física cabe no quadro", us * 8.33 < 4000.0, "%.0f µs por passo, %.2f ms por quadro a 60 FPS" % [us, us * 8.33 / 1000.0])

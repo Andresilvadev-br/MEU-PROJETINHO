@@ -4,7 +4,7 @@ config_version=5
 
 config/name="MEU PROJETINHO"
 config/description="Seu carro. Suas regras. Seu projetinho."
-config/version="0.2.0"
+config/version="0.2.1"
 config/icon="res://ui/icone.png"
 config/windows_native_icon="res://ui/icone.ico"
 run/main_scene="res://scenes/main.tscn"
@@ -42,3 +42,26 @@ window/stretch/aspect="expand"
 
 common/physics_ticks_per_second=60
 common/physics_interpolation=false
+
+[shader_globals]
+
+mundo_molhado={
+"type": "float",
+"value": 0.0
+}
+mundo_noite={
+"type": "float",
+"value": 0.0
+}
+mundo_vento={
+"type": "float",
+"value": 1.0
+}
+mundo_origem={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+mundo_luzes={
+"type": "sampler2D",
+"value": ""
+}

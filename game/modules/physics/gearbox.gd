@@ -31,6 +31,7 @@ var starved := 0.0            ## 0..1, motor sem combustível para girar alto: a
 var cvt := {}                 ## low, high, rate, launch_rpm, peak_rpm, full_rpm, cruise_rpm
 var cvt_r := 2.5
 var hold_to := 0              ## teste de potência: marcha virtual em que a relação fica presa
+var motor_rpm := 0.0          ## giro do motor: com o conversor patinando ele chega ao corte antes da turbina
 var paddle_t := 0.0           ## segundos que faltam do modo temporário das borboletas em D
 
 
@@ -103,7 +104,7 @@ func step(dt: float, pedal: float, turbine_rpm: float) -> void:
 		down *= 0.62
 		if turbine_rpm > 2600.0:
 			up = minf(up, turbine_rpm - 1.0)
-	if gear < ratios.size() and turbine_rpm > up:
+	if gear < ratios.size() and (turbine_rpm > up or motor_rpm > rpm_cut - 90.0):
 		var after := turbine_rpm * ratio_of(gear + 1) / ratio_of(gear)
 		if after > lerpf(1050.0, 2100.0, p):
 			_go(gear + 1, false)
