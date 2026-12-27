@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.2.4",
+  "data": "2026-12-27",
+  "itens": [
+   "Multimídia mostra e comanda a música do seu notebook: Spotify, YouTube e outros, com nome, artista e capa na tela do carro",
+   "Page Down e Page Up passam e voltam a música; M toca e pausa. Dá para pôr no controle em Ajustes",
+   "Multimídia também na pausa, dirigindo",
+   "A música do notebook pausa quando você desliga o carro (dá para desligar isso)",
+   "Por dentro do carro, o mostrador redondo sai da frente da multimídia (volta em Ajustes, Câmera)"
+  ]
+ },
+ {
   "versao": "0.2.3",
   "data": "2026-12-27",
   "itens": [

@@ -10,6 +10,7 @@ func _init() -> void:
 			for w: String in p.copyright:
 				out.store_string("  (c) " + w + "\n")
 			out.store_string("  Licença: " + p.license + "\n")
+	out.store_string("\nC++/WinRT (na leitura da música do Windows)\n  (c) Microsoft Corporation\n  Licença: Expat\n")
 	out.store_string("\n\nTEXTO DAS LICENÇAS\n")
 	var l := Engine.get_license_info()
 	for k: String in l:

@@ -228,7 +228,7 @@ func _keys(e: InputEvent) -> void:
 		"motor": func(): s.toggle_engine(), "marcha_sobe": func(): s.shift(1), "marcha_desce": func(): s.shift(-1), "freio_mao": func(): s.toggle_handbrake(),
 		"cambio_p": func(): s.select(Gearbox.Sel.P), "cambio_r": func(): s.select(Gearbox.Sel.R), "cambio_n": func(): s.select(Gearbox.Sel.N), "cambio_d": func(): s.select(Gearbox.Sel.D), "cambio_m": func(): s.select(Gearbox.Sel.M),
 		"farol": func(): L.low = not L.low; _on_event("botao"), "seta_e": func(): L.left = not L.left; L.right = false, "seta_d": func(): L.right = not L.right; L.left = false, "alerta": func(): L.hazard = not L.hazard, "limpador": func(): L.wiper = not L.wiper; _on_event("botao"), "luz_teto": func(): L.dome = not L.dome; _on_event("botao"),
-		"porta": _seat, "capo": func(): lab.car.toggle("hood"), "mala": func(): lab.car.toggle("tailgate"), "vidros": _windows, "camera": func(): lab.cam.next(), "puxada": func(): hud._toggle_pull(), "ventilador": func(): s.fan = not s.fan, "som": func(): deck.toggle(),
+		"porta": _seat, "capo": func(): lab.car.toggle("hood"), "mala": func(): lab.car.toggle("tailgate"), "vidros": _windows, "camera": func(): lab.cam.next(), "puxada": func(): hud._toggle_pull(), "ventilador": func(): s.fan = not s.fan, "som": func(): deck.toggle(), "faixa_prox": func(): deck.passa(1), "faixa_ant": func(): deck.passa(-1),
 		"elevador": func(): lab.lift_goal = (0.0 if lab.lift_goal > .5 else 1.75) if lab.on_lift else 0.0, "modo": func(): s.next_mode(), "interface": func(): hud.visible = not hud.visible, "desempenho": func(): App.set_setting("show_fps", not App.settings.show_fps),
 	}
 	for k in acts:

@@ -21,6 +21,8 @@ func _ready() -> void:
 		await _fps()
 	elif o_que == "rua_controle":
 		await _controle()
+	elif o_que == "rua_musica":
+		await _musica()
 	elif o_que == "rua_mapa":
 		await _mapa_todo()
 	elif o_que == "rua_menus":
@@ -119,6 +121,27 @@ func _controle() -> void:
 	await _qd(4); _tela("botoes")
 	var g := c.exporta(); c.padrao(); _vale(c.exporta().is_empty() and c.texto("camera") == "RB", "volta ao padrão"); c.importa(JSON.parse_string(JSON.stringify(g))); _vale(c.texto("camera") == "X", "a escolha é guardada no salvamento"); c.padrao()
 	m.hud._fecha(); _eixo(5, 1.0); await _qd(5); c.id = 0; c._conexao(0, false); await _qd(4); _vale(m.parado and not Input.is_action_pressed("acelerar"), "controle desligado no meio: solta o acelerador e pausa"); _tela("caiu"); m.hud._fecha()
+
+
+## A central com o que toca no notebook. Precisa do tocador de teste aberto (native/src/tocador.cpp); com outro programa tocando, não mexe em nada.
+func _musica() -> void:
+	var m: Mundo = rua; var d := m.deck; m.ceu.muda = false; m.ceu.salta(10.0, "limpo"); m.cam.poe("motorista"); m.s.ignition = Session.IGN_ON
+	d.play(0); await _tempo(1.0); ok("música do jogo toca", d.playing()); d.muda_fonte("notebook"); await _tempo(2.5)
+	var a := d.agora(); ok("a do jogo cala", not d.playing() and d.players[0].stream_paused)
+	if a.origem != "tocador":
+		ok("tocador de teste aberto", false, a.origem); d.muda_fonte("jogo"); return
+	ok("mostra nome, artista e capa", a.titulo != "" and a.artista == "Projetinho Som" and a.capa != null and a.tocando, a.titulo); _tela("som_carro")
+	_acao("faixa_prox"); await _tempo(1.5); ok("passa a música pelo teclado", d.agora().titulo != a.titulo, d.agora().titulo); _tela("som_aviso")
+	_acao("som"); await _tempo(1.2); ok("pausa pelo teclado", not d.agora().tocando); _acao("som"); await _tempo(1.2); ok("e volta", d.agora().tocando)
+	m.s.ignition = Session.IGN_OFF; await _tempo(1.2); ok("desligar o carro pausa", not d.agora().tocando)
+	m.s.ignition = Session.IGN_ON; await _tempo(1.2); ok("ligar o carro volta", d.agora().tocando)
+	m.hud.pausa(); await _tempo(0.4); m.hud._tela.abre("som"); await _tempo(0.9); _tela("som_painel")
+	d.muda_fonte("jogo"); await _tempo(0.6); _tela("som_jogo"); ok("a do jogo volta", d.playing()); m.hud.voltar(); m.hud.voltar()
+
+
+func _acao(n: String) -> void:
+	for v in [true, false]:
+		var e := InputEventKey.new(); e.physical_keycode = App.bindings[n].key; e.pressed = v; Input.parse_input_event(e); Input.flush_buffered_events()
 
 
 ## A região inteira numa imagem.

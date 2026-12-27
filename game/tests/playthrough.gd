@@ -22,6 +22,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	await get_tree().create_timer(1.0).timeout
 	if has_method("_" + what): call("_" + what)          # nome sem roteiro ("nada") só abre a cena em saves de teste
+	elif what.begins_with("rua"): main._mundo()          # no executável não dá para escolher a cena: vai para a rua pelo menu
 
 
 func _end() -> void:

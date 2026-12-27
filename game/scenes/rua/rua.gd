@@ -132,8 +132,8 @@ func _monta_carro() -> bool:
 			m.layers = VehicleView.CAMADA_LUZ
 	fx = CarFx.new(); car.add_child(fx); fx.setup(s, car)
 	car.add_child(deck)
-	cluster = Cluster.new(); cluster.s = s
-	car.screen_quad("screen_cluster", _tela(Vector2i(1168, 416), cluster).get_texture())
+	cluster = Cluster.do_carro(s.pkg); cluster.s = s
+	car.screen_quad("screen_cluster", _tela(cluster.tamanho(), cluster).get_texture())
 	var ms := MediaScreen.new(); ms.deck = deck; ms.s = s; ms.relogio = ceu.relogio
 	car.screen_quad("screen_center", _tela(Vector2i(1048, 568), ms).get_texture())
 	for n in ["chuva_loop", "buzina_loop"]:
@@ -403,7 +403,7 @@ func _teclas(e: InputEvent) -> void:
 		"motor": func(): s.toggle_engine(), "marcha_sobe": func(): s.shift(1), "marcha_desce": func(): s.shift(-1),
 		"cambio_p": func(): s.select(Gearbox.Sel.P), "cambio_r": func(): s.select(Gearbox.Sel.R), "cambio_n": func(): s.select(Gearbox.Sel.N), "cambio_d": func(): s.select(Gearbox.Sel.D), "cambio_m": func(): s.select(Gearbox.Sel.M),
 		"farol": func(): L.low = not L.low; _farol_mao = true; _som("botao"), "farol_alto": func(): L.high = not L.high; L.low = true; _farol_mao = true; _som("botao"), "seta_e": func(): L.left = not L.left; L.right = false, "seta_d": func(): L.right = not L.right; L.left = false, "alerta": func(): L.hazard = not L.hazard, "limpador": func(): L.wiper = not L.wiper; _som("botao"), "luz_teto": func(): L.dome = not L.dome; _som("botao"),
-		"camera": func(): hud.toast(cam.proxima(), "info"), "centrar": cam.centra, "som": func(): deck.toggle(), "modo": func(): s.next_mode(), "interface": func(): hud.visible = not hud.visible, "desempenho": func(): App.set_setting("show_fps", not App.settings.show_fps),
+		"camera": func(): hud.toast(cam.proxima(), "info"), "centrar": cam.centra, "som": func(): deck.toggle(), "faixa_prox": func(): deck.passa(1), "faixa_ant": func(): deck.passa(-1), "modo": func(): s.next_mode(), "interface": func(): hud.visible = not hud.visible, "desempenho": func(): App.set_setting("show_fps", not App.settings.show_fps),
 		"clima": func(): hud.toast(ceu.proximo(), "info"), "hora": func(): ceu.salta(ceu.hora + 1.0, ceu.clima); hud.toast(ceu.relogio(), "info"), "recolocar": recoloca, "interagir": usa, "vidros": _vidros,
 		"capo": func(): _abre("hood"), "mala": func(): _abre("tailgate"), "porta": func(): _abre("door_fl"),
 	}

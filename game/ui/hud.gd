@@ -67,7 +67,6 @@ func setup(session: Session, l: DynoLab, d: MediaDeck) -> void:
 	s.build_changed.connect(func(): _prova = {})
 	s.build_changed.connect(func(): if current in ["pecas", "saude", "visual"]: rebuild())
 	s.pull_finished.connect(_on_pull)
-	deck.changed.connect(func(): if current == "som": rebuild())
 	if App.settings.start_help:
 		_help()
 
@@ -673,28 +672,7 @@ func _pick_run(id: Variant) -> void:
 
 # ---------- multimídia
 func _tab_som() -> void:
-	var t: Dictionary = deck.tracks[deck.index]
-	_h(t.title); body.poe(Style.label(t.artist, 18, Style.DIM))
-	_row([Style.button("Anterior", func(): deck.next(-1)), Style.button("Pausar" if deck.wanted else "Tocar", func(): deck.toggle()), Style.button("Próxima", func(): deck.next())])
-	if not deck.powered:
-		body.poe(Style.para("A central está sem energia. Ligue o carro para ouvir.", 17, Style.YELLOW))
-	_slider("Volume", 0, 1, 0.01, App.settings.volume.Multimidia, func(x: float) -> String: return "%d%%" % roundi(x * 100), func(x: float): App.settings.volume.Multimidia = x; App.apply_settings(); App.mark_dirty())
-	_h("Equalizador")
-	var h := HBoxContainer.new(); h.custom_minimum_size.y = 210; h.add_theme_constant_override("separation", 10)
-	for i in 6:
-		var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var a := Style.label("%+d" % roundi(App.settings.eq[i]), 15, Style.TXT); a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; var sl := VSlider.new(); sl.min_value = -12; sl.max_value = 12; sl.step = 1; sl.value = App.settings.eq[i]; sl.size_flags_vertical = Control.SIZE_EXPAND_FILL; sl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		sl.value_changed.connect(func(x: float): App.settings.eq[i] = x; a.text = "%+d" % roundi(x); App.apply_settings(); App.mark_dirty()); var b := Style.label(MediaDeck.EQ_LABELS[i], 15, Style.DIM); b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(a); v.add_child(sl); v.add_child(b); h.add_child(v)
-	body.poe(h)
-	var pre := {"Plano": [0, 0, 0, 0, 0, 0], "Grave": [8, 6, 2, 0, 0, 1], "Voz": [-4, -1, 3, 5, 3, 0], "Festa": [7, 4, -1, 0, 4, 6]}
-	var bs := []
-	for k in pre:
-		bs.append(Style.button(k, func(): _eq_preset(pre[k])))
-	_row(bs)
-	_h("Faixas")
-	for i in deck.tracks.size():
-		var b := Style.button("%s   %s" % [deck.tracks[i].title, deck.tracks[i].artist], func(): deck.play(i), true); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.set_pressed_no_signal(i == deck.index); body.poe(b)
-	body.poe(Style.para("Para ouvir suas músicas, coloque arquivos MP3, OGG ou WAV na pasta e atualize a lista."))
-	_row([Style.button("Abrir a pasta", func(): OS.shell_open(ProjectSettings.globalize_path(MediaDeck.FOLDER))), Style.button("Atualizar lista", func(): deck.scan())])
+	body.add_child(PainelSom.new(deck))
 
 
 # ---------- ajustes
@@ -708,14 +686,6 @@ func _write_map(d: Dictionary) -> void:
 		return
 	s.set_ecu_custom(d)
 	App.sfx("ui_ok")
-
-
-func _eq_preset(v: Array) -> void:
-	for i in 6:
-		App.settings.eq[i] = float(v[i])
-	App.apply_settings()
-	App.mark_dirty()
-	rebuild()
 
 
 # ---------- avisos
@@ -773,9 +743,6 @@ func _process(dt: float) -> void:
 		_bar.value = s.dyno.progress; _bar.visible = s.dyno.busy(); _pull.text = "Interromper teste" if s.dyno.busy() else "Iniciar teste de potência"
 		if ph == "puxada" and _graph:
 			_graph.live.append([t.rpm, t.power_engine, t.torque]); _graph.queue_redraw()
-	if current == "som" and panel.get_meta("energia", deck.powered) != deck.powered:
-		rebuild()
-	panel.set_meta("energia", deck.powered)
 	if current == "saude" and _live.has("coolant"):
 		_live.coolant.text = "%d%%" % roundi(s.damage.coolant_l * 100); _live.oil.text = "%d%%" % roundi(s.damage.oil_l * 100); _live.charge.text = "%d%%" % roundi(s.damage.charge * 100)
 		for k in s.damage.wear:

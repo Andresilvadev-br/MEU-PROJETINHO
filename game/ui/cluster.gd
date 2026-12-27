@@ -8,6 +8,16 @@ var _pow := 0.0
 var _rpm := 0.0
 
 
+## Quadro próprio do carro, em vehicles/<id>/quadro.gd (`extends Cluster`, troca `_draw` e, se a tela tiver outra forma, `tamanho`), ou o digital comum.
+static func do_carro(pkg) -> Cluster:
+	var p := "res://vehicles/%s/quadro.gd" % pkg.id
+	return load(p).new() if ResourceLoader.exists(p) else Cluster.new()
+
+
+func tamanho() -> Vector2i:
+	return Vector2i(1168, 416)
+
+
 func _process(dt: float) -> void:
 	if s == null or s.pkg == null:
 		return

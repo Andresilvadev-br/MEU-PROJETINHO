@@ -9,10 +9,10 @@ const BUSES := ["Motor", "Cabine", "Efeitos", "Multimidia", "Interface"]
 const DEFAULTS := {
 	"torque_unit": "kgfm", "quality": "alto", "vsync": true, "fps_limit": 0, "scale": 1.0, "fullscreen": false, "show_fps": false,
 	"volume": {"Master": 0.9, "Motor": 0.9, "Cabine": 0.8, "Efeitos": 0.8, "Multimidia": 0.6, "Interface": 0.6},
-	"eq": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fov": 62.0, "mouse": 1.0, "invert_y": false, "start_help": true, "updates": true,
+	"eq": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fonte_som": "jogo", "som_carro": true, "fov": 62.0, "mouse": 1.0, "invert_y": false, "start_help": true, "updates": true,
 	"direcao": {"nome": "equilibrada", "volta": 1, "abs": true, "tcs": true, "esc": 2, "teclado": 1.0, "controle": 1.0, "curva": 1.6},
 	"farol_auto": true, "controle": {"olhar": 1.0, "folga": 0.10, "vibra": 0.8},
-	"camera": {"macia": 0.5, "tremor": 0.5, "campo": 0.6, "olha_curva": 0.5},
+	"camera": {"macia": 0.5, "tremor": 0.5, "campo": 0.6, "olha_curva": 0.5, "mostrador": false},
 	"re_auto": true, "manual": 1, "volante": {"ligado": false, "id": 0, "giro": [0, 0.0, -1.0], "acel": [2, 1.0, -1.0], "freio": [3, 1.0, -1.0], "embreagem": [1, 1.0, -1.0], "forca": 1.0},
 }
 var settings := DEFAULTS.duplicate(true)
@@ -298,7 +298,7 @@ func _setup_input() -> void:
 		"motor": [KEY_E, "Ligar / desligar motor"], "marcha_sobe": [KEY_X, "Subir marcha"], "marcha_desce": [KEY_Z, "Reduzir marcha"], "embreagem": [KEY_SHIFT, "Embreagem"], "cambio_p": [KEY_1, "Câmbio P"], "cambio_r": [KEY_2, "Câmbio R"], "cambio_n": [KEY_3, "Câmbio N"], "cambio_d": [KEY_4, "Câmbio D"], "cambio_m": [KEY_5, "Câmbio M (manual)"],
 		"farol": [KEY_L, "Faróis"], "seta_e": [KEY_COMMA, "Seta esquerda"], "seta_d": [KEY_PERIOD, "Seta direita"], "alerta": [KEY_K, "Pisca-alerta"], "limpador": [KEY_P, "Limpadores"], "luz_teto": [KEY_G, "Luz interna"],
 		"porta": [KEY_F, "Entrar / sair do carro"], "capo": [KEY_C, "Capô"], "mala": [KEY_B, "Porta-malas"], "vidros": [KEY_V, "Vidros"], "camera": [KEY_TAB, "Trocar câmera"], "puxada": [KEY_T, "Teste de potência"], "ventilador": [KEY_H, "Ventilador do dinamômetro"],
-		"som": [KEY_M, "Tocar / pausar música"], "elevador": [KEY_U, "Elevador"], "modo": [KEY_Y, "Modo de condução"], "interface": [KEY_F1, "Ocultar interface"], "desempenho": [KEY_F3, "Monitor de desempenho"], "foto": [KEY_F12, "Salvar foto"],
+		"som": [KEY_M, "Tocar / pausar música"], "faixa_prox": [KEY_PAGEDOWN, "Próxima música"], "faixa_ant": [KEY_PAGEUP, "Música anterior"], "elevador": [KEY_U, "Elevador"], "modo": [KEY_Y, "Modo de condução"], "interface": [KEY_F1, "Ocultar interface"], "desempenho": [KEY_F3, "Monitor de desempenho"], "foto": [KEY_F12, "Salvar foto"],
 		"interagir": [KEY_ENTER, "Usar o lugar"], "mapa": [KEY_N, "Mapa da região"], "recolocar": [KEY_R, "Recolocar o carro na pista"], "olhar_tras": [KEY_Q, "Olhar para trás"], "farol_alto": [KEY_J, "Farol alto"], "buzina": [KEY_BACKSPACE, "Buzina"], "centrar": [KEY_HOME, "Centralizar a câmera"], "clima": [KEY_O, "Mudar o clima"], "hora": [KEY_I, "Avançar uma hora"],
 	}
 	for k in a:

@@ -76,6 +76,7 @@ func atualiza(dt: float) -> void:
 	var t := r.s.telemetry
 	if t.is_empty():
 		return
+	_rel.visible = r.cam.mode != "motorista" or App.settings.camera.mostrador      # por dentro, o painel do carro já mostra e a multimídia fica livre
 	_rel.vel = App.num(t.speed); _rel.marcha = t.gear; _rel.rpm = t.rpm; _rel.faixa = r.s.resolved.engine.redline_rpm; _rel.corte = r.s.resolved.engine.cut_rpm
 	_rel.tanque = clampf(t.fuel / float(r.s.pkg.value("fuel.tank_l", 50.0)), 0.0, 1.0); _rel.agua = t.coolant; _rel.modo = {"eco": "ECO", "normal": "", "sport": "SPORT"}[r.s.sim.mode]; _rel.queue_redraw()
 	var l := []
@@ -144,12 +145,13 @@ func pausa() -> void:
 	var f := _fundo(); _da_pausa = false
 	var m := TelaMenu.new(); f.add_child(m)
 	m.topo.add_child(Style.label("Pausa", 72, Color.WHITE, 700)); m.topo.add_child(Style.label(r.s.pkg.manifest.display_name, 21, Style.YELLOW)); var e := Control.new(); e.custom_minimum_size.y = 34; m.topo.add_child(e)
-	m.paineis = {"config": ["Configurações", "Valem para o jogo todo e são salvas na hora.", func(c): c.add_child(Ajustes.new())], "comandos": ["Comandos", "Para trocar, abra Configurações e depois Teclas.", _comandos], "tempos": ["Melhores tempos", r.s.pkg.manifest.display_name, _tempos]}
+	m.paineis = {"som": ["Multimídia", "A central do carro.", func(c): c.add_child(PainelSom.new(r.deck))], "config": ["Configurações", "Valem para o jogo todo e são salvas na hora.", func(c): c.add_child(Ajustes.new())], "comandos": ["Comandos", "Para trocar, abra Configurações e depois Teclas.", _comandos], "tempos": ["Melhores tempos", r.s.pkg.manifest.display_name, _tempos]}
 	var ops := [["Continuar", "tocar", "Volta a dirigir de onde parou.", _fecha]]
 	if r is Mundo:
 		ops.append(["Mapa", "mapa", "Escolha um destino e siga a rota.", func(): _da_pausa = true; abre_mapa()])
 	else:
 		ops.append(["Melhores tempos", "tempo", "Suas marcas com este carro.", "tempos"])
+	ops.append(["Multimídia", "som", "Escolha a música: do jogo, do Spotify ou do YouTube do seu notebook.", "som"])
 	ops.append_array([["Recolocar o carro na pista", "voltar", "Para quando o carro ficar preso.", func(): _fecha(); r.recoloca()], ["Comandos", "teclas", "O que cada tecla e cada botão fazem.", "comandos"], ["Configurações", "ajustes", "Imagem, som, ajudas, câmera, controle e teclas.", "config"], null, ["Voltar ao menu", "sair", "Seu progresso é salvo.", func(): _fecha(); App.direto = ""; r.sai("res://scenes/main.tscn")]])
 	m.lista(ops)
 	var est := Kit.placa(16, 24, 0.8); est.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); est.grow_horizontal = Control.GROW_DIRECTION_BEGIN; est.grow_vertical = Control.GROW_DIRECTION_BEGIN; est.offset_right = -48; est.offset_bottom = -72; est.custom_minimum_size.x = 430; m.add_child(est)

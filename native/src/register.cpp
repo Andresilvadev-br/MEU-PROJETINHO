@@ -1,8 +1,10 @@
+#include "midia.h"
 #include "synth.h"
 #include <godot_cpp/classes/audio_frame.hpp>
 #include <godot_cpp/classes/audio_server.hpp>
 #include <godot_cpp/classes/audio_stream.hpp>
 #include <godot_cpp/classes/audio_stream_playback.hpp>
+#include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/godot.hpp>
 #include <memory>
@@ -62,8 +64,31 @@ public:
 	String _get_stream_name() const override { return "Projetinho Sound"; }
 };
 
-static void init_mod(ModuleInitializationLevel l) { if (l == MODULE_INITIALIZATION_LEVEL_SCENE) { GDREGISTER_CLASS(ProjetinhoEnginePlayback); GDREGISTER_CLASS(ProjetinhoEngineStream); } }
-static void end_mod(ModuleInitializationLevel) {}
+// O que toca nos outros programas do notebook, para a central do carro mostrar e comandar.
+class ProjetinhoMidia : public RefCounted {
+	GDCLASS(ProjetinhoMidia, RefCounted)
+protected:
+	static void _bind_methods() {
+		ClassDB::bind_method(D_METHOD("liga"), &ProjetinhoMidia::liga);
+		ClassDB::bind_method(D_METHOD("desliga"), &ProjetinhoMidia::desliga);
+		ClassDB::bind_method(D_METHOD("estado"), &ProjetinhoMidia::estado);
+		ClassDB::bind_method(D_METHOD("capa"), &ProjetinhoMidia::capa);
+		ClassDB::bind_method(D_METHOD("manda", "ordem", "valor"), &ProjetinhoMidia::manda, DEFVAL(0.0));
+	}
+public:
+	void liga() { midia::liga(); }
+	void desliga() { midia::desliga(); }
+	Dictionary estado() const {
+		midia::Estado e = midia::estado(); Dictionary d;
+		d["disponivel"] = e.disponivel; d["tem"] = e.tem; d["tocando"] = e.tocando; d["proxima"] = e.pode_proxima; d["anterior"] = e.pode_anterior; d["ir"] = e.pode_ir;
+		d["titulo"] = String(e.titulo.c_str()); d["artista"] = String(e.artista.c_str()); d["app"] = String(e.app.c_str()); d["pos"] = e.pos; d["dur"] = e.dur; d["capa"] = int64_t(e.capa); return d;
+	}
+	PackedByteArray capa() const { std::vector<uint8_t> v = midia::capa(); PackedByteArray a; a.resize(int64_t(v.size())); if (!v.empty()) std::copy(v.begin(), v.end(), a.ptrw()); return a; }
+	void manda(int o, double v) { if (o >= midia::ALTERNA && o <= midia::VAI_PARA) midia::manda(midia::Ordem(o), v); }
+};
+
+static void init_mod(ModuleInitializationLevel l) { if (l == MODULE_INITIALIZATION_LEVEL_SCENE) { GDREGISTER_CLASS(ProjetinhoEnginePlayback); GDREGISTER_CLASS(ProjetinhoEngineStream); GDREGISTER_CLASS(ProjetinhoMidia); } }
+static void end_mod(ModuleInitializationLevel l) { if (l == MODULE_INITIALIZATION_LEVEL_SCENE) midia::desliga(); }
 extern "C" GDExtensionBool GDE_EXPORT projetinho_init(GDExtensionInterfaceGetProcAddress g, const GDExtensionClassLibraryPtr l, GDExtensionInitialization *r) {
 	GDExtensionBinding::InitObject o(g, l, r); o.register_initializer(init_mod); o.register_terminator(end_mod); o.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SCENE); return o.init();
 }

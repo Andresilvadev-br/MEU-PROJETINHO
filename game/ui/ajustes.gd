@@ -84,6 +84,7 @@ func _s_camera() -> void:
 	var C: Dictionary = S.camera
 	for q in [["macia", "Suavidade"], ["campo", "Abertura com a velocidade"], ["olha_curva", "Olhar para dentro da curva"], ["tremor", "Vibração"]]:
 		regua(q[1], 0, 1, 0.05, C[q[0]], pct, func(x: float): C[q[0]] = x; App.mark_dirty())
+	chave("Mostrador redondo também na visão de dentro", C.mostrador, func(x): C.mostrador = x; App.mark_dirty())
 
 
 func _s_controle() -> void:

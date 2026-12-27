@@ -63,7 +63,7 @@ func _open(w: String) -> void:
 
 static func _creditos(c: Kit.Corpo) -> void:
 	c.titulo("O jogo"); c.para("O carro, a oficina, os sons e as músicas foram criados para este projeto. Os carros são veículos fictícios.", 18, Style.TXT)
-	c.titulo("Tecnologia"); c.para("Este jogo usa a Godot Engine e a godot-cpp, sob a licença MIT.", 18); c.para(Engine.get_license_text(), 14)
+	c.titulo("Tecnologia"); c.para("Este jogo usa a Godot Engine, a godot-cpp e a C++/WinRT, da Microsoft, sob a licença MIT.", 18); c.para(Engine.get_license_text(), 14)
 
 
 static func lista_carros(c: Kit.Corpo, s: Session) -> void:

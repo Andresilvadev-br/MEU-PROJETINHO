@@ -226,9 +226,9 @@ static func _facing(ex: Dictionary) -> Basis:
 
 
 func _screens() -> void:
-	cluster = Cluster.new()
+	cluster = Cluster.do_carro(s.pkg)
 	cluster.s = s
-	cluster_vp = _viewport(Vector2i(1168, 416), cluster)
+	cluster_vp = _viewport(cluster.tamanho(), cluster)
 	car.screen_quad("screen_cluster", cluster_vp.get_texture()).layers = 2
 	var g := func(sz: Vector2i, big: bool) -> DynoGraph:
 		var d := DynoGraph.new()
