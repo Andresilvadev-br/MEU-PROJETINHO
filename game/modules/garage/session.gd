@@ -84,8 +84,9 @@ func start_engine() -> void:
 		message.emit("O motor está travado. Faça o diagnóstico na oficina.", "erro")
 		event.emit("erro")
 		return
-	if sim.gearbox.selector != Gearbox.Sel.P and sim.gearbox.selector != Gearbox.Sel.N:
-		message.emit("Coloque o câmbio em P ou N para dar a partida.", "aviso")
+	var pisada := sim.gearbox.kind == "manual" and (sim.clutch_pedal > 0.6 or not sim.pe_proprio)
+	if sim.gearbox.selector != Gearbox.Sel.P and sim.gearbox.selector != Gearbox.Sel.N and not pisada:
+		message.emit("Pise na embreagem ou ponha em ponto morto para dar a partida." if sim.gearbox.kind == "manual" else "Coloque o câmbio em P ou N para dar a partida.", "aviso")
 		return
 	ignition = IGN_ON
 	sim.engine.ignition = true
@@ -118,6 +119,14 @@ func shift(d: int) -> void:
 	if dyno.busy():
 		return
 	var gb := sim.gearbox
+	if gb.kind == "manual":
+		if sim.pe_proprio and sim.clutch_pedal < 0.6:
+			event.emit("erro"); message.emit("Pise na embreagem para trocar de marcha.", "aviso")
+		elif gb.alavanca(d, speed(), sim.giro_roda()):
+			event.emit("cambio")
+		else:
+			event.emit("erro")
+		return
 	if gb.selector == Gearbox.Sel.D and gb.kind != "cvt":      # no CVT, em D, a borboleta segura uma marcha virtual por alguns segundos
 		gb.select(Gearbox.Sel.M, speed())
 	if gb.selector in [Gearbox.Sel.D, Gearbox.Sel.M] and not sim.gearbox.request(d, sim.turbine_rpm):

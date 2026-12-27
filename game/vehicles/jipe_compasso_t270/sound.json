@@ -21,11 +21,28 @@
   "muffler_dry": 0.045,
   "bore": 0.14
  },
- "intake": 0.34,
- "turbo_whine": 0.36,
+ "intake": 0.55,
+ "turbo_whine": 0.42,
  "levels": {
   "exhaust": 0.95,
   "bay": 0.72,
   "road": 0.75
+ },
+ "voz": {
+  "cyl_l": 0.333,
+  "uneven": 0.16,
+  "spread": 0.14,
+  "turbine": 0.92,
+  "rasp": 0.12,
+  "ch1": 185,
+  "ch2": 460,
+  "hiss": 0.42,
+  "honk": 300,
+  "honk_q": 1.5,
+  "shake1": 0.12,
+  "shake2": 0.5,
+  "inj": 0.65,
+  "block": 0.97,
+  "boom": 58
  }
 }

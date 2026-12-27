@@ -107,7 +107,7 @@ func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST:
 		if s.pkg:
 			s.close()
-		get_tree().quit()
+		App.encerra()
 
 
 func _process(dt: float) -> void:

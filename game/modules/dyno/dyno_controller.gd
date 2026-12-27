@@ -10,7 +10,7 @@ signal phase_changed(phase: String)
 enum Load { INERCIA, ESTRADA, VELOCIDADE, CONSTANTE }
 
 var sim: VehicleSim
-var load_mode := Load.INERCIA
+var load_mode := Load.ESTRADA      ## com a resistência do ar: a velocidade no rolo é a mesma da rua
 var hold_speed := 60.0 / 3.6
 var constant_n := 400.0
 var phase := "livre"          ## livre, prepara, puxada, desacelera

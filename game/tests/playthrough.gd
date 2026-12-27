@@ -182,7 +182,7 @@ func _telas() -> void:
 	await _until(func(): return s.dyno.phase == "puxada", 20.0)
 	await shot("e_puxada", 150)
 	var n: int = s.state.history.size()
-	check("teste termina e fica salvo", await _until(func(): return s.state.history.size() > n, 40.0))
+	check("teste termina e fica salvo", await _until(func(): return s.state.history.size() > n, 60.0))
 	if s.state.history.size() > n:
 		var p: Dictionary = s.state.history[0].peak
 		check("potência medida coerente: %.1f cv, %.1f kgfm" % [p.power_cv, p.torque_nm / 9.80665], absf(p.power_cv - s.pkg.value("engine.power_ethanol_kw") * 1.35962) < 0.06 * p.power_cv)

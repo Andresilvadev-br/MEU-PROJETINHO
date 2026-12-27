@@ -19,6 +19,8 @@ var cfg := {}
 var pedal := 0.0
 var brake := 0.0
 var clutch_pedal := 0.0
+var pe_proprio := false       ## câmbio manual: o jogador pisa na embreagem; sem isso o jogo pisa por ele
+var _saindo := true           ## embreagem patinando para arrancar
 var handbrake := false
 var steer := 0.0              ## -1..1, positivo para a esquerda
 var mode := "normal"
@@ -151,6 +153,11 @@ func set_mode(m: String) -> void:
 	gearbox.bias = d.shift_bias
 
 
+## Giro das rodas que puxam, em rpm: multiplicado pela relação dá o giro que o motor teria na marcha.
+func giro_roda() -> float:
+	return maxf(((w[0] + w[1]) * _front_share + (w[2] + w[3]) * (1.0 - _front_share)) * 0.5, 0.0) * EngineModel.RPM
+
+
 func speed_ms() -> float:
 	return roller_v if on_dyno else vx
 
@@ -182,10 +189,12 @@ func step(dt: float) -> void:
 	gearbox.starved = clampf(gearbox.starved + (dt * 0.8 if lean else -dt * 0.04), 0.0, 1.0)
 	gearbox.motor_rpm = engine.rpm()
 	gearbox.step(dt, pedal, turbine_rpm)
+	if gearbox.manda and not pe_proprio and gearbox.gear > 1 and gearbox.kind == "manual" and absf(v) < 0.6 and not gearbox.shifting():      # parou em quarta: volta à primeira
+		gearbox._go(1, false)
 	if coupling is Coupling.TorqueConverter:
 		coupling.want_lock = gearbox.gear >= int(cfg.converter.lockup_min_gear) and turbine_rpm > cfg.converter.lockup_rpm and not gearbox.shifting()
 	else:
-		coupling.engagement = 1.0 - clutch_pedal
+		_embreia(dt)
 	var tq := Vector2.ZERO
 	if rt != 0.0:
 		tq = coupling.solve(engine.omega, wt, dt)
@@ -195,7 +204,7 @@ func step(dt: float) -> void:
 	t_couple = tq.x
 	var cut := _tcs_cut
 	if gearbox.shifting():
-		cut = maxf(cut, 0.45 if gearbox.shift_event >= 0 else 0.1)
+		cut = maxf(cut, (0.45 if gearbox.kind != "manual" or pe_proprio else 0.95) if gearbox.shift_event >= 0 else 0.1)      # no manual alivia o pé enquanto troca
 	var lim: float = cfg.engine.speed_limit
 	if lim > 0.0:          # limitador eletrônico de velocidade, para os carros que têm
 		cut = maxf(cut, clampf((v - lim) * 0.8 + 0.5, 0.0, 1.0))
@@ -396,6 +405,30 @@ func step(dt: float) -> void:
 	roll += roll_v * dt
 	if damage:
 		damage.accumulate(self, dt)
+
+
+## Embreagem de disco, no manual e nos câmbios de dupla embreagem. Arranca patinando pelo giro do motor, abre antes de o motor morrer
+## e, no manual, abre durante a troca. Com pe_proprio só o pedal manda, e soltar de uma vez faz o motor morrer.
+func _embreia(dt: float) -> void:
+	var c: Coupling.FrictionClutch = coupling
+	if pe_proprio and gearbox.kind == "manual":
+		c.engagement = 1.0 - clutch_pedal
+		return
+	var r := engine.rpm()
+	var lento := gearbox.idle * 1.04
+	if turbine_rpm < lento:
+		_saindo = true
+	elif turbine_rpm > r - 90.0:
+		_saindo = false
+	var alvo := 1.0
+	if gearbox.shifting() and gearbox.kind != "dct":
+		alvo = 0.0
+	elif _saindo:
+		var sai := lerpf(lento + 350.0, minf(2500.0, gearbox.rpm_red * 0.42), pedal)
+		alvo = pow(clampf((r - lento) / (sai - lento), 0.0, 1.0), 0.625)
+		if gearbox.kind != "manual" and brake < 0.05 and not handbrake:      # o automatizado anda devagar sozinho, como um automático
+			alvo = maxf(alvo, 0.15 * clampf((r - lento * 0.80) / 120.0, 0.0, 1.0))
+	c.engagement = move_toward(c.engagement, alvo, dt * (6.0 if alvo > c.engagement else 30.0))
 
 
 ## Lê o chão nas quatro rodas. gv recebe a velocidade vertical do chão sob cada roda.

@@ -244,8 +244,10 @@ func _tab_dyno() -> void:
 	_slider("Acelerador fixo", 0.0, 1.0, 0.01, hold_throttle, func(x: float) -> String: return "%d%%" % roundi(x * 100), func(x: float): hold_throttle = x)
 	_h("Carga dos rolos")
 	var lm := s.dyno.load_mode
-	_choice([[DynoController.Load.INERCIA, "Inércia"], [DynoController.Load.ESTRADA, "Estrada"], [DynoController.Load.VELOCIDADE, "Velocidade fixa"], [DynoController.Load.CONSTANTE, "Força fixa"]], lm, func(m): s.dyno.load_mode = m; rebuild())
-	if lm == DynoController.Load.VELOCIDADE:
+	_choice([[DynoController.Load.ESTRADA, "Estrada"], [DynoController.Load.INERCIA, "Sem vento"], [DynoController.Load.VELOCIDADE, "Velocidade fixa"], [DynoController.Load.CONSTANTE, "Força fixa"]], lm, func(m): s.dyno.load_mode = m; rebuild())
+	if lm == DynoController.Load.INERCIA:
+		var av := Style.label("O rolo só gira solto, sem a resistência do ar. O carro sobe até o fim da última marcha e passa da velocidade que faz na rua.", 16, Style.DIM); av.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; body.add_child(av)
+	elif lm == DynoController.Load.VELOCIDADE:
 		_slider("Manter em", 20, 180, 5, s.dyno.hold_speed * 3.6, func(x: float) -> String: return "%d km/h" % x, func(x: float): s.dyno.hold_speed = x / 3.6)
 	elif lm == DynoController.Load.CONSTANTE:
 		_slider("Freio do rolo", 0, 4000, 50, s.dyno.constant_n, func(x: float) -> String: return "%d N" % x, func(x: float): s.dyno.constant_n = x)

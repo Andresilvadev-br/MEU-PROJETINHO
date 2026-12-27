@@ -13,6 +13,9 @@ var parts := {}
 var cabin := 0.0               ## 0 ouvindo por fora, 1 cabine fechada
 var _marcha := 0
 var _baque := 0.0
+var _abs := 0.0
+var _raspa := 0.0
+var _canta := 0.0
 
 
 static func available() -> bool:
@@ -64,7 +67,8 @@ static func voice(c: Dictionary, s: Dictionary) -> Dictionary:
 	var e: Dictionary = c.exhaust
 	var open: float = 1.0 - clampf(float(s.muffle), 0.0, 1.0)      # 0 abafador original, 1 direto
 	var gain: float = float(s.exhaust)
-	return {
+	var o := timbre(c)
+	o.merge({
 		"pipe_len": float(e.pipe_len) / lerpf(1.0, 1.12, open),
 		"runner_len": float(e.runner_len),
 		"muffler_cut": float(e.muffler_cut) * float(s.bright) * pow(9.0, open),
@@ -74,7 +78,20 @@ static func voice(c: Dictionary, s: Dictionary) -> Dictionary:
 		"intake": clampf(float(c.intake) * float(s.intake), 0.0, 1.5),
 		"whine": clampf(float(c.turbo_whine) * float(s.spool), 0.0, 1.5),
 		"flutter": clampf((float(s.intake) - 1.0) * 0.6, 0.0, 0.8),
-	}
+	})
+	if float(s.spool) > 1.05:      # turbina maior: caixa quente mais larga, segura menos o escape
+		o.turbine = float(o.turbine) * (1.0 - 0.30 * clampf((float(s.spool) - 1.0) / 0.4, 0.0, 1.0))
+	return o
+
+
+## O que é só deste motor: bloco "voz" do sound.json. Sem ele o motor ainda sai coerente com o número de cilindros e a turbina.
+static func timbre(c: Dictionary) -> Dictionary:
+	var n: int = c.get("firing_deg", [0, 240, 480]).size()
+	var t: bool = float(c.get("turbo_whine", 0.0)) > 0.0
+	var o := {"cyl_l": 0.33 if n < 4 else 0.42, "uneven": 0.22 if n < 4 else 0.10, "spread": 0.12, "turbine": 0.8 if t else 0.0, "rasp": 0.15 if t else 0.4, "ch1": 215.0 if n < 4 else 180.0, "ch2": 530.0 if n < 4 else 440.0, "hiss": 0.4,
+		"honk": 320.0 if t else 240.0, "honk_q": 1.6 if t else 2.6, "shake1": 1.0 if n < 4 else 0.1, "shake2": 0.1 if n < 4 else 0.6, "inj": 0.6 if t else 0.1, "block": 1.0, "boom": 72.0}
+	o.merge(c.get("voz", {}), true)
+	return o
 
 
 func set_parts(resolved_sound: Dictionary) -> void:
@@ -101,12 +118,21 @@ func update(sim: VehicleSim, bearing_wear := 0.0) -> void:
 	if streams.is_empty():
 		return
 	var f := frame(sim, parts)
-	var slip := 0.0
-	for i in 4:
-		slip = maxf(slip, absf(sim.kappa[i]) * 2.2 if absf(sim.speed_ms()) + sim.roller_v > 2.0 else 0.0)
-		if sim.chao and sim.piso[i] in [1, 2, 3, 5, 7, 9] and absf(sim.vx) > 3.0 and sim.fz[i] > 200.0:      # pneu cantando de lado, só em piso duro
-			slip = maxf(slip, (absf(sim.alpha[i]) - 0.05) * 3.2 * (1.0 - 0.6 * sim.chao.agua))
-	f.slip = clampf(slip - 0.25, 0.0, 1.0)
+	# pneu: arrastando para a frente raspa, de lado canta. Só em piso duro; cada roda conta pelo peso que leva
+	var raspa := 0.0
+	var canta := 0.0
+	var v := absf(sim.speed_ms())
+	if v > 0.8:
+		for i in 4:
+			if sim.chao and not sim.on_dyno and not sim.piso[i] in [1, 2, 3, 5, 7, 9]:
+				continue
+			var peso := clampf(sim.fz[i] / sim.tires[i].fz_ref, 0.0, 1.5)
+			var k := pow(clampf((absf(sim.kappa[i]) - 0.055) / 0.35, 0.0, 1.0), 0.7) * peso
+			raspa = maxf(raspa, k)
+			canta = maxf(canta, maxf(clampf((absf(sim.alpha[i]) - 0.085) / 0.17, 0.0, 1.0) * peso, k * 0.45 if sim.kappa[i] > 0.0 else k * 0.12))
+	_raspa = lerpf(_raspa, raspa, 0.35); _canta = lerpf(_canta, canta, 0.30)      # a física vibra mais rápido que o ouvido acompanha
+	_abs = 1.0 if sim.abs_active else maxf(_abs - 0.03, 0.0)      # a válvula só abre por instantes; o ouvido junta tudo num tremor
+	f.slip = minf(_raspa, 1.0); f.slip_side = minf(_canta, 1.0); f.abs = _abs
 	f.wear = clampf((bearing_wear - 0.45) * 2.0, 0.0, 1.0)
 	f.cabin = cabin
 	# piso: pedra, grão solto e água, na proporção das rodas que estão em cada um
@@ -125,7 +151,7 @@ func update(sim: VehicleSim, bearing_wear := 0.0) -> void:
 	f.shift = _baque
 	_baque = move_toward(_baque, 0.0, 0.08)
 	var lv: Dictionary = cfg.get("levels", {})
-	var gains := {"exhaust": sqrt(float(parts.get("exhaust", 1.0))), "bay": float(parts.get("mech", 1.0)), "road": 1.0}
+	var gains := {"exhaust": pow(float(parts.get("exhaust", 1.0)), 0.3), "bay": float(parts.get("mech", 1.0)), "road": 1.0}
 	for k in streams:
 		f.level = float(lv.get(k, 1.0)) * float(gains[k])
 		streams[k].call("set_params", f)

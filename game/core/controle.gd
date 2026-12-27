@@ -8,11 +8,11 @@ const EIXO := {0: ["Analógico esquerdo ←", "Analógico esquerdo →"], 1: ["A
 const BOTAO := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "View", 5: "Xbox", 6: "Menu", 7: "L3", 8: "R3", 9: "LB", 10: "RB", 11: "Direcional ↑", 12: "Direcional ↓", 13: "Direcional ←", 14: "Direcional →", 15: "Compartilhar", 16: "P1", 17: "P2", 18: "P3", 19: "P4"}
 ## ["e", eixo, lado] ou ["b", botão]. Padrão dos jogos de corrida.
 const PADRAO := {
-	"acelerar": ["e", 5, 1], "frear": ["e", 4, 1], "esquerda": ["e", 0, -1], "direita": ["e", 0, 1], "freio_mao": ["b", 0], "marcha_desce": ["b", 1], "marcha_sobe": ["b", 2], "interagir": ["b", 3], "porta": ["b", 3],
+	"acelerar": ["e", 5, 1], "frear": ["e", 4, 1], "esquerda": ["e", 0, -1], "direita": ["e", 0, 1], "freio_mao": ["b", 0], "marcha_desce": ["b", 1], "marcha_sobe": ["b", 2], "interagir": ["b", 3], "porta": ["b", 3], "embreagem": ["b", 9],
 	"camera": ["b", 10], "olhar_tras": ["b", 9], "puxada": ["b", 9], "buzina": ["b", 7], "centrar": ["b", 8], "farol": ["b", 11], "motor": ["b", 12], "seta_e": ["b", 13], "seta_d": ["b", 14], "mapa": ["b", 4],
 }
 const ANALOGICAS := ["acelerar", "frear", "esquerda", "direita"]
-const SO_RUA := ["interagir", "recolocar", "olhar_tras", "buzina", "mapa", "farol_alto", "clima", "hora", "centrar"]
+const SO_RUA := ["embreagem", "interagir", "recolocar", "olhar_tras", "buzina", "mapa", "farol_alto", "clima", "hora", "centrar"]
 const SO_OFICINA := ["puxada", "ventilador", "elevador", "porta"]
 var id := -1                   ## controle em uso; -1 é nenhum
 var em_uso := false            ## o último comando veio dele
@@ -115,6 +115,8 @@ func _igual(a: Array, b: Array) -> bool:
 
 
 func _juntas(a: String, b: String) -> bool:
+	if "embreagem" in [a, b] and "olhar_tras" in [a, b]:      # dividem o LB: só com a embreagem no botão ele deixa de olhar para trás
+		return false
 	return not (a in SO_RUA and b in SO_OFICINA or a in SO_OFICINA and b in SO_RUA)
 
 

@@ -301,6 +301,10 @@ func _comandos(dt: float) -> void:
 		g = Input.get_action_strength("acelerar"); b = Input.get_action_strength("frear"); st = Input.get_axis("direita", "esquerda")
 		if not _tecla:
 			st = Condutor.alavanca(st, 0.0, App.settings.direcao.curva)
+	if sim.pe_proprio:
+		var e := Input.get_action_strength("embreagem")
+		if vol: e = maxf(e, App.eixo_volante("embreagem"))
+		sim.clutch_pedal = e if vol else move_toward(sim.clutch_pedal, e, dt * (9.0 if e > sim.clutch_pedal else 2.6))      # num botão, soltar leva 0,4 s: o acelerador faz o resto
 	dirige(dt, g, b, st, vol)
 
 
@@ -309,12 +313,12 @@ func dirige(dt: float, g: float, b: float, st: float, direto := false) -> void:
 	var gb := sim.gearbox
 	var v := sim.vx
 	if g > 0.1 and not sim.engine.running and not sim.engine.starter and _acorda <= 0.0 and sim.fuel_l > 0.02 and absf(v) < 3.0:
-		if not gb.selector in [Gearbox.Sel.P, Gearbox.Sel.N]:
+		if not gb.selector in [Gearbox.Sel.P, Gearbox.Sel.N] and not (gb.kind == "manual" and (sim.clutch_pedal > 0.6 or not sim.pe_proprio)):
 			s.select(Gearbox.Sel.N)
 		s.start_engine(); _acorda = 3.0
 	_acorda = maxf(_acorda - dt, 0.0)
-	if App.settings.re_auto and sim.engine.running:
-		if g > 0.1 and gb.selector in [Gearbox.Sel.P, Gearbox.Sel.N]:
+	if App.settings.re_auto and sim.engine.running and not (gb.kind == "manual" and sim.pe_proprio):
+		if g > 0.1 and (gb.selector == Gearbox.Sel.P or gb.selector == Gearbox.Sel.N and not (gb.kind == "manual" and gb.manda)):
 			s.select(Gearbox.Sel.D)
 		if g > 0.1 and sim.handbrake and not Input.is_action_pressed("freio_mao"):
 			sim.handbrake = false
@@ -343,6 +347,9 @@ func _ajudas() -> void:
 	mao.ajuda = int(d.volta)
 	mao.pressa = float(d.teclado if _tecla else d.controle)
 	Condutor.aplica(s.sim, d)
+	s.sim.gearbox.manda = int(App.settings.manual) > 0
+	s.sim.pe_proprio = s.sim.gearbox.kind == "manual" and int(App.settings.manual) == 2
+	if not s.sim.pe_proprio: s.sim.clutch_pedal = 0.0
 
 
 func _input(e: InputEvent) -> void:
@@ -381,7 +388,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _teclas(e: InputEvent) -> void:
 	var L := s.lights
-	if e.is_action("olhar_tras"):
+	if e.is_action("olhar_tras") and not (s.sim.pe_proprio and e.is_action("embreagem")):
 		cam.tras = e.is_pressed(); return
 	if e.is_action("freio_mao") and not e.is_echo():          # andando, segura só enquanto aperta; parado, liga e desliga
 		if e.is_pressed():
@@ -401,7 +408,7 @@ func _teclas(e: InputEvent) -> void:
 	}
 	for k in acts:
 		if e.is_action_pressed(k):
-			acts[k].call(); get_viewport().set_input_as_handled(); return
+			get_viewport().set_input_as_handled(); acts[k].call(); return      # a ação pode trocar de cena: avisa antes
 
 
 func _abre(n: String) -> void:
@@ -466,4 +473,4 @@ func _notification(w: int) -> void:
 		if s.pkg and pronto:
 			_guarda()
 			s.close()
-		get_tree().quit()
+		App.encerra()

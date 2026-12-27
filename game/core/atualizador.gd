@@ -260,7 +260,7 @@ func _aplica() -> void:
 	if OS.create_process(pasta + "/" + OS.get_executable_path().get_file(), args) <= 0:
 		_poe(ERRO, "Não consegui reabrir o jogo. Nada foi alterado.")
 		return
-	get_tree().quit()
+	App.encerra()
 
 
 ## Já na versão nova, aberta da pasta provisória: copia tudo ao lado dos arquivos antigos e só então troca, de uma vez.

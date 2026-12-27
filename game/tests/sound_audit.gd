@@ -67,7 +67,7 @@ func _one(pkg: VehiclePackage, info: Dictionary, name: String, build: Dictionary
 			st.kind = kind
 			st.set_firing(SoundRig.firing(pkg.sound))
 			st.set_params(SoundRig.voice(pkg.sound, r.sound))
-			var g := sqrt(float(r.sound.exhaust)) if kind == 0 else float(r.sound.mech)
+			var g := pow(float(r.sound.exhaust), 0.3) if kind == 0 else float(r.sound.mech)
 			fr.level = float(pkg.sound.get("levels", {}).get(["exhaust", "bay"][kind], 1.0)) * g
 			st.set_params(fr)
 			st.render_offline(24000, 48000.0)

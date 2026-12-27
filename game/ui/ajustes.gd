@@ -3,7 +3,7 @@ extends VBoxContainer
 ## Tela de configurações. A mesma no menu, na oficina e na rua.
 
 signal unidade
-const EIXOS := {"giro": ["Volante", "Gire o volante todo para a esquerda e segure"], "acel": ["Acelerador", "Pise fundo no acelerador"], "freio": ["Freio", "Pise fundo no freio"]}
+const EIXOS := {"giro": ["Volante", "Gire o volante todo para a esquerda e segure"], "acel": ["Acelerador", "Pise fundo no acelerador"], "freio": ["Freio", "Pise fundo no freio"], "embreagem": ["Embreagem", "Pise fundo na embreagem"]}
 const PRESETS := {
 	"acessível": {"volta": 2, "abs": true, "tcs": true, "esc": 2}, "equilibrada": {"volta": 1, "abs": true, "tcs": true, "esc": 2}, "exigente": {"volta": 0, "abs": true, "tcs": false, "esc": 0},
 }
@@ -94,6 +94,8 @@ func monta() -> void:
 	_h("Direção na rua")
 	_chave("Farol automático: acende à noite e na chuva", S.farol_auto, func(x): App.set_setting("farol_auto", x))
 	_chave("Engatar a ré sozinho: parado, segure o freio", S.re_auto, func(x): App.set_setting("re_auto", x))
+	add_child(Style.label("Carros de câmbio manual", 18, Style.DIM)); _escolha([[0, "O jogo troca"], [1, "Eu troco"], [2, "Eu troco e piso"]], int(S.manual), func(v): App.set_setting("manual", v))
+	add_child(Style.para(["O jogo troca as marchas sozinho, com o som e o tranco de um manual.", "Você troca: %s sobe, %s reduz. A embreagem é automática.", "Você troca (%s sobe, %s reduz) e segura a embreagem em %s. Soltar de uma vez faz o motor morrer."][int(S.manual)] % ([] if int(S.manual) == 0 else _bt(["marcha_sobe", "marcha_desce"] if int(S.manual) == 1 else ["marcha_sobe", "marcha_desce", "embreagem"]))))
 	_h("Volante e pedais")
 	var nomes := Input.get_connected_joypads()
 	if nomes.is_empty():
@@ -121,6 +123,10 @@ func monta() -> void:
 		var j := Style.button("Aperte o botão…" if _espera_pad == k else ct.texto(k), func(): _espera_pad = k; _espera = ""; monta()); j.custom_minimum_size.x = 210; j.clip_text = true
 		var l := Style.label(App.bindings[k].label, 18); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; l.clip_text = true
 		var h := HBoxContainer.new(); h.add_child(l); h.add_child(b); h.add_child(j); add_child(h)
+
+
+func _bt(a: Array) -> Array:
+	return a.map(func(k): return App.controle.texto(k) if App.controle.em_uso else App.key_text(k))
 
 
 func _procura() -> void:

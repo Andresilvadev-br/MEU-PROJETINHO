@@ -16,6 +16,7 @@ var rpm_cut := 6500.0
 var rpm_red := 6200.0
 var idle := 820.0
 var bias := 1.0
+var manda := false             ## câmbio manual: quem troca é o jogador; falso = o jogo troca sozinho
 var hold_gear := false        ## teste de potência: não troca
 
 var selector := Sel.P
@@ -51,6 +52,27 @@ func ratio() -> float:
 
 func shifting() -> bool:
 	return shift_t < 1.0
+
+
+## Alavanca do manual, uma posição por toque: ré, ponto morto, primeira... Do ponto morto andando, entra a marcha que serve para a velocidade.
+func alavanca(delta: int, speed: float, giro_roda: float) -> bool:
+	if shifting():
+		return false
+	if selector == Sel.R:
+		return delta > 0 and select(Sel.N, speed)
+	if selector == Sel.P or selector == Sel.N:
+		if delta < 0:
+			return select(Sel.R, speed)
+		if not select(Sel.D, speed):
+			return false
+		var g := 1
+		while g < ratios.size() and giro_roda * ratio_of(g) > rpm_red * 0.7:
+			g += 1
+		_go(g, false)
+		return true
+	if gear == 1 and delta < 0:
+		return select(Sel.N, speed)
+	return request(delta, giro_roda * ratio_of(gear))
 
 
 func select(sel: int, speed: float) -> bool:
@@ -93,7 +115,9 @@ func step(dt: float, pedal: float, turbine_rpm: float) -> void:
 		return
 	if gear < 1 or hold_gear or cooldown > 0.0:
 		return
-	if selector == Sel.M:
+	if kind == "manual" and manda:
+		return
+	if selector == Sel.M and kind != "manual":
 		if gear > 1 and turbine_rpm < idle + 180.0:
 			_go(gear - 1, false)
 		return
@@ -156,6 +180,8 @@ func _nearest(r: float) -> int:
 func label() -> String:
 	if kind == "cvt" and selector == Sel.D:
 		return "D%d" % gear if paddle_t > 0.0 else "D"
+	if kind == "manual":      # manual não tem P: parado é ponto morto com o freio de mão
+		return "R" if gear < 0 else ("N" if gear == 0 else str(gear))
 	match selector:
 		Sel.P: return "P"
 		Sel.R: return "R"

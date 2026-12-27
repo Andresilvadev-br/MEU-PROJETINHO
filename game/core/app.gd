@@ -13,7 +13,7 @@ const DEFAULTS := {
 	"direcao": {"nome": "equilibrada", "volta": 1, "abs": true, "tcs": true, "esc": 2, "teclado": 1.0, "controle": 1.0, "curva": 1.6},
 	"farol_auto": true, "controle": {"olhar": 1.0, "folga": 0.10, "vibra": 0.8},
 	"camera": {"macia": 0.5, "tremor": 0.5, "campo": 0.6, "olha_curva": 0.5},
-	"re_auto": true, "volante": {"ligado": false, "id": 0, "giro": [0, 0.0, -1.0], "acel": [2, 1.0, -1.0], "freio": [3, 1.0, -1.0], "forca": 1.0},
+	"re_auto": true, "manual": 1, "volante": {"ligado": false, "id": 0, "giro": [0, 0.0, -1.0], "acel": [2, 1.0, -1.0], "freio": [3, 1.0, -1.0], "embreagem": [1, 1.0, -1.0], "forca": 1.0},
 }
 var settings := DEFAULTS.duplicate(true)
 var garage := {}               ## id do veículo -> estado salvo
@@ -61,6 +61,23 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		if _dirty:
 			save_state()
+
+
+var _saindo := false
+
+
+## Fecha o jogo aos poucos: cala o som, solta a cena e só então sai. De vez em quando o Godot 4.8 cai (0xc0000005) desmontando tudo de uma vez; causa exata não provada, ver docs/PROXIMOS_PASSOS.md.
+func encerra() -> void:
+	if _saindo:
+		return
+	_saindo = true
+	for t in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for p in get_tree().root.find_children("*", t, true, false):
+			p.stop(); p.stream = null
+	if get_tree().current_scene:
+		get_tree().current_scene.queue_free()
+	await get_tree().create_timer(0.25, true, false, true).timeout
+	get_tree().quit()
 
 
 # ---------- unidades
@@ -252,7 +269,7 @@ func set_setting(key: String, v: Variant) -> void:
 func _setup_input() -> void:
 	var a := {
 		"acelerar": [KEY_W, "Acelerar"], "frear": [KEY_S, "Frear"], "esquerda": [KEY_A, "Volante à esquerda"], "direita": [KEY_D, "Volante à direita"], "freio_mao": [KEY_SPACE, "Freio de mão"],
-		"motor": [KEY_E, "Ligar / desligar motor"], "marcha_sobe": [KEY_X, "Subir marcha"], "marcha_desce": [KEY_Z, "Reduzir marcha"], "cambio_p": [KEY_1, "Câmbio P"], "cambio_r": [KEY_2, "Câmbio R"], "cambio_n": [KEY_3, "Câmbio N"], "cambio_d": [KEY_4, "Câmbio D"], "cambio_m": [KEY_5, "Câmbio M (manual)"],
+		"motor": [KEY_E, "Ligar / desligar motor"], "marcha_sobe": [KEY_X, "Subir marcha"], "marcha_desce": [KEY_Z, "Reduzir marcha"], "embreagem": [KEY_SHIFT, "Embreagem"], "cambio_p": [KEY_1, "Câmbio P"], "cambio_r": [KEY_2, "Câmbio R"], "cambio_n": [KEY_3, "Câmbio N"], "cambio_d": [KEY_4, "Câmbio D"], "cambio_m": [KEY_5, "Câmbio M (manual)"],
 		"farol": [KEY_L, "Faróis"], "seta_e": [KEY_COMMA, "Seta esquerda"], "seta_d": [KEY_PERIOD, "Seta direita"], "alerta": [KEY_K, "Pisca-alerta"], "limpador": [KEY_P, "Limpadores"], "luz_teto": [KEY_G, "Luz interna"],
 		"porta": [KEY_F, "Entrar / sair do carro"], "capo": [KEY_C, "Capô"], "mala": [KEY_B, "Porta-malas"], "vidros": [KEY_V, "Vidros"], "camera": [KEY_TAB, "Trocar câmera"], "puxada": [KEY_T, "Teste de potência"], "ventilador": [KEY_H, "Ventilador do dinamômetro"],
 		"som": [KEY_M, "Tocar / pausar música"], "elevador": [KEY_U, "Elevador"], "modo": [KEY_Y, "Modo de condução"], "interface": [KEY_F1, "Ocultar interface"], "desempenho": [KEY_F3, "Monitor de desempenho"], "foto": [KEY_F12, "Salvar foto"],

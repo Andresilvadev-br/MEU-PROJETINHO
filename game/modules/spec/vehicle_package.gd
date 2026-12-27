@@ -32,7 +32,7 @@ var errors: PackedStringArray = []
 static func list_ids() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for d in DirAccess.get_directories_at(ROOT):
-		if FileAccess.file_exists("%s/%s/vehicle.json" % [ROOT, d]):
+		if FileAccess.file_exists("%s/%s/vehicle.json" % [ROOT, d]) and not FileAccess.file_exists("%s/%s/EM_OBRA" % [ROOT, d]):      # carro inacabado não aparece na garagem
 			out.append(d)
 	return out
 
