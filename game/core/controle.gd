@@ -30,8 +30,8 @@ var _tv := 0.0
 func _ready() -> void:
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_aviso = Style.label("", 20, Color.WHITE, 600); _aviso.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); _aviso.grow_horizontal = Control.GROW_DIRECTION_BOTH; _aviso.offset_top = -150; _aviso.offset_bottom = -110
-	_aviso.add_theme_stylebox_override("normal", Style.box(Color("0e1012f0"), 4, 0, Style.LINE, 14)); _aviso.visible = false; add_child(_aviso)
+	_aviso = Style.label("", 20, Color.WHITE, 600); _aviso.set_anchors_preset(Control.PRESET_CENTER_TOP); _aviso.grow_horizontal = Control.GROW_DIRECTION_BOTH; _aviso.offset_top = 92; _aviso.offset_bottom = 138; _aviso.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; _aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aviso.add_theme_stylebox_override("normal", Style.margem(Style.box(Color("11151af0"), 12, 1, Style.LINE), 20, 12)); _aviso.visible = false; add_child(_aviso)
 	Input.joy_connection_changed.connect(_conexao)
 	for i in Input.get_connected_joypads():
 		_conexao(i, true)
@@ -59,7 +59,7 @@ func _conexao(i: int, ligou: bool) -> void:
 		if volante(i):
 			return
 		id = i; em_uso = true
-		_diz("Controle conectado: %s" % (nome() if nome() != "" else "genérico"))
+		_diz("Controle conectado")
 	elif i == id:
 		var usava := em_uso
 		var outros := Input.get_connected_joypads().filter(func(k): return k != i and not volante(k))
@@ -74,7 +74,7 @@ func _conexao(i: int, ligou: bool) -> void:
 
 
 func _diz(t: String) -> void:
-	_aviso.text = t; _aviso.visible = true; _some = 4.0
+	_aviso.text = t; _aviso.visible = true; _some = 4.0; Kit.entra(_aviso, Vector2(0, -20))
 
 
 # ---------- botões
@@ -189,7 +189,7 @@ func pancada(f: float) -> void:
 func _process(dt: float) -> void:
 	if _some > 0.0:
 		_some -= dt; _aviso.visible = _some > 0.0
-	if not em_uso:
+	if not em_uso or App.cortina.visible and App.cortina.f.mouse_filter == Control.MOUSE_FILTER_STOP:
 		return
 	var topo: Control = null
 	for n in get_tree().get_nodes_in_group("foco"):
@@ -213,4 +213,4 @@ func _process(dt: float) -> void:
 
 
 func _lista(r: Control) -> Array:
-	return r.find_children("*", "Control", true, false).filter(func(c: Control): return c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree() and not (c is BaseButton and c.disabled) and not c is ScrollContainer and not c.is_queued_for_deletion())
+	return r.find_children("*", "Control", true, false).filter(func(c: Control): return c.get_focus_mode_with_override() == Control.FOCUS_ALL and c.is_visible_in_tree() and not (c is BaseButton and c.disabled) and not c is ScrollContainer and not c.is_queued_for_deletion())

@@ -21,6 +21,10 @@ func _ready() -> void:
 		await _fps()
 	elif o_que == "rua_controle":
 		await _controle()
+	elif o_que == "rua_mapa":
+		await _mapa_todo()
+	elif o_que == "rua_menus":
+		await _menus()
 	elif o_que == "rua_fotos":
 		await _fotos()
 	elif rua is Mundo:
@@ -115,6 +119,26 @@ func _controle() -> void:
 	await _qd(4); _tela("botoes")
 	var g := c.exporta(); c.padrao(); _vale(c.exporta().is_empty() and c.texto("camera") == "RB", "volta ao padrão"); c.importa(JSON.parse_string(JSON.stringify(g))); _vale(c.texto("camera") == "X", "a escolha é guardada no salvamento"); c.padrao()
 	m.hud._fecha(); _eixo(5, 1.0); await _qd(5); c.id = 0; c._conexao(0, false); await _qd(4); _vale(m.parado and not Input.is_action_pressed("acelerar"), "controle desligado no meio: solta o acelerador e pausa"); _tela("caiu"); m.hud._fecha()
+
+
+## A região inteira numa imagem.
+func _mapa_todo() -> void:
+	var m: Mundo = rua; await _tempo(1.0); m.hud.abre_mapa(); await _tempo(0.5)
+	var g: MapaRua = m.hud.root.find_children("*", "MapaRua", true, false).filter(func(x): return x.grande)[0]; var l := float(m.fluxo.nset * Chao.LADO)
+	for c in m.hud._painel.get_children():
+		if c != g: c.visible = false
+	App.controle._some = 0.0; App.controle._aviso.visible = false
+	g.lado = 0.0; g.centro = Vector2(l, l) * 0.5; g.escala = minf(g.size.x, g.size.y) / l; g.queue_redraw(); print("região de %.1f km" % (l / 1000.0)); await _tempo(0.5); _tela("mapa_todo")
+	g.centro = Vector2(5600, 4965); g.escala = 0.5; g.queue_redraw(); await _tempo(0.4); _tela("mapa_centro")
+
+
+## Fotos do painel de direção, da pausa e do mapa.
+func _menus() -> void:
+	var m: Mundo = rua; m.ceu.muda = false; m.ceu.salta(10.0, "limpo"); m.cam.poe("perseguicao"); await _tempo(1.5); _tela("m_parado")
+	_eixo(5, 1.0); await _tempo(5.0); m.hud.toast("Tanque cheio: 12 litros.", "ok"); await _tempo(0.4); _tela("m_andando"); _eixo(5, 0.0); _eixo(4, 1.0); await _tempo(3.0); _eixo(4, 0.0)
+	m.hud.pausa(); await _tempo(0.9); _tela("m_pausa"); m.hud._tela.abre("comandos"); await _tempo(0.5); _tela("m_comandos"); m.hud._config(); await _tempo(0.5); _tela("m_config")
+	m.hud._da_pausa = true; m.hud.abre_mapa(); await _tempo(0.7); _tela("m_mapa"); m.marca(m.mapa.lugares[3]); await _tempo(0.3); _tela("m_rota")
+	m.hud.voltar(); await _tempo(0.4); ok("voltar do mapa cai na pausa", m.hud._tela != null and m.parado); m.hud.voltar(); await _tempo(0.4); ok("e da pausa volta a dirigir", not m.parado and m.hud._painel == null); _tela("m_destino")
 
 
 func _vale(v: bool, nome: String) -> void:

@@ -149,6 +149,45 @@ func _until(cond: Callable, limit: float) -> bool:
 	return true
 
 
+## Só as telas do menu e da oficina, para olhar encaixe e texto cortado. Aceita --resolution de qualquer tamanho.
+func _menus() -> void:
+	var hud: Hud = main.hud
+	await shot("a_menu", 100)
+	for p in ["carros", "config", "creditos"]:
+		main.menu._open(p); await shot("b_" + p, 60); main.menu._open(p)
+	main.enter("dyno"); await shot("c_ajuda", 50); _click_button("Entendi")
+	for t in Hud.TABS:
+		if hud.current != t[0]: hud.open_tab(t[0])
+		await shot("d_" + t[0], 45)
+	for q in Ajustes.SECOES:
+		Ajustes.secao = q[0]; hud.rebuild(); await shot("e_" + q[0], 40)
+	hud._slot = "turbo"; hud.open_tab("pecas"); await get_tree().process_frame; hud.panel.rolagem.vai(700.0); await shot("f_turbo", 50)
+	hud._set_group("Rodas"); hud.open_tab("visual"); await shot("f_rodas", 70); hud._set_group("Externo"); hud.rebuild(); await shot("f_fora", 70)
+	hud.open_tab("visual"); hud.toast("Instalado.", "ok"); hud.toast("Desligue o motor antes de trocar peças.", "aviso"); await shot("g_livre", 40)
+	print("cortados: ", corta(main.get_tree().root)); _end()
+
+
+## Foto do carro para a lista de escolha: --roteiro=capa --carro=<id>. Tirar na cópia pública, que não tem peças de IA.
+func _capa() -> void:
+	main.enter("dyno"); main.hud.open_tab("dyno"); main.hud.visible = false; main.s.lights.low = true; main.s.lights.wiper = false; main.s.start_engine()
+	for n in main.lab.find_children("*", "Node3D", true, false):
+		if "fan" in String(n.name).to_lower() and not main.lab.car.is_ancestor_of(n): n.visible = false
+	for n in main.lab.find_children("*", "Label3D", true, false): n.visible = false
+	var c: CameraRig = main.lab.cam; c.set_mode("carro", true); c.yaw = -38.0; c.pitch = 6.0; c.dist = 4.9; c.set_process(true)
+	for i in 150: await get_tree().process_frame
+	var im := get_viewport().get_texture().get_image(); var h := int(im.get_width() * 0.36)
+	im = im.get_region(Rect2i(0, int((im.get_height() - h) * 0.52), im.get_width(), h)); im.resize(1320, int(1320 * 0.36), Image.INTERPOLATE_LANCZOS)
+	check("capa", im.save_webp("res://vehicles/%s/capa.webp" % App.vehicle_id, true, 0.86) == OK); _end()
+
+
+## Textos que passam do próprio espaço.
+func corta(n: Node) -> Array:
+	var r := []
+	for l: Label in n.find_children("*", "Label", true, false):
+		if l.is_visible_in_tree() and l.clip_text and l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x > l.size.x + 1.0: r.append(l.text)
+	return r
+
+
 ## Passeia pelo jogo como um jogador: menus, abas, comandos, teste de potência, elevador e música.
 func _telas() -> void:
 	var s: Session = main.s; var hud: Hud = main.hud; var lab: DynoLab = main.lab; var car: VehicleView = lab.car
@@ -160,7 +199,7 @@ func _telas() -> void:
 		if hud.current != t[0]:
 			hud.open_tab(t[0])
 		await shot("c_" + t[0], 40)
-		check("aba " + t[1], hud.current == t[0] and (hud.body.get_child_count() > 1 or hud.body.get_child(0) is Ajustes))
+		check("aba " + t[1], hud.current == t[0] and hud.body.get_child_count() > 0 and hud.panel.visible)
 	hud.open_tab(hud.current)
 	# comandos pelo teclado
 	await _key("motor")

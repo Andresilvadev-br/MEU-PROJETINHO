@@ -1,86 +1,94 @@
 class_name MainMenu
 extends CanvasLayer
-## Tela inicial cinematográfica: a própria oficina ao fundo, com a câmera passeando.
+## Tela inicial: a própria oficina ao fundo, com a câmera passeando.
 
 signal enter(tab: String)
 signal mundo
 signal pista
-var root := Control.new()
+var tela := TelaMenu.new()
 var hud: Hud
-var _side: PanelContainer
-var _car: Label
-var _list: VBoxContainer
-var _which := ""
+var _carro := Kit.placa(16, 24, 0.80)
+var _which: String:
+	get: return tela._which
 
 
 func setup(h: Hud, session: Session) -> void:
 	hud = h
 	layer = 8
-	root.theme = Style.theme(); root.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(root); root.add_to_group("foco")
-	var g := TextureRect.new(); var gt := GradientTexture2D.new(); var gr := Gradient.new(); gr.set_color(0, Color(.03, .035, .04, .95)); gr.set_color(1, Color(.03, .035, .04, 0)); gt.gradient = gr; gt.fill_to = Vector2(1, 0); g.texture = gt; g.set_anchors_preset(Control.PRESET_LEFT_WIDE); g.offset_right = 980; g.stretch_mode = TextureRect.STRETCH_SCALE; g.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(g)
-	_list = VBoxContainer.new(); _list.set_anchors_preset(Control.PRESET_LEFT_WIDE); _list.offset_left = 110; _list.offset_right = 760; _list.alignment = BoxContainer.ALIGNMENT_CENTER; _list.add_theme_constant_override("separation", 4); root.add_child(_list)
-	var t := Style.label("MEU\nPROJETINHO", 104, Color.WHITE, 700); t.add_theme_constant_override("line_spacing", -26); _list.add_child(t)
-	_list.add_child(Style.label("Seu carro. Suas regras. Seu projetinho.", 26, Style.YELLOW)); var sp := Control.new(); sp.custom_minimum_size.y = 44; _list.add_child(sp)
-	for q in [["Mundo Aberto", func(): mundo.emit()], ["Laboratório Automotivo", func(): enter.emit("dyno")], ["Pista de testes", func(): pista.emit()], ["Trocar de carro", func(): _open("carros")], ["Configurações", func(): _open("config")], ["Créditos", func(): _open("creditos")], ["Sair", func(): session.close(); get_tree().quit()]]:
-		var b := Style.button(q[0], q[1]); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size", 32); b.custom_minimum_size = Vector2(430, 58); b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		var n := StyleBoxEmpty.new(); n.content_margin_left = 0; b.add_theme_stylebox_override("normal", n); var hv := Style.box(Color("ffffff12"), 2); hv.border_width_left = 5; hv.border_color = Style.GREEN; hv.content_margin_left = 18; b.add_theme_stylebox_override("hover", hv); b.add_theme_stylebox_override("focus", hv); b.add_theme_stylebox_override("pressed", hv); b.add_theme_color_override("font_pressed_color", Color.WHITE)
-		_list.add_child(b)
-		if q[0].begins_with("Mundo"):
-			b.grab_focus.call_deferred()
-	_car = Style.label("", 20, Style.TXT); _car.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); _car.grow_horizontal = Control.GROW_DIRECTION_BEGIN; _car.grow_vertical = Control.GROW_DIRECTION_BEGIN; _car.offset_right = -48; _car.offset_bottom = -40; _car.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; root.add_child(_car)
-	var up := PainelAtualizacao.new(); root.add_child(up); up.setup(App.atualizador)
+	add_child(tela)
+	var g := TextureRect.new(); var gt := GradientTexture2D.new(); var gr := Gradient.new(); gr.set_color(0, Color(.03, .038, .045, .94)); gr.add_point(0.55, Color(.03, .038, .045, .62)); gr.set_color(gr.get_point_count() - 1, Color(.03, .038, .045, 0)); gt.gradient = gr; gt.fill_to = Vector2(1, 0); g.texture = gt; g.set_anchors_preset(Control.PRESET_LEFT_WIDE); g.offset_right = 1040; g.stretch_mode = TextureRect.STRETCH_SCALE; g.mouse_filter = Control.MOUSE_FILTER_IGNORE; tela.add_child(g); tela.move_child(g, 0)
+	var t := Style.label("MEU\nPROJETINHO", 92, Color.WHITE, 700); t.add_theme_constant_override("line_spacing", -22); tela.topo.add_child(t)
+	tela.topo.add_child(Style.label("Seu carro. Suas regras. Seu projetinho.", 23, Style.YELLOW)); var sp := Control.new(); sp.custom_minimum_size.y = 38; tela.topo.add_child(sp)
+	tela.paineis = {
+		"carros": ["Trocar de carro", "Cada carro guarda as próprias peças, pintura, desgaste e testes.", func(c): lista_carros(c, hud.s)],
+		"config": ["Configurações", "Valem para o jogo todo e são salvas na hora.", func(c): c.add_child(Ajustes.new())],
+		"creditos": ["Créditos", "Feito no Brasil, com carros fictícios.", _creditos],
+	}
+	tela.lista([
+		["Mundo Aberto", "mundo", "Dirija por Nova Aurora, com oficina, postos, chuva e noite.", func(): mundo.emit()],
+		["Laboratório Automotivo", "dyno", "Troque peças, pinte e meça a potência no dinamômetro.", func(): enter.emit("dyno")],
+		["Pista de testes", "pista", "Reta longa com cronômetro de arrancada e de freada.", func(): pista.emit()],
+		["Trocar de carro", "carros", "Escolha qual carro fica na oficina.", "carros"],
+		null,
+		["Configurações", "ajustes", "Imagem, som, ajudas, câmera, controle e teclas.", "config"],
+		["Créditos", "creditos", "Quem fez e que ferramentas usou.", "creditos"],
+		["Sair", "sair", "Salva tudo e fecha o jogo.", func(): session.close(); App.encerra()],
+	])
+	_carro.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); _carro.grow_horizontal = Control.GROW_DIRECTION_BEGIN; _carro.grow_vertical = Control.GROW_DIRECTION_BEGIN; _carro.offset_right = -48; _carro.offset_bottom = -72; _carro.custom_minimum_size.x = 430; _carro.mouse_filter = Control.MOUSE_FILTER_IGNORE; tela.add_child(_carro)
+	tela.abriu.connect(func(id): var tw := _carro.create_tween(); tw.tween_property(_carro, "modulate:a", 1.0 if id == "" else 0.0, 0.16))
+	var l := Kit.Legenda.new([["A", "Enter", "Escolher"], ["B", "Esc", "Voltar"]]); l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); l.grow_vertical = Control.GROW_DIRECTION_BEGIN; l.offset_left = 112; l.offset_bottom = -30; tela.add_child(l)
+	var ve := Style.label("versão %s" % ProjectSettings.get_setting("application/config/version"), 16, Style.DIM); ve.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); ve.grow_vertical = Control.GROW_DIRECTION_BEGIN; ve.offset_left = 400; ve.offset_bottom = -32; tela.add_child(ve)
+	var up := PainelAtualizacao.new(); tela.add_child(up); up.setup(App.atualizador)
 	refresh(session)
 
 
 func refresh(se: Session) -> void:
+	for c in _carro.get_children():
+		_carro.remove_child(c); c.queue_free()
 	var h: Array = se.state.history
-	var st := PartsCatalog.stage_of(se.pkg, se.build)
-	_car.text = "%s\n%s%s\nversão %s" % [se.pkg.manifest.display_name, "Personalizada" if st == "custom" else PartsCatalog.data().stages[st].name, "" if h.is_empty() else ", %s cv medidos" % App.num(h[0].peak.power_cv), ProjectSettings.get_setting("application/config/version")]
+	var st := PartsCatalog.stage_of(se.pkg, se.build); var q := VehiclePackage.summary(se.pkg.id)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; _carro.add_child(v)
+	var t := VBoxContainer.new(); t.add_theme_constant_override("separation", 0); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(t)
+	t.add_child(Style.label(se.pkg.manifest.display_name, 26, Style.TXT, 700)); t.add_child(Style.label("Preparação personalizada" if st == "custom" else "Preparação: %s" % PartsCatalog.data().stages[st].name, 17, Style.GREEN if st != "stock" else Style.DIM))
+	var cv: float = q.power_cv if h.is_empty() else h[0].peak.power_cv; var nm: float = q.torque_nm if h.is_empty() else h[0].peak.torque_nm
+	v.add_child(Kit.Medidor.new("Potência de fábrica" if h.is_empty() else "Potência medida", "%s cv" % App.num(cv), cv / 350.0, Style.GREEN, 0.3)); v.add_child(Kit.Medidor.new("Torque", App.torque_text(nm), nm / 520.0, Style.GREEN, 0.38)); v.add_child(Kit.Medidor.new("Peso", "%s kg" % App.num(se.resolved.chassis.mass), se.resolved.chassis.mass / 2000.0, Style.YELLOW, 0.46))
 
 
 func _open(w: String) -> void:
-	for p in root.get_children():
+	for p in tela.get_children():
 		if p is PainelAtualizacao and p.a.estado != Atualizador.BAIXANDO:
 			p._fecha()
-	if _side:
-		_side.queue_free(); _side = null
-	if w == _which:
-		_which = ""; return
-	_which = w
-	_side = PanelContainer.new(); _side.add_to_group("foco"); _side.set_anchors_preset(Control.PRESET_RIGHT_WIDE); _side.offset_left = -720; _side.offset_top = 60; _side.offset_bottom = -60; _side.offset_right = -60; _side.add_theme_stylebox_override("panel", Style.box(Color("14181bf7"), 6, 0, Style.LINE, 28)); root.add_child(_side)
-	var sc := ScrollContainer.new(); sc.follow_focus = true; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; _side.add_child(sc); var mg := MarginContainer.new(); mg.add_theme_constant_override("margin_right", 14); mg.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(mg); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); mg.add_child(v)
-	if w == "carros":
-		lista_carros(v, hud.s)
-	elif w == "config":
-		hud.build_settings(v, func(): _which = ""; _open("config"))
-	else:
-		v.add_child(Style.label("Créditos", 28, Style.TXT, 700))
-		v.add_child(Style.para("O carro, a oficina, os sons e as músicas foram criados para este projeto. Os carros são veículos fictícios.", 18, Style.TXT))
-		v.add_child(Style.label("Tecnologia", 22, Style.TXT, 600))
-		v.add_child(Style.para("Este jogo usa a Godot Engine e a godot-cpp, sob a licença MIT.", 18)); v.add_child(Style.para(Engine.get_license_text(), 14))
+	tela.abre(w)
 
 
-static func lista_carros(v: VBoxContainer, s: Session) -> void:
-	v.add_child(Style.label("Escolha o carro", 28, Style.TXT, 700))
-	v.add_child(Style.para("Cada carro guarda as próprias peças, pintura, desgaste e testes.", 18))
+static func _creditos(c: Kit.Corpo) -> void:
+	c.titulo("O jogo"); c.para("O carro, a oficina, os sons e as músicas foram criados para este projeto. Os carros são veículos fictícios.", 18, Style.TXT)
+	c.titulo("Tecnologia"); c.para("Este jogo usa a Godot Engine e a godot-cpp, sob a licença MIT.", 18); c.para(Engine.get_license_text(), 14)
+
+
+static func lista_carros(c: Kit.Corpo, s: Session) -> void:
+	var n := 0
 	for id in VehiclePackage.list_ids():
-		var c := VehiclePackage.summary(id)
-		var here := id == App.vehicle_id
-		var box := PanelContainer.new(); box.add_theme_stylebox_override("panel", Style.box(Color("ffffff14") if here else Color("ffffff08"), 4, 0, Style.LINE, 18)); v.add_child(box)
-		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); box.add_child(h)
-		var t := VBoxContainer.new(); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(t)
-		t.add_child(Style.label(c.name, 24, Style.TXT, 600))
-		var cx: String = {"automatic": "automático de %d marchas" % c.gears, "cvt": "CVT", "manual": "manual de %d marchas" % c.gears}.get(c.type, c.type)
-		t.add_child(Style.para("%s cv e %s, motor %s%s, %s, %s kg" % [App.num(c.power_cv), App.torque_text(c.torque_nm), App.num(c.litres, 1), " turbo" if c.turbo else "", cx, App.num(c.mass)], 17))
+		var q := VehiclePackage.summary(id); var here := id == App.vehicle_id
+		var v := c.cartao()
+		if here: (v.get_parent().get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(2); (v.get_parent().get_theme_stylebox("panel") as StyleBoxFlat).border_color = Style.GREEN
+		var foto := "res://vehicles/%s/capa.webp" % id
+		if ResourceLoader.exists(foto): v.add_child(Kit.Foto.new(load(foto), 210))
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h)
+		var t := VBoxContainer.new(); t.add_theme_constant_override("separation", 0); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(t)
+		t.add_child(Style.label(q.name, 23, Style.TXT, 600))
+		var cx: String = {"automatic": "automático de %d marchas" % q.gears, "cvt": "CVT", "manual": "manual de %d marchas" % q.gears}.get(q.type, q.type)
+		t.add_child(Style.para("%s%s, %s" % [App.num(q.litres, 1), " turbo" if q.turbo else "", cx], 17))
 		var b := Style.button("Na oficina" if here else "Escolher", func(): s.close(); App.direto = "visual" if App.modo == "mundo" else ""; App.change_vehicle(id)); b.disabled = here; b.custom_minimum_size = Vector2(130, 44); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
+		var m := HBoxContainer.new(); m.add_theme_constant_override("separation", 22); v.add_child(m); var e := 0.15 + n * 0.06; n += 1
+		m.add_child(Kit.Medidor.new("Potência", "%s cv" % App.num(q.power_cv), q.power_cv / 260.0, Style.GREEN, e)); m.add_child(Kit.Medidor.new("Torque", App.torque_text(q.torque_nm), q.torque_nm / 400.0, Style.GREEN, e + .05)); m.add_child(Kit.Medidor.new("Peso", "%s kg" % App.num(q.mass), q.mass / 2000.0, Style.YELLOW, e + .1))
 
 
 func voltar() -> void:
-	if _which != "":
-		_open(_which)
+	tela.volta()
 
 
 func show_menu(v: bool) -> void:
 	visible = v
-	if not v and _side:
-		_side.queue_free(); _side = null; _which = ""
+	if not v and _which != "":
+		tela.abre("")

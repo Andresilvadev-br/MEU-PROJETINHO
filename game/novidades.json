@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.2.3",
+  "data": "2026-12-27",
+  "itens": [
+   "Menus refeitos: tela inicial, oficina, pausa e mapa com o mesmo desenho, animados e sem texto cortado",
+   "Escolha de carro com foto, potência, torque e peso lado a lado",
+   "Preparação dividida por sistema (motor, ar e combustível, escape, câmbio, chassi) e Ajustes por assunto",
+   "No controle: LB e RB passam as abas da oficina",
+   "Novo mostrador na rua, com rotação, marcha, combustível e temperatura juntos",
+   "Passagem suave entre menu, oficina, pista e mundo aberto"
+  ]
+ },
+ {
   "versao": "0.2.2",
   "data": "2026-12-27",
   "itens": [

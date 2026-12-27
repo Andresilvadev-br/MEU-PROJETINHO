@@ -13,9 +13,10 @@ func setup(at: Atualizador) -> void:
 	a = at
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	offset_left = -620; offset_right = -60; offset_top = 60
+	offset_left = -608; offset_right = -48; offset_top = 48
 	custom_minimum_size.x = 560
-	add_theme_stylebox_override("panel", Style.box(Color(.05, .06, .07, .94), 6, 1, Style.GREEN, 26))
+	add_theme_stylebox_override("panel", Style.box(Style.PANEL, 16, 1, Style.GREEN, 28)); material = Kit.vidro(0.88)
+	Kit.entra(self, Vector2(60, 0), 0.4, 0.35)
 	v.add_theme_constant_override("separation", 12)
 	add_child(v)
 	a.mudou.connect(monta)
@@ -87,6 +88,6 @@ func _bot(l: Array) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	for q in l:
-		var b := Style.button(q[0], q[1]); b.custom_minimum_size = Vector2(200, 46)
+		var b := Style.principal(q[0], q[1]) if q == l[0] else Style.button(q[0], q[1]); b.custom_minimum_size = Vector2(200, 46)
 		h.add_child(b)
 	v.add_child(h)

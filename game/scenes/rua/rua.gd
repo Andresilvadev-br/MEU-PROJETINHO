@@ -64,16 +64,14 @@ func _titulo() -> String:
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
-	var c := CanvasLayer.new(); c.layer = 50
-	var r := ColorRect.new(); r.color = Style.BG; r.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(r)
-	var l := Style.label("MEU PROJETINHO\n" + _titulo(), 34, Style.TXT, 600); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.add_child(l); add_child(c)
+	App.cortina.mostra(_titulo())
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var t0 := Time.get_ticks_msec()
 	s.paused = true
 	add_child(s)
 	if not s.open(App.vehicle_id):
-		l.text = "O pacote do veículo está incompleto:\n" + "\n".join(s.pkg.errors); return
+		App.cortina.falha("O pacote do veículo está incompleto:\n" + "\n".join(s.pkg.errors)); return
 	add_child(ceu)
 	_monta_chao()
 	var p := _largada()
@@ -82,7 +80,7 @@ func _ready() -> void:
 	s.sim.chao = chao
 	s.sim.poe(p[0], p[1], p[2])
 	if not _monta_carro():
-		l.text = "Não consegui carregar o modelo 3D do veículo."; return
+		App.cortina.falha("Não consegui carregar o modelo 3D do veículo."); return
 	cam.car = car; cam.sim = s.sim; cam.chao = chao; cam.para_mundo = do_jogo
 	add_child(cam)
 	cam.poe("perseguicao")
@@ -103,7 +101,7 @@ func _ready() -> void:
 	car.no_mundo(s.sim, para_jogo)
 	cam.segue(0.016)
 	await get_tree().process_frame
-	c.queue_free()
+	App.cortina.some()
 	for a in OS.get_cmdline_user_args():
 		if a == "--roteiro=rua_oficina":
 			if not get_tree().root.has_node("RoteiroOficina"):

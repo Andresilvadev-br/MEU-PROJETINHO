@@ -9,6 +9,7 @@ var mundo: Mundo
 var grande := false
 var centro := Vector2.ZERO
 var escala := 0.55             ## pontos de tela por metro
+var lado := 0.0               ## largura coberta pela lista, para o centro ficar na parte livre
 var _pega := false
 var _andou := 0.0
 var _r := 0.0
@@ -29,13 +30,22 @@ func _process(dt: float) -> void:
 		escala = clampf(escala * (1.0 + z * dt * 1.4), 0.06, 3.0); queue_redraw()
 
 
+func _meio() -> Vector2:
+	return Vector2(size.x + lado, size.y) * 0.5
+
+
+## Desliza até um lugar.
+func vai(p: Vector2) -> void:
+	create_tween().tween_method(func(c: Vector2): centro = c; queue_redraw(), centro, p, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+
+
 func tela(p: Vector2) -> Vector2:
 	var d := (p - centro) * escala
-	return size * 0.5 + Vector2(d.x, -d.y).rotated(_r)
+	return _meio() + Vector2(d.x, -d.y).rotated(_r)
 
 
 func do_ponto(t: Vector2) -> Vector2:
-	var d := (t - size * 0.5).rotated(-_r) / escala
+	var d := (t - _meio()).rotated(-_r) / escala
 	return centro + Vector2(d.x, -d.y)
 
 
@@ -52,7 +62,6 @@ func _draw() -> void:
 	else:
 		centro = eu
 		_r = sim.yaw - PI / 2
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0e1215d8"))
 	var m := mundo.mapa
 	var raio := size.length() * 0.5 / escala
 	var ids: Array = range(m.vias.size()) if grande else m.trechos(centro, raio).keys()
@@ -82,8 +91,18 @@ func _draw() -> void:
 		draw_circle(p, 9.0 if ic[0] != "" else 5.0, ic[1], true, -1.0, true)
 		if ic[0] != "":
 			draw_string(f, p + Vector2(-4.5, 5), ic[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("0b0e10"))
-		if grande and (escala > .16 or ic[0] != ""):
-			draw_string_outline(Style.font(500), p + Vector2(13, 5), l.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color("0b0e10")); draw_string(Style.font(500), p + Vector2(13, 5), l.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+	# nomes: oficina e posto primeiro, e nenhum por cima do outro
+	var ocup := m.lugares.filter(func(x): return ICONE.has(x.tipo)).map(func(x): return Rect2(tela(Vector2(x.x, x.y)) - Vector2(9, 9), Vector2(18, 18))) if grande else []
+	for l in (m.lugares.filter(func(x): return ICONE.has(x.tipo)) + m.lugares.filter(func(x): return not ICONE.has(x.tipo))) if grande else []:
+		var p := tela(Vector2(l.x, l.y)); var ic: Array = ICONE.get(l.tipo, ["", Color("7d878d")])
+		if not Rect2(Vector2.ZERO, size).has_point(p): continue
+		var w := Style.font(500).get_string_size(l.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 8.0
+		for o in [Vector2(10, -10), Vector2(-w - 10, -10), Vector2(-w * 0.5, 9), Vector2(-w * 0.5, -31)]:      # direita, esquerda, embaixo, em cima
+			var area := Rect2(p + o, Vector2(w, 20))
+			if ocup.any(func(q): return q.intersects(area)): continue
+			ocup.append(area); var b := area.position + Vector2(4, 15)
+			draw_string_outline(Style.font(500), b, l.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color("0b0e10")); draw_string(Style.font(500), b, l.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE if l.aberto else Color("a9b3b8"))
+			break
 	if not mundo.destino.is_empty():
 		var p := tela(Vector2(mundo.destino.x, mundo.destino.y)); draw_circle(p, 13.0, Color("ffc21a"), false, 3.0, true)
 	var c := tela(eu); var g := (PI / 2 - sim.yaw) + _r

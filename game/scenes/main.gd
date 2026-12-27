@@ -15,7 +15,7 @@ var _load_ms := 0
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
-	var wait := _splash()
+	App.cortina.mostra("Preparando a oficina")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var t0 := Time.get_ticks_msec()
@@ -39,21 +39,15 @@ func _ready() -> void:
 	if App.direto != "":
 		enter(App.direto); App.direto = ""
 	await get_tree().process_frame
-	wait.queue_free()
+	App.cortina.some()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--roteiro="):
 			var r: Node = load("res://tests/playthrough.gd").new(); r.set("main", self); r.set("what", a.get_slice("=", 1)); add_child(r)
 
 
-func _splash() -> CanvasLayer:
-	var c := CanvasLayer.new(); c.layer = 50; var r := ColorRect.new(); r.color = Style.BG; r.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(r)
-	var l := Style.label("MEU PROJETINHO\nPreparando a oficina…", 34, Style.TXT, 600); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.add_child(l); add_child(c)
-	return c
-
-
 func _fail(t: String) -> void:
 	push_error(t)
-	var c := _splash(); (c.get_child(0).get_child(0) as Label).text = t
+	App.cortina.falha(t)
 
 
 func enter(tab: String) -> void:
@@ -207,6 +201,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if not playing:
 		return
+	if e is InputEventJoypadButton and e.pressed and hud.current != "" and e.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:      # com painel aberto, LB e RB passam as abas
+		get_viewport().set_input_as_handled(); hud.passa(-1 if e.button_index == JOY_BUTTON_LEFT_SHOULDER else 1); return
 	if e is InputEventMouseButton:
 		if e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			if e.pressed:

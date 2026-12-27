@@ -4,7 +4,7 @@ config_version=5
 
 config/name="MEU PROJETINHO"
 config/description="Seu carro. Suas regras. Seu projetinho."
-config/version="0.2.2"
+config/version="0.2.3"
 config/icon="res://ui/icone.png"
 config/windows_native_icon="res://ui/icone.ico"
 run/main_scene="res://scenes/main.tscn"

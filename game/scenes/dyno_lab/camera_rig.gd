@@ -25,6 +25,7 @@ var _t := 0.0
 var _blend := 1.0
 var _from := Transform3D.IDENTITY
 var _from_fov := 60.0
+var _segue := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -83,7 +84,10 @@ func _process(dt: float) -> void:
 	if mode == "menu":
 		var a := -0.62 + sin(_t * 0.09) * 0.34
 		var c := car.position + Vector3(sin(a) * 5.0, 0.95 + 0.25 * sin(_t * 0.07), -cos(a) * 5.0)
+		var vp := get_viewport().get_visible_rect().size; var ms := (get_viewport().get_mouse_position() / vp - Vector2(0.5, 0.5)).clampf(-0.5, 0.5) if not App.controle.em_uso else App.controle.olhar() * 0.5
+		_segue = _segue.lerp(ms, minf(dt * 2.5, 1.0))          # o cenário acompanha de leve o mouse
 		goal = Transform3D(Basis.IDENTITY, c).looking_at(car.position + Vector3(0.95, .72, -0.2), Vector3.UP)
+		goal.origin += goal.basis * Vector3(_segue.x * 0.5, -_segue.y * 0.25, 0.0); goal = goal.looking_at(car.position + Vector3(0.95, .72, -0.2), Vector3.UP)
 		fov = 40.0
 	elif mode == "motorista":
 		var e: Array = car.anim.eye

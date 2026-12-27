@@ -29,6 +29,7 @@ var _dirty := false
 var _sfx := {}
 var atualizador := Atualizador.new()
 var controle := Controle.new()
+var cortina := Kit.Cortina.new()
 
 
 func _ready() -> void:
@@ -50,11 +51,17 @@ func _ready() -> void:
 	apply_settings()
 	add_child(atualizador)
 	add_child(controle)
+	add_child(cortina)
 	var t := Timer.new()
 	t.wait_time = 5.0
 	t.timeout.connect(func(): if _dirty: save_state())
 	add_child(t)
 	t.start()
+
+
+## Solta ícones, tema e sombreadores guardados antes de o Godot desligar o vídeo.
+func _exit_tree() -> void:
+	Style._ic.clear(); Style._tema = null; Kit._vidros.clear(); Kit.Foto._sh = null
 
 
 func _notification(what: int) -> void:
@@ -72,6 +79,9 @@ func vai(cena: String) -> void:
 	if _indo or _saindo:
 		return
 	_indo = true
+	get_viewport().gui_release_focus()
+	if get_tree().current_scene: get_tree().current_scene.process_mode = Node.PROCESS_MODE_DISABLED      # a cena que sai para no lugar enquanto a tela escurece
+	await cortina.mostra("Preparando a oficina" if cena.ends_with("main.tscn") else "Preparando a pista" if cena.ends_with("pista.tscn") else "Preparando a região", 0.18)
 	await get_tree().process_frame
 	get_tree().change_scene_to_file(cena)
 	_indo = false
