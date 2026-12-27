@@ -105,7 +105,10 @@ func _ready() -> void:
 	await get_tree().process_frame
 	c.queue_free()
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--roteiro=rua"):
+		if a == "--roteiro=rua_oficina":
+			if not get_tree().root.has_node("RoteiroOficina"):
+				var o: Node = load("res://tests/roteiro_oficina.gd").new(); o.name = "RoteiroOficina"; get_tree().root.add_child.call_deferred(o)
+		elif a.begins_with("--roteiro=rua"):
 			var n: Node = load("res://tests/roteiro_rua.gd").new(); n.set("rua", self); n.set("o_que", a.get_slice("=", 1)); add_child(n)
 
 
@@ -463,9 +466,12 @@ func _guarda() -> void:
 
 
 func sai(cena: String) -> void:
+	if not pronto:
+		return
 	_guarda()
 	s.close()
-	get_tree().change_scene_to_file(cena)
+	pronto = false
+	App.vai(cena)
 
 
 func _notification(w: int) -> void:

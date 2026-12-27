@@ -54,7 +54,7 @@ func _passo(dt: float) -> void:
 	var sim := s.sim
 	crono.passo(dt, maxf(sim.vx, 0.0), sim.distance, sim.pedal, sim.brake)
 	if sim.mx > COMP - 40.0 and sim.vx > 8.0:
-		hud.dica("Fim da pista: freie. %s volta à largada" % App.key_text("recolocar"))
+		hud.dica("Fim da pista: freie. %s volta à largada" % App.comando("recolocar"))
 	else:
 		hud.dica("")
 	hud.via = "Pista de testes"

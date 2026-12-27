@@ -498,3 +498,9 @@ func _porta() -> void:
 		await see.call(k + "_puxador", D * (a + Vector3(.60, .42, .12)), D * (a + Vector3(0, .12, -.10)), 46.0)
 		await see.call(k + "_baixo", D * (a + Vector3(.70, .05, -.05)), D * (a + Vector3(0, -.14, -.05)), 46.0)
 	_end()
+
+
+## pelo menu, como a pessoa faz; o resto do teste mora em roteiro_oficina.gd e sobrevive à troca de cena
+func _rua_oficina() -> void:
+	if not get_tree().root.has_node("RoteiroOficina"):
+		main._mundo()

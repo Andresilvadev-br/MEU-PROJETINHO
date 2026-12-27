@@ -70,12 +70,14 @@ func _mundo() -> void:
 	s.close()
 	App.direto = ""
 	App.troca_modo("mundo")
-	get_tree().change_scene_to_file("res://scenes/rua/mundo.tscn")
+	set_process_unhandled_input(false)
+	App.vai("res://scenes/rua/mundo.tscn")
 
 
 func _pista() -> void:
 	s.close()
-	get_tree().change_scene_to_file("res://scenes/rua/pista.tscn")
+	set_process_unhandled_input(false)
+	App.vai("res://scenes/rua/pista.tscn")
 
 
 ## Da oficina se sai para a rua ou para o menu, conforme de onde se veio.
@@ -235,7 +237,7 @@ func _keys(e: InputEvent) -> void:
 	}
 	for k in acts:
 		if e.is_action_pressed(k):
-			acts[k].call(); get_viewport().set_input_as_handled(); return
+			get_viewport().set_input_as_handled(); acts[k].call(); return
 
 
 ## Entra ou sai pela porta do motorista, com a porta abrindo e fechando.

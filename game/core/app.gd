@@ -64,6 +64,22 @@ func _notification(what: int) -> void:
 
 
 var _saindo := false
+var _indo := false
+
+
+## Troca de cena no fim do quadro. Trocar no meio de um comando apaga a tela que ainda está atendendo ao botão: no editor é só um aviso, no executável derruba o jogo.
+func vai(cena: String) -> void:
+	if _indo or _saindo:
+		return
+	_indo = true
+	await get_tree().process_frame
+	get_tree().change_scene_to_file(cena)
+	_indo = false
+
+
+## Nome do botão ou da tecla, conforme o que a pessoa está usando.
+func comando(a: String) -> String:
+	return controle.texto(a) if controle.em_uso else key_text(a)
 
 
 ## Fecha o jogo aos poucos: cala o som, solta a cena e só então sai. De vez em quando o Godot 4.8 cai (0xc0000005) desmontando tudo de uma vez; causa exata não provada, ver docs/PROXIMOS_PASSOS.md.
@@ -120,7 +136,7 @@ func change_vehicle(id: String) -> void:
 		return
 	vehicle_id = id
 	save_state()
-	get_tree().reload_current_scene()
+	vai(get_tree().current_scene.scene_file_path)
 
 
 ## Passa da garagem do laboratório para a do mundo aberto e vice-versa. Quem chama troca de cena em seguida.

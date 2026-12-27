@@ -98,13 +98,13 @@ func _onde(p: Vector2) -> void:
 	if not lugar.is_empty():
 		if not lugar.id in App.mundo.visitados:
 			App.mundo.visitados.append(lugar.id)
-		var k := App.key_text("interagir")
+		var k := App.comando("interagir")
 		if not lugar.aberto:
 			t = "%s: ainda fechado" % lugar.nome
 		elif lugar.tipo == "posto":
-			t = "%s: %s para encher o tanque" % [lugar.nome, k]
+			t = "%s   Encher o tanque" % k
 		elif lugar.tipo == "oficina":
-			t = "%s: %s para entrar" % [lugar.nome, k]
+			t = "%s   Entrar na oficina" % k
 	hud.dica(t)
 
 
@@ -120,7 +120,7 @@ func usa() -> void:
 		s.sim.fuel_l += cabe
 		App.sfx("ui_ok"); hud.toast("Tanque cheio: %s litros." % App.num(cabe, 1), "ok"); App.mark_dirty()
 	elif lugar.tipo == "oficina":
-		App.direto = "saude"
+		App.direto = "pecas"
 		sai("res://scenes/main.tscn")
 
 
