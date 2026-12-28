@@ -73,8 +73,21 @@ def macia(m, F, r=.013):
     for k, (raio, peso) in ((6, (r, 1.)), (4, (r * .5, 1.2))):
         for t in np.arange(k) * 2 * np.pi / k: q = q + peso * normals(F, m.v + raio * (np.cos(t) * a + np.sin(t) * b))
     q[np.abs(m.v[:, 1]) < 1e-6, 1] = 0; q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9); return Mesh(m.v, m.f, np.where((q * m.n).sum(1, keepdims=True) > .2, q, m.n))
+def grupos(E, n):
+    """Número do pedaço de cada ponto, pelas ligações E."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    return connected_components(coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), shape=(n, n)), directed=False)[1]
+def tamanho(v, g):
+    """Maior medida de cada pedaço."""
+    k = g.max() + 1; lo, hi = np.full((k, 3), 9.), np.full((k, 3), -9.); np.minimum.at(lo, g, v); np.maximum.at(hi, g, v); return (hi - lo).max(1)
+def sem_lascas(m, menor=.040):
+    """Tira os pedacinhos soltos que sobram de um recorte raso: ao ganhar espessura eles viram pinos atravessando a chapa."""
+    if not len(m.f): return m
+    g = grupos(np.r_[m.f[:, :2], m.f[:, 1:]], len(m.v)); return m.where(tamanho(m.v, g)[g][m.f[:, 0]] >= menor)
 def aba(m, perto, d0=.008, d1=.056):
     """Dobra funda da chapa na borda de um vão, dos dois lados: fecha a fresta entre o painel e o batente."""
     B_ = boundary(m); q = perto(*m.v.T); B_ = B_[(np.abs(q[B_]) < .010).all(1)]
+    if not len(B_): return None
+    g = grupos(B_, len(m.v)); u = np.unique(B_); q = np.unique(g[u], return_inverse=True)[1]; s = np.zeros(len(m.v)); s[u] = tamanho(m.v[u], q)[q]; B_ = B_[s[B_[:, 0]] >= .035]      # furinho de recorte não ganha dobra
     if not len(B_): return None
     i = np.unique(B_); mp = np.full(len(m.v), -1); mp[i] = np.arange(len(i)); n = len(i); a, b = mp[B_[:, 0]], mp[B_[:, 1]]; w = autonormal(np.r_[m.v[i] - m.n[i] * d0, m.v[i] - m.n[i] * d1], np.r_[np.c_[a, b, b + n], np.c_[a, b + n, a + n]], 60); return merge(w, reverse(w))

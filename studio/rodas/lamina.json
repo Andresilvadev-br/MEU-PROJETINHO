@@ -105,6 +105,24 @@
     "width": 8.0,
     "price": 6200,
     "rim_mass": 13.0
+   },
+   {
+    "rim": 20,
+    "width": 8.0,
+    "price": 7700,
+    "rim_mass": 14.2
+   },
+   {
+    "rim": 21,
+    "width": 8.0,
+    "price": 9200,
+    "rim_mass": 15.4
+   },
+   {
+    "rim": 22,
+    "width": 8.0,
+    "price": 10700,
+    "rim_mass": 16.8
    }
   ]
  }

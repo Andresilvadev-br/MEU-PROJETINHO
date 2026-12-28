@@ -119,7 +119,7 @@ def cortes(P, m):
     P["lamina"], P["moldc"] = split(P["moldc"], lambda x, y, z: polygon(u_front(x, y), z, LAMINA, .001), body, .001)
     P["labio"], m = split(m, lambda x, y, z: np.maximum(z - LABIO, x - .60), body, .003)
     P["lens_tail"], m = split(m, lambda x, y, z: np.maximum(polygon(u_rear(x, y), z, LANT, .002), 3.6 - x), body, .004)
-    P["friso_t"], m = split(m, lambda x, y, z: np.maximum(np.maximum(gate(x, y, z), z - .6400), np.maximum(3.9 - x, np.abs(y) - .585)), body, .002)      # friso preto no pé da tampa
+    P["friso_t"], m = split(m, lambda x, y, z: np.maximum(np.maximum(gate(x, y, z), z - .6400), np.maximum(3.9 - x, np.abs(y) - .585)), body, .002);      # friso preto no pé da tampa
     P["difusor"], m = split(m, lambda x, y, z: np.maximum(polygon(u_rear(x, y), z, DIFUSOR, .001), 3.75 - x), body, .003)
     P["open_esc"], P["difusor"] = split(P["difusor"], lambda x, y, z: np.hypot(np.abs(y) - .549, np.maximum(z - .275, 0)) - .0640, body, .001)          # nichos dos escapes, abertos embaixo
     P["refletor"], m = split(m, lambda x, y, z: np.maximum(polygon(u_rear(x, y), z, REFLETOR, .001), 3.8 - x), body, .002)

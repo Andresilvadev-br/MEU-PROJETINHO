@@ -1,0 +1,117 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "tires",
+ "id": "chuva",
+ "name": "Chuva",
+ "desc": "Canais em V que jogam a água para fora: muito mais firme no molhado.",
+ "brand": "Asfalto",
+ "tread": "chuva",
+ "mu": 1.05,
+ "rolling": 0.0112,
+ "quality": 0.87,
+ "life": 0.55,
+ "level": 1,
+ "price": 3100,
+ "mul": {},
+ "agua": 1.22,
+ "terra": 1.02,
+ "sizes": [
+  {
+   "size": "195/55 R16"
+  },
+  {
+   "size": "195/60 R16"
+  },
+  {
+   "size": "205/55 R16"
+  },
+  {
+   "size": "205/60 R16"
+  },
+  {
+   "size": "215/60 R16"
+  },
+  {
+   "size": "195/55 R17"
+  },
+  {
+   "size": "205/50 R17"
+  },
+  {
+   "size": "205/55 R17"
+  },
+  {
+   "size": "215/50 R17"
+  },
+  {
+   "size": "215/55 R17"
+  },
+  {
+   "size": "225/45 R17"
+  },
+  {
+   "size": "225/50 R17"
+  },
+  {
+   "size": "205/45 R18"
+  },
+  {
+   "size": "215/45 R18"
+  },
+  {
+   "size": "225/40 R18"
+  },
+  {
+   "size": "225/45 R18"
+  },
+  {
+   "size": "225/55 R18"
+  },
+  {
+   "size": "235/45 R18"
+  },
+  {
+   "size": "235/50 R18"
+  },
+  {
+   "size": "215/40 R19"
+  },
+  {
+   "size": "225/35 R19"
+  },
+  {
+   "size": "225/40 R19"
+  },
+  {
+   "size": "235/40 R19"
+  },
+  {
+   "size": "235/45 R19"
+  },
+  {
+   "size": "235/50 R19"
+  },
+  {
+   "size": "215/35 R20"
+  },
+  {
+   "size": "225/30 R20"
+  },
+  {
+   "size": "225/35 R20"
+  },
+  {
+   "size": "235/30 R20"
+  },
+  {
+   "size": "235/45 R20"
+  },
+  {
+   "size": "245/40 R20"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

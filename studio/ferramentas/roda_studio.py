@@ -40,7 +40,7 @@ def main():
             d = L[i]; ev("gerando a prévia", .1, roda=i); P = Roda(d).tudo(max(h, .0024)); q, c, _ = pneu(*pn(d)[:2], d["aro"], d["tala"], pn(d)[2]); ev("pneu e freio", .7); nos = dict(roda=P, pneu={"rubber": merge(q, c)}, **freios(d)); arq = S / f"workspace/roda_{i}.glb"
             glbw.grava(arq, [(k, [(m, frente(o.v), o.f, frente(o.n)) for m, o in G.items()], (0, 0, 0)) for k, G in nos.items()]); ev("prévia", .95, roda=i, arquivo=f"studio/workspace/roda_{i}.glb")
     if "publicar" in et:
-        ex = ProcessPoolExecutor(3)
+        ex = ProcessPoolExecutor(int(os.environ.get("RODAS_JUNTAS", 3)))
         J = {i: publica(L[i], h, ex) for i in ids}; tot = sum(len(j[3]) for j in J.values()); k = 0
         for i, (out, f, p, T) in J.items():
             for z, t in zip(p["sizes"], T): nm, a, b, _ = t.result(); k += 1; ev("gerando", k / tot * .8, roda=i, arquivo=nm, de=a, para=b); f["sizes"].append({**z, "model": nm})

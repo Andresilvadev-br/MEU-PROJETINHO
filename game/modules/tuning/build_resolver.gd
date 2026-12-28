@@ -95,6 +95,13 @@ static func resolve(pkg: VehiclePackage, build: Dictionary, custom_ecu := {}) ->
 		r.engine.knock_margin = clampf(custom_ecu.get("knock_margin", 0.92), 0.70, 1.15)
 	if not extra.is_empty():
 		r.engine.boost_map = _merge_boost(r.engine.boost_map, extra)
+	# medida diferente da de fábrica: pneu mais largo segura mais e rola pior; lateral mais baixa torce menos e responde mais rápido
+	var p0: Dictionary = PartsCatalog.part(pkg.manifest.stock_build.tires).get("provides", {})
+	if not p0.is_empty():
+		var larg: float = float(r.tire.width_mm) / p0.width
+		var lado: float = (p0.width * p0.aspect) / (float(r.tire.width_mm) * r.tire.aspect)
+		r.tire.mu *= pow(larg, 0.20); r.tire.rolling_coef *= pow(larg, 0.30)
+		r.tire.b_lat *= pow(clampf(lado, 0.6, 2.4), 0.18)
 	# massa não suspensa e refrigeração de freios acompanham o conjunto instalado
 	return r
 

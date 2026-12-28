@@ -194,7 +194,7 @@
   "engine_family": "w3_10t",
   "gearbox_family": "at6_250",
   "bolt": "5x100",
-  "rim_max": 19,
+  "rim_max": 22,
   "tire_width_max": 235
  },
  "ratings": {

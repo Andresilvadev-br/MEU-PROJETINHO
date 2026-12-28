@@ -323,7 +323,27 @@ func t_rodas() -> void:
 		if nivel == 0:
 			near("raio do pneu", m.get_aabb().size.x * 500.0, tp.rim * 12.7 + tp.width * tp.aspect * 0.01, 1.0, "mm")
 			near("largura do pneu", m.get_aabb().size.z * 1000.0, tp.width, tp.width * 0.05, "mm")
+	var sem := []; var maior := 0.0; var menor := 99; var larguras := {}
+	for q in PartsCatalog.in_slot("wheels"):                 # toda roda que entra no carro tem pneu que serve, em pelo menos três tipos
+		if not pkg.physics.fitment.bolt in q.fits.bolt or q.provides.rim > pkg.physics.fitment.rim_max: continue
+		var tipos := {}
+		for o in PartLibrary.tires_for(pkg, q.id): tipos[o.provides.line] = true; larguras[o.provides.width] = true
+		if tipos.size() < 3: sem.append("%s: %s" % [q.name, tipos.keys()])
+		if q.provides.design == w.provides.design: maior = maxf(maior, q.provides.rim)
+	check("toda roda tem pneu que serve", sem.is_empty(), str(sem))
+	near("roda original vai até o maior aro do carro", maior, pkg.physics.fitment.rim_max, 0.01, "pol")
+	check("pneu fino e pneu largo à venda", larguras.keys().min() <= 205.0 and larguras.keys().max() >= tp.width + 20.0, "de %d a %d mm" % [larguras.keys().min(), larguras.keys().max()])
+	check("todo tipo de pneu serve no carro", PartLibrary.all("tires").all(func(l): return PartsCatalog.in_slot("wheels").any(func(q): return pkg.physics.fitment.bolt in q.fits.bolt and q.provides.rim <= pkg.physics.fitment.rim_max and not PartLibrary.tires_for(pkg, q.id, l.id).is_empty())))
+	var ids := PartsCatalog.in_slot("tires").map(func(p): return p.id) + PartsCatalog.in_slot("wheels").map(func(p): return p.id); var unicos := {}
+	for x in ids: unicos[x] = true
+	check("nenhuma medida repetida", unicos.size() == ids.size(), "%d de %d" % [unicos.size(), ids.size()])
+	for l: Dictionary in PartLibrary.all("tires"):           # cada desenho nas pontas da tabela: o menor e o maior aro
+		for z: Dictionary in [l.sizes[0], l.sizes[-1]]:
+			var mm := PartLibrary.parse_size(z.size); var ms := TireMesh.build(mm.width, mm.aspect, mm.rim, l.tread)
+			var ff := _virados(ms, 0); var rr: float = ms.get_aabb().size.x * 500.0 - (mm.rim * 12.7 + mm.width * mm.aspect * 0.01)
+			check("%s %s bem formado" % [l.name, z.size], ff < 0.01 and absf(rr) < 1.0, "%.2f%% ao contrário, raio %+.1f mm" % [ff * 100.0, rr])
 	var r := BuildResolver.resolve(pkg, st)
+	near("pneu de fábrica não ganha nem perde aderência pela medida", r.tire.mu, PartsCatalog.part(st.tires).set["tire.mu"], 0.0001, "")
 	var tm := TireModel.new()
 	tm.configure(r.tire, 3500.0)
 	near("circunferência", TAU * tm.free_radius * 1000.0, PI * (tp.rim * 25.4 + 2.0 * tp.width * tp.aspect * 0.01), 0.5, "mm")

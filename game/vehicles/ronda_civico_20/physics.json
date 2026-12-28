@@ -228,7 +228,7 @@
   "engine_family": "r4_20a",
   "gearbox_family": "cvt_215",
   "bolt": "5x114.3",
-  "rim_max": 19,
+  "rim_max": 22,
   "tire_width_max": 245
  },
  "ratings": {

@@ -94,7 +94,7 @@ static func catalog_parts() -> Array:
 			q.price = z.get("price", l.price + (m.rim - 16) * 350 + (m.width - 205) * 20)
 			q.mass = TireMesh.massa(m.width, m.aspect, m.rim) * 4.0
 			q.provides = {"rim": float(m.rim), "width": float(m.width), "aspect": float(m.aspect), "line": l.id}
-			q.set = {"tire.width_mm": m.width, "tire.aspect": m.aspect, "tire.rim_in": m.rim, "tire.mu": z.get("mu", l.mu), "tire.rolling_coef": z.get("rolling", l.rolling)}
+			q.set = {"tire.width_mm": m.width, "tire.aspect": m.aspect, "tire.rim_in": m.rim, "tire.mu": z.get("mu", l.mu), "tire.rolling_coef": z.get("rolling", l.rolling), "tire.agua": l.get("agua", 1.0), "tire.terra": l.get("terra", 1.0)}
 			q.mul = z.get("mul", l.mul)
 			var lim: Array = z.get("width_in", rim_range(m.width, m.aspect))
 			q.requires = [

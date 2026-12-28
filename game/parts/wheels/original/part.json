@@ -29,6 +29,41 @@
    "price": 0,
    "rim_mass": 11.2,
    "model": "aro17_6_5.glb"
+  },
+  {
+   "rim": 18,
+   "width": 7.0,
+   "price": 3400,
+   "rim_mass": 12.2,
+   "model": "aro18_7.glb"
+  },
+  {
+   "rim": 19,
+   "width": 7.5,
+   "price": 4900,
+   "rim_mass": 13.3,
+   "model": "aro19_7_5.glb"
+  },
+  {
+   "rim": 20,
+   "width": 8.0,
+   "price": 6400,
+   "rim_mass": 14.5,
+   "model": "aro20_8.glb"
+  },
+  {
+   "rim": 21,
+   "width": 8.0,
+   "price": 7900,
+   "rim_mass": 15.8,
+   "model": "aro21_8.glb"
+  },
+  {
+   "rim": 22,
+   "width": 8.0,
+   "price": 9400,
+   "rim_mass": 17.2,
+   "model": "aro22_8.glb"
   }
  ],
  "license": {

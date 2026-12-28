@@ -1,0 +1,131 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "tires",
+ "id": "misto",
+ "name": "Uso misto",
+ "desc": "Blocos altos: agarra na terra e na grama, ronca e segura menos no asfalto.",
+ "brand": "Trilha",
+ "tread": "misto",
+ "mu": 0.96,
+ "rolling": 0.0135,
+ "quality": 0.84,
+ "life": 0.8,
+ "level": 1,
+ "price": 2700,
+ "mul": {
+  "tire.b_lat": 0.86
+ },
+ "agua": 1.02,
+ "terra": 1.3,
+ "sizes": [
+  {
+   "size": "195/60 R16"
+  },
+  {
+   "size": "195/65 R16"
+  },
+  {
+   "size": "205/55 R16"
+  },
+  {
+   "size": "205/60 R16"
+  },
+  {
+   "size": "205/65 R16"
+  },
+  {
+   "size": "215/60 R16"
+  },
+  {
+   "size": "215/65 R16"
+  },
+  {
+   "size": "195/55 R17"
+  },
+  {
+   "size": "205/50 R17"
+  },
+  {
+   "size": "205/55 R17"
+  },
+  {
+   "size": "215/50 R17"
+  },
+  {
+   "size": "215/55 R17"
+  },
+  {
+   "size": "215/60 R17"
+  },
+  {
+   "size": "225/50 R17"
+  },
+  {
+   "size": "225/60 R17"
+  },
+  {
+   "size": "225/65 R17"
+  },
+  {
+   "size": "205/45 R18"
+  },
+  {
+   "size": "205/50 R18"
+  },
+  {
+   "size": "215/45 R18"
+  },
+  {
+   "size": "215/50 R18"
+  },
+  {
+   "size": "225/45 R18"
+  },
+  {
+   "size": "225/50 R18"
+  },
+  {
+   "size": "225/55 R18"
+  },
+  {
+   "size": "235/50 R18"
+  },
+  {
+   "size": "235/55 R18"
+  },
+  {
+   "size": "205/45 R19"
+  },
+  {
+   "size": "215/45 R19"
+  },
+  {
+   "size": "225/40 R19"
+  },
+  {
+   "size": "225/45 R19"
+  },
+  {
+   "size": "235/45 R19"
+  },
+  {
+   "size": "235/50 R19"
+  },
+  {
+   "size": "245/45 R19"
+  },
+  {
+   "size": "235/45 R20"
+  },
+  {
+   "size": "245/40 R20"
+  },
+  {
+   "size": "255/40 R20"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

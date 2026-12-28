@@ -450,6 +450,10 @@ func _wheels() -> void:
 	_choice(a, t.id, func(id): var b: Dictionary = s.build.duplicate(); b.tires = id; put.call(b, PartsCatalog.part(id).name))
 	var dev := (PartLibrary.radius_of(t.id) / ref - 1.0) * 100.0
 	_kv("Diâmetro do conjunto", "%s mm (%s%%)" % [App.num(PartLibrary.radius_of(t.id) * 2000.0), ("+" if dev >= 0.05 else "−" if dev <= -0.05 else "") + App.num(absf(dev), 1)])
+	var li := PartLibrary.find("tires", t.provides.line); var nota := func(x: float) -> String: return "%+d%%" % roundi((x - 1.0) * 100.0) if absf(x - 1.0) >= 0.005 else "igual ao de rua"
+	var rua := PartLibrary.find("tires", "rua"); var ad: float = s.resolved.tire.mu / rua.mu          # já com o efeito da largura
+	_kv("Aderência no seco", nota.call(ad)); _kv("Aderência na chuva", nota.call(ad * li.get("agua", 1.0))); _kv("Aderência na terra", nota.call(ad * li.get("terra", 1.0)))
+	_kv("Duração", nota.call(float(li.life) / rua.life))
 	_kv("Valor do conjunto", App.money(w.price + t.price))
 	body.poe(Style.para(t.desc + " Largura, perfil e aro entram na física: mudam aderência, peso, velocímetro e relação final.", 16))
 

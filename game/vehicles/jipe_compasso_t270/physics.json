@@ -195,7 +195,7 @@
   "engine_family": "g4_13t",
   "gearbox_family": "at6_350",
   "bolt": "5x110",
-  "rim_max": 20,
+  "rim_max": 22,
   "tire_width_max": 255
  },
  "ratings": {

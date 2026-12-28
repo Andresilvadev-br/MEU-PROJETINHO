@@ -204,6 +204,10 @@ func _fps() -> void:
 	var seg := 2.0 if sem else 12.0
 	rua.set_process(false); rua.ceu.corre = false; rua.ceu.muda = false
 	var so := Array(OS.get_cmdline_user_args()).filter(func(x): return x.begins_with("so=")).map(func(x): return x.trim_prefix("so="))
+	for x in OS.get_cmdline_user_args():      # conjunto=<roda>+<pneu>: mede com outra roda
+		if x.begins_with("conjunto="):
+			var cj: Dictionary = rua.s.build.duplicate(); cj.wheels = x.get_slice("=", 1).get_slice("+", 0); cj.tires = x.get_slice("+", 1); rua.s.install_set(cj, "teste")
+			ok("conjunto montado", rua.s.build.wheels == cj.wheels and rua.s.build.tires == cj.tires, "%s %s" % [rua.s.build.wheels, rua.s.build.tires])
 	for q in so if so else ["baixo", "medio", "alto", "ultra"]:
 		App.settings.quality = q; rua.qualidade()
 		for tr in trechos:

@@ -1,0 +1,149 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "tires",
+ "id": "economico",
+ "name": "Econômico",
+ "desc": "Fino e leve de rolar: gasta menos combustível, segura menos.",
+ "brand": "Asfalto",
+ "tread": "eco",
+ "mu": 0.97,
+ "rolling": 0.0082,
+ "quality": 0.8,
+ "life": 0.9,
+ "level": 0,
+ "price": 1700,
+ "mul": {
+  "tire.b_lat": 0.94
+ },
+ "agua": 0.98,
+ "terra": 1.0,
+ "sizes": [
+  {
+   "size": "175/65 R15"
+  },
+  {
+   "size": "185/60 R15"
+  },
+  {
+   "size": "175/60 R16"
+  },
+  {
+   "size": "185/55 R16"
+  },
+  {
+   "size": "185/60 R16"
+  },
+  {
+   "size": "185/65 R16"
+  },
+  {
+   "size": "195/55 R16"
+  },
+  {
+   "size": "195/60 R16"
+  },
+  {
+   "size": "195/65 R16"
+  },
+  {
+   "size": "205/55 R16"
+  },
+  {
+   "size": "205/60 R16"
+  },
+  {
+   "size": "195/50 R17"
+  },
+  {
+   "size": "195/55 R17"
+  },
+  {
+   "size": "195/60 R17"
+  },
+  {
+   "size": "205/50 R17"
+  },
+  {
+   "size": "205/55 R17"
+  },
+  {
+   "size": "215/50 R17"
+  },
+  {
+   "size": "215/55 R17"
+  },
+  {
+   "size": "215/60 R17"
+  },
+  {
+   "size": "225/60 R17"
+  },
+  {
+   "size": "195/45 R18"
+  },
+  {
+   "size": "195/50 R18"
+  },
+  {
+   "size": "205/45 R18"
+  },
+  {
+   "size": "205/50 R18"
+  },
+  {
+   "size": "215/45 R18"
+  },
+  {
+   "size": "215/50 R18"
+  },
+  {
+   "size": "215/55 R18"
+  },
+  {
+   "size": "225/55 R18"
+  },
+  {
+   "size": "195/40 R19"
+  },
+  {
+   "size": "205/40 R19"
+  },
+  {
+   "size": "205/45 R19"
+  },
+  {
+   "size": "215/40 R19"
+  },
+  {
+   "size": "215/45 R19"
+  },
+  {
+   "size": "225/45 R19"
+  },
+  {
+   "size": "225/50 R19"
+  },
+  {
+   "size": "195/35 R20"
+  },
+  {
+   "size": "205/35 R20"
+  },
+  {
+   "size": "215/35 R20"
+  },
+  {
+   "size": "215/40 R20"
+  },
+  {
+   "size": "225/40 R20"
+  },
+  {
+   "size": "225/45 R20"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

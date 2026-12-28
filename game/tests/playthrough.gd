@@ -409,6 +409,37 @@ func _detalhe() -> void:
 
 
 ## Rodas e pneus de perto, parados e girando no rolo.
+## Conjuntos de roda e pneu lado a lado: --roteiro=aros --carro=<id> "conjuntos=<roda>+<pneu>|<roda>+<pneu>". Sem lista: roda original no maior aro.
+func _aros() -> void:
+	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car; var s: Session = main.s
+	main.enter("dyno"); main.hud.visible = false; s.ignition = Session.IGN_ON
+	var c := Camera3D.new(); c.near = 0.02; main.add_child(c); var lista := []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("conjuntos="): lista = Array(a.trim_prefix("conjuntos=").split("|"))
+	if lista.is_empty():
+		var des: String = PartsCatalog.part(s.build.wheels).provides.design
+		for p in PartsCatalog.in_slot("wheels"):
+			if p.provides.design == des and p.provides.rim >= s.pkg.physics.fitment.rim_max - 2: lista.append(p.id + "+")
+	for q: String in lista:
+		var par := q.split("+"); var b := PartLibrary.with_wheel(s.pkg, s.build, par[0])
+		if par.size() > 1 and par[1] != "": b.tires = par[1]
+		var r: Array = s.install_set(b, "teste"); check("%s com %s" % [PartsCatalog.part(b.wheels).name, PartsCatalog.part(b.tires).name], not r.any(func(i): return i.level == "bloqueia"))
+		var o: Vector3 = car.wheels[0][0].global_position; cam.set_process(false); c.current = true; var n := "aro_%s_%s_" % [b.wheels, b.tires]
+		var od: Vector3 = car.wheels[1][0].global_position; c.fov = 40.0; c.position = od + Vector3(3.3, .55, -1.5); c.look_at(od + Vector3(-.3, .33, 1.15)); await shot(n + "carro", 22)
+		c.fov = 32.0; c.position = o + Vector3(-1.25, .28, -.72); c.look_at(o + Vector3(0, .02, 0)); await shot(n + "tq", 8)
+		c.position = o + Vector3(-.50, .30, -.80); c.look_at(o + Vector3(-.02, .12, -.16)); await shot(n + "banda", 8)
+		if "virado" in OS.get_cmdline_user_args():      # volante no batente, para um lado e para o outro
+			main.lab.set_process(false); var lim := deg_to_rad(s.sim.cfg.steering.max_wheel_deg)
+			for l: Array in [["vira_e", 1.0], ["vira_d", -1.0]]:
+				for w in 2: car.wheels[w][0].rotation.y = lim * l[1] * (1.13 if (w == 0) == (l[1] > 0.0) else .9)
+				c.fov = 40.0; c.position = o + Vector3(-1.5, .45, -1.1); c.look_at(o + Vector3(0, .05, 0)); await shot(n + l[0], 12)
+			main.lab.set_process(true)
+	c.queue_free(); cam.set_process(true); main.hud.visible = true; main.hud._set_group("Rodas"); main.hud.open_tab("visual"); await shot("tela", 90)
+	var rol: Array = main.hud.find_children("*", "ScrollContainer", true, false).filter(func(x): return x.is_visible_in_tree())
+	for x: ScrollContainer in rol: x.scroll_vertical = 9999
+	await shot("tela2", 30); print("cortados: ", corta(main.get_tree().root)); _end()
+
+
 func _rodas() -> void:
 	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car
 	main.enter("dyno"); main.hud.visible = false

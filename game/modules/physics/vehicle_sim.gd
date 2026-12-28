@@ -101,8 +101,13 @@ var _dir := {}
 var _rampa := Vector2.ZERO    ## inclinação do chão para a frente e para a esquerda
 
 
+var _pneu_agua := 1.0         ## quanto o pneu segura a mais ou a menos no molhado e fora do asfalto, em relação ao de rua
+var _pneu_terra := 1.0
+
+
 func configure(resolved: Dictionary) -> void:
 	cfg = resolved
+	_pneu_agua = resolved.tire.get("agua", 1.0); _pneu_terra = resolved.tire.get("terra", 1.0)
 	engine.configure(resolved.engine)
 	var g: Dictionary = resolved.gearbox
 	gearbox.kind = g.type
@@ -309,11 +314,12 @@ func step(dt: float) -> void:
 		var grip := cfg.tire_grip as float
 		var arrasto := 1.0
 		if chao and not on_dyno:
-			grip *= chao.aderencia(piso[i])
+			grip *= chao.aderencia(piso[i]) * lerpf(1.0, _pneu_agua, chao.agua)
+			if piso[i] in [0, 4, 6]: grip *= _pneu_terra
 			arrasto = Chao.PISOS[piso[i]][2]
 			if chao.agua > 0.6 and absf(vx) > 18.0 and piso[i] in [1, 2, 7, 9]:       # lâmina d'água: pneu largo e rápido sobe nela
 				var sobe := smoothstep(20.0, 46.0, absf(vx) * sqrt(float(cfg.tire.width_mm) / 205.0)) * smoothstep(0.6, 1.0, chao.agua)
-				grip *= 1.0 - 0.42 * sobe
+				grip *= 1.0 - clampf(0.42 - (_pneu_agua - 1.0) * 1.1, 0.12, 0.72) * sobe
 				arrasto *= 1.0 + 1.2 * sobe
 		var f := t.force(kappa[i], alpha[i], fz[i], grip)
 		f.y *= pega

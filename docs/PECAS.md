@@ -32,6 +32,8 @@ Não tem modelo 3D: a malha é montada a partir da medida, em `modules/garage/ti
 ```
 - Medida nova: acrescente uma linha em `sizes`.
 - O jogo calcula a tala aceita, recusa o que não encaixa ou rasparia (limites em `physics.json`, `fitment`) e avisa quando o velocímetro muda.
+- `agua` e `terra` (1 = igual ao pneu de rua) dizem quanto o tipo segura a mais ou a menos no molhado e fora do asfalto.
+- A medida também conta: pneu mais largo que o de fábrica segura mais e rola pior; lateral mais baixa responde mais rápido.
 - Ao trocar a roda, o pneu de diâmetro mais próximo do original é escolhido sozinho.
 
 ## Banco, volante e body kit

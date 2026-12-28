@@ -133,6 +133,27 @@
     "price": 5200,
     "rim_mass": 13.4,
     "offset": 50
+   },
+   {
+    "rim": 20,
+    "width": 8.0,
+    "price": 6700,
+    "rim_mass": 14.6,
+    "offset": 50
+   },
+   {
+    "rim": 21,
+    "width": 8.0,
+    "price": 8200,
+    "rim_mass": 15.9,
+    "offset": 50
+   },
+   {
+    "rim": 22,
+    "width": 8.0,
+    "price": 9700,
+    "rim_mass": 17.4,
+    "offset": 50
    }
   ]
  },

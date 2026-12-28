@@ -195,7 +195,7 @@
   "engine_family": "w4_20t",
   "gearbox_family": "dct_400",
   "bolt": "5x112",
-  "rim_max": 20,
+  "rim_max": 22,
   "tire_width_max": 255
  },
  "ratings": {

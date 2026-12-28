@@ -78,7 +78,7 @@ def rosto(k, P):
     R2("tailgate", "light_reverse", [(.512, .9040), (.548, .9010)], [(.518, .9180), (.560, .9190)], .013, 10); R2("body", "light_turn", [(.800, .8420), (1.080, .8420)], [(.800, .8560), (1.072, .8560)], .014)
     # ---------- tampa: emblema, friso preto no pé
     n = np.array([1., 0, .06]); c = rear_y(0., .8550, .002); k.add("tailgate", "gloss_black", disco(c + n * .001, n, .0560, .010)); k.add("tailgate", "chrome", sweep([c + n * .0025 + np.array([-.06 * .0550 * np.cos(q), .0550 * np.sin(q), .0550 * np.cos(q)]) for q in np.linspace(0, 2 * np.pi, 56, endpoint=False)], .0026, 8, closed=True, caps=False)); k.add("tailgate", "emblem", badge(c + n * .005, n, .0425))
-    k.add("tailgate", "gloss_black", mm(H(P["friso_t"], .012)))
+    k.add("tailgate", "gloss_black", mm(H(sem_lascas(P["friso_t"]), .012)))
     # ---------- para-choque traseiro: difusor com nichos dos escapes, friso, refletores finos, sensores e tampa do reboque
     k.add("bumper_r", "clad", mm(H(offset(P["difusor"], -.003), .020))); q = B.DIFUSOR[1:-3]; q = resample(np.r_[[(.0, .377)], q], 110); p = rear_pt(q[:, 0], q[:, 1], .003); p = np.r_[p, (p * [1, -1, 1])[::-1]]; p = np.r_[p[:110][::-1], (p[:110] * [1, -1, 1])[1:]]; k.add("bumper_r", "clad", sweep(p, 1, section=np.c_[.0080 * np.cos(a), .0070 * np.sin(a)], up=(1, 0, 0)))
     back, wall = recess(P["open_esc"], .090); k.add("bumper_r", "black", mm(back)); k.add("bumper_r", "clad", mm(wall)); t = np.linspace(-.15, np.pi + .15, 40); y, z = .549 + .0695 * np.cos(t), .2750 + .0695 * np.sin(t); both(k, "bumper_r", "clad", sweep(rear_y(y, np.maximum(z, .236), .0005), .0055, 8))

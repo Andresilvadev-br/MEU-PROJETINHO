@@ -102,6 +102,36 @@
     "id": "wheels_17",
     "price": 0,
     "rim_mass": 11.2
+   },
+   {
+    "rim": 18,
+    "width": 7.0,
+    "price": 3400,
+    "rim_mass": 12.2
+   },
+   {
+    "rim": 19,
+    "width": 7.5,
+    "price": 4900,
+    "rim_mass": 13.3
+   },
+   {
+    "rim": 20,
+    "width": 8.0,
+    "price": 6400,
+    "rim_mass": 14.5
+   },
+   {
+    "rim": 21,
+    "width": 8.0,
+    "price": 7900,
+    "rim_mass": 15.8
+   },
+   {
+    "rim": 22,
+    "width": 8.0,
+    "price": 9400,
+    "rim_mass": 17.2
    }
   ]
  },

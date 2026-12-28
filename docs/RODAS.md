@@ -24,6 +24,20 @@ Pela linha de comando, a partir da pasta do projeto:
 
 A fonte de cada número está em `game/vehicles/<carro>/spec.json`, campos `wheels.*`. Os freios de cada carro ficam em `freios`, na ficha `studio/veiculos/<carro>.json`.
 
+## Aros grandes e tipos de pneu
+Toda roda à venda vai até o aro 22 (a do Ônique RS, até 20). O pneu baixa o perfil para o diâmetro ficar perto do de fábrica; mais de 4,5% acima é bloqueado, porque raspa na caixa de roda.
+
+| Tipo | Desenho | Aderência | Para quê |
+|---|---|---|---|
+| Econômico | `eco` | 0,97 | fino, gasta menos |
+| De rua | `touring` | 1,04 | uso comum |
+| Uso misto | `misto` | 0,96 | terra e grama (+30%) |
+| Chuva | `chuva` | 1,05 | molhado (+22%) |
+| Esportivo | `sport` | 1,15 | rua rápida |
+| Ultra esportivo | `ultra` | 1,23 | rua e pista |
+| Semi-slick | `semislick` | 1,32 | pista |
+| Slick de pista | `slick` | 1,45 | pista seca; na chuva perde 45% |
+
 ## Como o jogo usa
 - Cada aro e tala tem o próprio modelo; nada é esticado.
 - O pneu é montado na hora, pela medida, com três níveis: blocos completos e inscrições de perto, só os canais de longe e uma casca simples para a sombra.
