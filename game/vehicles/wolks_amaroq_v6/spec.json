@@ -1,0 +1,457 @@
+{
+ "schema": "projetinho.spec/1",
+ "note": "Picape média V6 diesel. 'ref' aponta a fonte e 'conf' diz se é confirmado na fonte, derivado por cálculo ou estimado.",
+ "sources": {
+  "pdf": {
+   "title": "Ficha entregue pelo autor (Amarok V6 Extreme 2026, dezembro de 2026), com base no manual e na página da marca",
+   "url": ""
+  },
+  "catalogo": {
+   "title": "Catálogo ilustrado da marca, versão Extreme e pacotes Hero e Dark",
+   "url": ""
+  },
+  "projetinho": {
+   "title": "Estimativa de engenharia do projeto",
+   "url": ""
+  }
+ },
+ "identity": {
+  "manufacturer": "Volkswagen",
+  "model": "Amarok",
+  "generation": "1",
+  "version": "V6 Extreme",
+  "year": 2026
+ },
+ "values": {
+  "engine.displacement_cc": {
+   "v": 2967,
+   "unit": "cm³",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.cylinders": {
+   "v": 6,
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.layout": {
+   "v": "V6 longitudinal",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.valves_per_cylinder": {
+   "v": 4,
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.bore_mm": {
+   "v": 83,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.stroke_mm": {
+   "v": 91.4,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.compression_ratio": {
+   "v": 17.0,
+   "unit": ":1",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.firing_order": {
+   "v": [
+    1,
+    4,
+    3,
+    6,
+    2,
+    5
+   ],
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.fuel": {
+   "v": "diesel",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.injection": {
+   "v": "direta por trilho comum",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.aspiration": {
+   "v": "turbo",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.power_diesel_kw": {
+   "v": 190,
+   "unit": "kW",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.power_rpm": {
+   "v": 3300,
+   "unit": "rpm",
+   "ref": "pdf",
+   "conf": "derivado"
+  },
+  "engine.power_rpm_max": {
+   "v": 4000,
+   "unit": "rpm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.power_overboost_kw": {
+   "v": 200,
+   "unit": "kW",
+   "ref": "pdf",
+   "conf": "derivado"
+  },
+  "engine.torque_nm": {
+   "v": 580,
+   "unit": "N·m",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.torque_rpm_min": {
+   "v": 1400,
+   "unit": "rpm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.torque_rpm_max": {
+   "v": 3000,
+   "unit": "rpm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.redline_rpm": {
+   "v": 4400,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cut_rpm": {
+   "v": 4650,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.idle_rpm": {
+   "v": 640,
+   "unit": "rpm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "engine.speed_limit_kmh": {
+   "v": 190,
+   "unit": "km/h",
+   "ref": "pdf",
+   "conf": "derivado"
+  },
+  "engine.coolant_target_c": {
+   "v": 90,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_target_c": {
+   "v": 100,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cooling_capacity_kw": {
+   "v": 130,
+   "unit": "kW",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_capacity_l": {
+   "v": 8.0,
+   "unit": "L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "turbo.type": {
+   "v": "geometria variável",
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "turbo.boost_peak_bar": {
+   "v": 1.6,
+   "unit": "bar",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.type": {
+   "v": "automatic",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "transmission.ratios": {
+   "v": [
+    4.714,
+    3.143,
+    2.106,
+    1.667,
+    1.285,
+    1.0,
+    0.839,
+    0.667
+   ],
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.reverse_ratio": {
+   "v": 3.317,
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.final_drive": {
+   "v": 3.7,
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.drive": {
+   "v": "permanente",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "mass.kerb_kg": {
+   "v": 2225,
+   "unit": "kg",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "mass.front_fraction": {
+   "v": 0.56,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "mass.cg_height_m": {
+   "v": 0.73,
+   "unit": "m",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "mass.payload_kg": {
+   "v": 1104,
+   "unit": "kg",
+   "ref": "catalogo",
+   "conf": "confirmado"
+  },
+  "mass.gross_kg": {
+   "v": 3330,
+   "unit": "kg",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.length_mm": {
+   "v": 5350,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.width_mm": {
+   "v": 1954,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.width_mirrors_mm": {
+   "v": 2228,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.height_mm": {
+   "v": 1850,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.wheelbase_mm": {
+   "v": 3097,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.track_front_mm": {
+   "v": 1648,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.track_rear_mm": {
+   "v": 1644,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.ground_clearance_mm": {
+   "v": 200,
+   "unit": "mm",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.turning_circle_m": {
+   "v": 12.9,
+   "unit": "m",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "dim.bed_l": {
+   "v": 1280,
+   "unit": "L",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "suspension.front": {
+   "v": "Independente, braços sobrepostos, mola helicoidal",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "suspension.rear": {
+   "v": "Eixo rígido, feixe de molas",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "brakes.front": {
+   "v": "Disco",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "brakes.rear": {
+   "v": "Disco",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "steering.assist": {
+   "v": "hidráulica",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "wheels.rim": {
+   "v": "8.0J x 20",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "derivado"
+  },
+  "wheels.offset_mm": {
+   "v": 44,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "wheels.bolt": {
+   "v": "5x120",
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "tires.size": {
+   "v": "255/50 R20",
+   "unit": "",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "fuel.tank_l": {
+   "v": 80,
+   "unit": "L",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "fuel.adblue_l": {
+   "v": 18,
+   "unit": "L",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "aero.cd": {
+   "v": 0.41,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "aero.frontal_area_m2": {
+   "v": 2.95,
+   "unit": "m²",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "equipment.tonneau": {
+   "v": "capota marítima, opcional instalado",
+   "unit": "",
+   "ref": "catalogo",
+   "conf": "confirmado"
+  },
+  "equipment.sport_bar": {
+   "v": "santantônio preto, maçanetas pretas e rodas escurecidas: Pacote Hero, só na cor Cinza Oliver",
+   "unit": "",
+   "ref": "catalogo",
+   "conf": "confirmado"
+  },
+  "reference.accel_0_80_s": {
+   "v": 5.5,
+   "unit": "s",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "reference.accel_0_100_s": {
+   "v": 8.1,
+   "unit": "s",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "reference.top_speed_kmh": {
+   "v": 190,
+   "unit": "km/h",
+   "ref": "pdf",
+   "conf": "confirmado"
+  },
+  "reference.brake_100_0_m": {
+   "v": 43,
+   "unit": "m",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.economy_highway_kml": {
+   "v": 9.6,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.economy_city_kml": {
+   "v": 8.3,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  }
+ }
+}

@@ -6,6 +6,9 @@ var lab := DynoLab.new()
 var hud := Hud.new()
 var menu := MainMenu.new()
 var deck := MediaDeck.new()
+var regulagem := Regulagem.new()          ## volante e banco: segurar o direcional para baixo
+var comandos := ComandosRua.new()          ## segurar o direcional para cima, como na rua
+var parado := false
 var playing := false
 var _drag := false
 var _moved := 0.0
@@ -30,7 +33,8 @@ func _ready() -> void:
 	lab.car.add_child(deck)
 	var ms := MediaScreen.new(); ms.deck = deck; ms.s = s
 	lab.attach_media(ms)
-	add_child(hud); hud.setup(s, lab, deck); hud.exit_requested.connect(_sair)
+	add_child(hud); hud.setup(s, lab, deck); hud.exit_requested.connect(_sair); hud.add_child(regulagem); regulagem.setup(self)
+	hud.add_child(comandos); comandos.setup(self)
 	add_child(menu); menu.setup(hud, s); menu.enter.connect(enter); menu.mundo.connect(_mundo); menu.pista.connect(_pista)
 	s.event.connect(_on_event)
 	_load_ms = Time.get_ticks_msec() - t0
@@ -116,6 +120,7 @@ func _process(dt: float) -> void:
 	deck.outside = 0.0 if lab.cam.mode == "motorista" else 1.0 - lab.car.any_open()
 	if s.dyno.busy():
 		return
+	s.sim.gearbox.manda = int(App.settings.manual) > 0          # na oficina a embreagem é sempre do jogo
 	var typing := get_viewport().gui_get_focus_owner() is LineEdit
 	var g := Input.get_action_strength("acelerar") if playing and not typing else 0.0
 	var b := Input.get_action_strength("frear") if playing and not typing else 0.0
@@ -153,7 +158,8 @@ func _describe(a: String, node: String) -> String:
 	match a:
 		"porta", "abrir": return "%s %s" % ["Fechar" if g[node] > .5 else "Abrir", String(lab.car.anim.hinges[node].label).to_lower()]
 		"motor": return "Desligar o motor" if s.sim.engine.running else "Dar partida"
-		"cambio": return "Trocar posição do câmbio"
+		"cambio": return "Trocar de marcha" if s.sim.gearbox.kind == "manual" else "Trocar posição do câmbio"
+		"capota": return "%s a capota marítima" % ("Fechar" if g.tonneau > .5 else "Abrir")
 		"freio_mao": return "Soltar freio de mão" if s.sim.handbrake else "Puxar freio de mão"
 		"sentar": return "Sentar no banco do motorista" if lab.cam.mode != "motorista" else ""
 		"limpador": return "Ligar limpadores" if not s.lights.wiper else "Desligar limpadores"
@@ -173,7 +179,12 @@ func _click() -> void:
 	match a:
 		"porta", "abrir": lab.car.toggle(node)
 		"motor": s.toggle_engine()
-		"cambio": s.select((s.sim.gearbox.selector + 1) % 5)
+		"cambio":
+			var gb := s.sim.gearbox
+			if gb.kind != "manual": s.select((gb.selector + 1) % 5)
+			elif gb.gear >= gb.ratios.size(): s.select(Gearbox.Sel.N)
+			else: s.shift(1)
+		"capota": _capota()
 		"freio_mao": s.toggle_handbrake()
 		"sentar": lab.cam.set_mode("motorista"); App.sfx("cinto", lab.car.global_position + Vector3(0, .9, 0), lab.car, -4.0)
 		"limpador": s.lights.wiper = not s.lights.wiper
@@ -188,9 +199,27 @@ func _click() -> void:
 				hud.rebuild()
 
 
+func _input(e: InputEvent) -> void:
+	if playing and lab.cam and hud.current == "" and (comandos.visible or not s.dyno.busy()) and comandos.recebe(e):
+		get_viewport().set_input_as_handled()
+
+
+func aciona(k: String) -> void:
+	_acoes()[k].call()
+
+
+func itens_comandos() -> Array:
+	var L := s.lights; var g: Dictionary = lab.car.goal; var ab := func(n: String) -> String: return "aberta" if g.get(n, 0.0) > .5 else ""
+	var o := [["farol", "Farol", "ligado" if L.low else "desligado"], ["alerta", "Pisca-alerta", "ligado" if L.hazard else "desligado"], ["limpador", "Limpador", "ligado" if L.wiper else "desligado"], ["luz_teto", "Luz interna", "ligado" if L.dome else "desligado"], ["vidros", "Vidros", "abertos" if g.window_fl > .5 else "fechados"], ["capo", "Capô", "aberto" if g.hood > .5 else ""], ["mala", String(lab.car.anim.hinges.tailgate.label), ab.call("tailgate")]]
+	if lab.car.tem_capota(): o.append(ComandosRua.item_capota(lab.car))
+	return o + [["porta_lado", "Porta do motorista", ab.call("door_fl")], ["porta_outra", "Porta do passageiro", ab.call("door_fr")]]
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if lab.cam == null:
 		return
+	if playing and hud.current == "" and not s.dyno.busy() and regulagem.recebe(e):
+		get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed("foto"):
 		_photo(); return
 	if e.is_action_pressed("ui_cancel") or e.is_action_pressed("pausa"):
@@ -224,17 +253,22 @@ func _unhandled_input(e: InputEvent) -> void:
 		_keys(e)
 
 
-func _keys(e: InputEvent) -> void:
+func _acoes() -> Dictionary:
 	var L := s.lights
-	var acts := {
+	return {
+		"porta_lado": func(): lab.car.toggle("door_fl"), "porta_outra": func(): lab.car.toggle("door_fr"),
 		"motor": func(): s.toggle_engine(), "marcha_sobe": func(): s.shift(1), "marcha_desce": func(): s.shift(-1), "freio_mao": func(): s.toggle_handbrake(),
 		"cambio_p": func(): s.select(Gearbox.Sel.P), "cambio_r": func(): s.select(Gearbox.Sel.R), "cambio_n": func(): s.select(Gearbox.Sel.N), "cambio_d": func(): s.select(Gearbox.Sel.D), "cambio_m": func(): s.select(Gearbox.Sel.M),
 		"farol": func(): L.low = not L.low; _on_event("botao"), "seta_e": func(): L.left = not L.left; L.right = false, "seta_d": func(): L.right = not L.right; L.left = false, "alerta": func(): L.hazard = not L.hazard, "limpador": func(): L.wiper = not L.wiper; _on_event("botao"), "luz_teto": func(): L.dome = not L.dome; _on_event("botao"),
-		"porta": _seat, "capo": func(): lab.car.toggle("hood"), "mala": func(): lab.car.toggle("tailgate"), "vidros": _windows, "camera": func(): lab.cam.next(), "puxada": func(): hud._toggle_pull(), "ventilador": func(): s.fan = not s.fan, "som": func(): deck.toggle(), "faixa_prox": func(): deck.passa(1), "faixa_ant": func(): deck.passa(-1),
+		"porta": _seat, "capo": func(): lab.car.toggle("hood"), "mala": func(): lab.car.toggle("tailgate"), "capota": func(): _capota(), "comandos": func(): comandos.abre(), "vidros": _windows, "camera": func(): lab.cam.next(), "puxada": func(): hud._toggle_pull(), "ventilador": func(): s.fan = not s.fan, "som": func(): deck.toggle(), "faixa_prox": func(): deck.passa(1), "faixa_ant": func(): deck.passa(-1),
 		"elevador": func(): lab.lift_goal = (0.0 if lab.lift_goal > .5 else 1.75) if lab.on_lift else 0.0, "modo": func(): s.next_mode(), "interface": func(): hud.visible = not hud.visible, "desempenho": func(): App.set_setting("show_fps", not App.settings.show_fps),
 	}
+
+
+func _keys(e: InputEvent) -> void:
+	var acts := _acoes()
 	for k in acts:
-		if e.is_action_pressed(k):
+		if InputMap.has_action(k) and e.is_action_pressed(k):
 			get_viewport().set_input_as_handled(); acts[k].call(); return
 
 
@@ -248,11 +282,16 @@ func _seat() -> void:
 	c.set_open("door_fl", 0.0)
 
 
+func _capota() -> void:
+	if lab.car.tem_capota(): lab.car.toggle("tonneau")
+	else: hud.toast("Este carro não tem capota marítima.", "aviso")
+
+
 func _windows() -> void:
 	if s.ignition == Session.IGN_OFF:
 		hud.toast("Os vidros são elétricos: ligue a ignição.", "aviso"); return
 	var v := 0.0 if lab.car.goal.window_fl > .5 else 1.0
-	for w in ["window_fl", "window_fr", "window_rl", "window_rr"]:
+	for w in lab.car.anim.slides:
 		lab.car.set_open(w, v)
 
 

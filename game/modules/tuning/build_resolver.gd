@@ -27,6 +27,8 @@ static func base(pkg: VehiclePackage) -> Dictionary:
 		"cooling_gain": 1.0, "thermostat_lo": q.thermostat_c[0], "thermostat_hi": q.thermostat_c[1], "fan_on_c": q.fan_on_c,
 		"injector_g_s": p.fueling.injector_g_s, "pump_g_s": p.fueling.pump_g_s, "rail_bar": p.fueling.rail_bar,
 	}
+	if e.get("diesel", false):
+		engine.merge({"diesel": true, "torque_map": pkg.ecu.torque_map, "torque_gain": 1.0, "lambda_smoke": e.get("lambda_smoke", 1.2), "vnt": t.get("vnt", 2.5), "overboost": pkg.ecu.get("overboost", {})})
 	var gearbox: Dictionary = p.gearbox.duplicate()
 	gearbox.merge({
 		"type": pkg.value("transmission.type"), "ratios": pkg.value("transmission.ratios"),
@@ -91,6 +93,9 @@ static func resolve(pkg: VehiclePackage, build: Dictionary, custom_ecu := {}) ->
 		extra = [[1500, b * 0.15], [2500, b * 0.75], [3500, b], [5500, b * 1.1], [6500, b * 0.8]]
 		r.engine.cut_rpm = clampf(custom_ecu.get("cut_rpm", 6500.0), 5500.0, 7500.0)
 		r.engine.redline_rpm = r.engine.cut_rpm - 300.0
+		if r.engine.get("diesel", false):          # no diesel o mapa próprio mexe em pressão e combustível juntos; o giro muda pouco
+			r.engine.torque_gain = 1.0 + 0.55 * b
+			r.engine.cut_rpm = clampf(custom_ecu.get("cut_rpm", 4600.0), 4300.0, 5000.0); r.engine.redline_rpm = r.engine.cut_rpm - 200.0
 		r.engine.lambda_wot = clampf(custom_ecu.get("lambda", 0.92), 0.80, 1.05)
 		r.engine.knock_margin = clampf(custom_ecu.get("knock_margin", 0.92), 0.70, 1.15)
 	if not extra.is_empty():
@@ -102,6 +107,8 @@ static func resolve(pkg: VehiclePackage, build: Dictionary, custom_ecu := {}) ->
 		var lado: float = (p0.width * p0.aspect) / (float(r.tire.width_mm) * r.tire.aspect)
 		r.tire.mu *= pow(larg, 0.20); r.tire.rolling_coef *= pow(larg, 0.30)
 		r.tire.b_lat *= pow(clampf(lado, 0.6, 2.4), 0.18)
+	if pkg.physics.has("cacamba"):          # caminhonete: x atrás do eixo dianteiro e z acima do chão do meio da carga, em metros; util_kg é o limite
+		r.chassis.cacamba = pkg.physics.cacamba
 	# massa não suspensa e refrigeração de freios acompanham o conjunto instalado
 	return r
 

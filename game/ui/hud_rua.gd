@@ -23,6 +23,7 @@ var _painel: Control
 var _tela: TelaMenu
 var _da_pausa := false
 var comandos := ComandosRua.new()
+var regulagem := Regulagem.new()
 var tele := Telemetria.new()
 var _cortina: ColorRect
 var _t := 0.0
@@ -53,6 +54,7 @@ func setup(rua: Rua) -> void:
 	_avisos.set_anchors_preset(Control.PRESET_CENTER_TOP); _avisos.grow_horizontal = Control.GROW_DIRECTION_BOTH; _avisos.offset_top = 36; _avisos.custom_minimum_size.x = 460; _avisos.add_theme_constant_override("separation", 8); _avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(_avisos)
 	root.add_child(tele); tele.setup(r)
 	root.add_child(comandos); comandos.setup(r)
+	root.add_child(regulagem); regulagem.setup(r)
 	_cortina = ColorRect.new(); _cortina.color = Style.BG; _cortina.set_anchors_preset(Control.PRESET_FULL_RECT); _cortina.visible = false; root.add_child(_cortina)
 
 
@@ -179,7 +181,7 @@ func _comandos(c: Kit.Corpo) -> void:
 	for t in ["", "Teclado", "Controle"]: g.add_child(Style.label(t, 18, Style.TXT, 600))
 	for k in App.bindings:
 		if not k in ["puxada", "ventilador", "elevador"]:
-			var a := Style.label(App.bindings[k].label, 18, Style.DIM); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_child(a); g.add_child(Style.label(App.key_text(k), 18, Style.YELLOW, 600)); g.add_child(Style.label(App.controle.texto(k), 18, Style.YELLOW, 600))
+			var a := Style.label(App.bindings[k].label, 18, Style.DIM); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_child(a); g.add_child(Style.label(App.key_text(k), 18, Style.YELLOW, 600)); g.add_child(Style.label("segurar " + App.controle.texto("motor") if k == "regulagem" else App.controle.texto(k), 18, Style.YELLOW, 600))
 
 
 func _tempos(c: Kit.Corpo) -> void:

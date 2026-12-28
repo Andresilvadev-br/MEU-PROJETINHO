@@ -16,7 +16,7 @@ def volante(sport):
     o = curve([(-.040, -.150), (-.024, -.160), (.024, -.160), (.040, -.150)], 6); tr.append(sweep(np.c_[np.full(len(o), X0 - .001), o], .0046, 8)); k["trim_silver"] = merge(*tr)
     POD = [(.0895, .0300), (.124, .0315), (.1625, .0262), (.1715, .0115), (.1575, -.0090), (.130, -.0200), (.0895, -.0220)]
     comandos(k, POD)
-    k["gloss_black"] = rbox((.0138, 0, .008), (.0022, .034, .0098), .0018, 2); q = np.array([(.030, .0118), (-.030, .0118), (-.036, .006), (-.036, -.006), (-.030, -.0118), (.030, -.0118), (.036, -.006), (.036, .006)]); k["emblem"] = merge(sweep(np.c_[np.full(8, .0146), q[:, 0], q[:, 1] + .008], .0018, 6, closed=True, caps=False), letras("JIPE", .0118, .0164, .008, .0011, 1.25))
+    import emblema as EMB; e_ = EMB.pecas("jeep", (.0162, 0, .006), (1., 0, 0), .0225, .005); k["emblem"] = e_["emblem"]; k["gloss_black"] = e_["gloss_black"]
     if sport: k["stitch_light"] = sweep(path[[94, 95, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 

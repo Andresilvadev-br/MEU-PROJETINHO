@@ -185,7 +185,7 @@
   "letreiros": [
    {
     "no": "tailgate",
-    "texto": "FIATI",
+    "texto": "FIAT",
     "altura": 0.042,
     "pos": [
      0,
@@ -202,7 +202,7 @@
    },
    {
     "no": "tailgate",
-    "texto": "Fastbeque",
+    "texto": "Fastback",
     "altura": 0.044,
     "pos": [
      0,

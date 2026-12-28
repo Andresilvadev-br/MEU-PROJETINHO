@@ -1,0 +1,106 @@
+{
+ "schema": "projetinho.ecu/1",
+ "note": "Diesel. torque_map: rpm e torque no virabrequim que a central pede com o pé no fundo; 800 e 1100 rpm são estimados, os outros vêm da ficha. boost_map: pressão pedida em bar (as duas colunas são iguais). overboost: força extra por pouco tempo, só nas marchas do meio acima de 50 km/h.",
+ "torque_map": [
+  [
+   600,
+   120
+  ],
+  [
+   800,
+   170
+  ],
+  [
+   1100,
+   400
+  ],
+  [
+   1400,
+   580
+  ],
+  [
+   2000,
+   580
+  ],
+  [
+   3000,
+   580
+  ],
+  [
+   3250,
+   558
+  ],
+  [
+   3500,
+   518
+  ],
+  [
+   4000,
+   453
+  ],
+  [
+   4300,
+   400
+  ],
+  [
+   4650,
+   300
+  ]
+ ],
+ "boost_map": [
+  [
+   600,
+   0.1,
+   0.1
+  ],
+  [
+   1000,
+   0.65,
+   0.65
+  ],
+  [
+   1250,
+   1.25,
+   1.25
+  ],
+  [
+   1500,
+   1.6,
+   1.6
+  ],
+  [
+   2000,
+   1.65,
+   1.65
+  ],
+  [
+   3000,
+   1.65,
+   1.65
+  ],
+  [
+   3500,
+   1.6,
+   1.6
+  ],
+  [
+   4000,
+   1.5,
+   1.5
+  ],
+  [
+   4650,
+   1.25,
+   1.25
+  ]
+ ],
+ "overboost": {
+  "ganho": 1.054,
+  "tempo_s": 10.0,
+  "descanso_s": 8.0,
+  "marchas": [
+   3,
+   4
+  ]
+ }
+}

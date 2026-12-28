@@ -3,7 +3,7 @@ console preto brilhante com seletor pequeno, volante com almofada em trapézio e
 from cabine_comum import *
 from cabine_comum import teto as _teto
 from golfe19_cabine import fechado, escreve
-from golfe26_rosto import badge, disco
+from golfe26_rosto import badge, disco; import emblema as EMB
 
 def volante(sport):
     """Plano yz local, eixo x para o motorista: aro grosso de base reta, almofada em trapézio, braços prateados que afinam e raio de baixo em "U" vermelho com a plaqueta GT."""
@@ -25,7 +25,7 @@ def volante(sport):
     pl = lambda x, y, z: smax(polygon(np.abs(y), z, [(-.001, -.1190), (.0195, -.1190), (.0185, -.1385), (-.001, -.1385)], .0015), np.abs(x + .0135) - .0030, .001); k["gloss_black"] = merge(mesh(pl, (-.020, -.024, -.143), (-.008, .024, -.115), .0010), mesh(lambda x, y, z: smax(polygon(np.abs(y), z, [(-.001, -.070), (.0225, -.070), (.0205, -.1200), (-.001, -.1200)], .002), np.abs(x + .0225) - .0060, .003), (-.035, -.028, -.126), (-.012, .028, -.064), .0020))
     gt = [np.array(q) for q in ([(.0014, .0026), (.0039, .0040), (.0074, .0040), (.0095, .0022), (.0095, -.0022), (.0074, -.0040), (.0031, -.0040), (.0019, -.0024), (.0019, -.0002), (.0053, -.0002)], [(-.0095, .0040), (-.0012, .0040)], [(-.0053, .0040), (-.0053, -.0040)])]; k["trim_silver"] = merge(k["trim_silver"], *[sweep(np.c_[np.full(len(q), -.0102), q[:, 0], q[:, 1] - .1285], .0009, 6) for q in gt])
     c = np.linspace(0, 2 * np.pi, 48, endpoint=False); k["chrome"] = sweep(np.c_[.0175 - dome(.0275 * np.cos(c), HZ + .0275 * np.sin(c)), .0285 * np.cos(c), HZ + .0285 * np.sin(c)], .0016, 8, closed=True, caps=False)
-    k["emblem"] = badge(np.array([.0185, 0, HZ]), np.array([1., 0, 0]), .0225); k["gloss_black"] = merge(k["gloss_black"], disco(np.array([.0172, 0, HZ]), np.array([1., 0, 0]), .0285, .006))
+    e_ = EMB.pecas("volkswagen", (.0185, 0, HZ), (1., 0, 0), .0280, .006); k["emblem"] = e_["emblem"]; k["gloss_black"] = merge(k["gloss_black"], e_["gloss_black"])
     # costura cruzada por dentro do aro
     i = np.arange(3, 118); m = (np.abs(np.cos(t[i])) < 1.1) & ~((np.abs(np.sin(t[i])) > .93) & (z[i] < .034) & (z[i] > -.046)) & ~((np.abs(y[i]) < .045) & (z[i] < 0)); i = i[m]; d = np.gradient(path, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; dentro_ = -path / np.linalg.norm(path, axis=1)[:, None]; o = []
     for j in i:

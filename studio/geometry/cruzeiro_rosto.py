@@ -2,6 +2,7 @@
 Contornos medidos nas fotos de estudo (distância pelo contorno da carroceria, altura)."""
 from apoio import *
 from acessorios import *
+import emblema as EMB
 
 def emblema(k, no, fn, z0, w, h, fora=.006, s=1):
     """Emblema próprio da marca fictícia: placa preta de seis pontas, aro prateado e um C largo de cantos cortados, tudo em sólido. s = 1 na frente, -1 atrás (o C abre sempre para a direita de quem olha)."""
@@ -94,7 +95,7 @@ def rosto(k, P):
         for u in np.arange(.070, .64, .074):
             p_ = np.array([(u, float(a(u))), (u - .052, float(b(u - .052)))]);
             if u > .10 and (polygon(*p_.T, B.HEXA) < .002).all(): FU("bumper_f", "black", [(p_[0, 0] - .004, p_[0, 1]), (p_[1, 0] - .004, p_[1, 1])], [(p_[0, 0] + .004, p_[0, 1]), (p_[1, 0] + .004, p_[1, 1])], depth=.020, thick=.022, n=8)
-    emblema(k, "bumper_f", front_y, .6550, .0780, .0285, .0215); k.add("bumper_f", "black", rbox(front_y(0., .515, .030), (.026, .110, .040), .004, 1))      # suporte da placa
+    EMB.poe(k, "bumper_f", "chevrolet", front_y(0., .6550, .0230), (-1., 0, .05), .0800, .024); k.add("bumper_f", "black", rbox(front_y(0., .515, .030), (.026, .110, .040), .004, 1))      # suporte da placa
     # ---------- neblina: nicho preto, aletas de lado, moldura cromada em "C" e farol redondo
     back, wall = recess(P["open_intake"], .048); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "clad", mm(wall))
     FU("bumper_f", "trim_silver", [(1.1021, 0.5493), (0.9964, 0.5263), (0.9110, 0.5043), (0.8269, 0.4585), (0.7860, 0.4184), (0.7743, 0.4024), (0.7936, 0.3833), (0.8489, 0.3672), (0.9813, 0.3662), (1.1903, 0.3688)], [(1.1035, 0.5604), (0.9982, 0.5383), (0.8901, 0.5123), (0.8043, 0.4864), (0.7216, 0.4235), (0.6826, 0.3864), (0.7243, 0.3628), (0.8064, 0.3499), (0.9791, 0.3517), (1.1991, 0.3583)], depth=-.0035, thick=.030, n=130)
@@ -123,7 +124,7 @@ def rosto(k, P):
     k.add("tailgate", "trim_silver", strip(sy([(0, .9690), (0.2501, 0.9722), (0.3302, 0.9743), (0.3721, 0.9807)]), sy([(0, .9955), (0.2500, 0.9983), (0.3350, 0.9963), (0.3741, 0.9867)]), fn=rear_y, depth=-.0075, thick=.030, n=90))
     for s in (1, -1): k.add("tailgate", "light_dome", rbox(rear_y(s * .100, .9645, -.004), (.006, .024, .003), .0015))
     k.add("tailgate", "black", rbox(rear_y(.175, .9605, -.002), (.010, .014, .009), .003)); k.add("tailgate", "gloss_black", xform(lathe([(0, .004), (.005, .003), (.007, 0)], 20, "x"), rear_y(.175, .9590, .007)))
-    emblema(k, "tailgate", rear_y, 1.0360, .0740, .0245, .0030, -1)
+    EMB.poe(k, "tailgate", "chevrolet", rear_y(0., 1.0360, .0060), (1., 0, .02), .0640, .014)
     # ---------- contorno cromado dos vidros: acompanha cada porta e fecha nas pontas, na carroceria
     # o contorno sai do próprio recorte dos vidros, deslocado 7 mm para fora: a moldura não tem como desencontrar do vidro
     tip_f, tip_t = B.DLO_F[:len(B.DLO_F)], B.DLO_T; xs = np.linspace(tip_f[-1, 0] + .012, 3.56, 90); O_ = np.r_[tip_f[1:-1], np.c_[xs, B.dlo_top(xs)], tip_t[2:-1][::-1], np.c_[np.linspace(3.545, 1.41, 70), B.belt_z(np.linspace(3.545, 1.41, 70))]]

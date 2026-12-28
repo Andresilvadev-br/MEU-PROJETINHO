@@ -51,7 +51,7 @@ func setup(session: Session) -> bool:
 	var reach := (float(s.pkg.value("dim.wheelbase_mm")) * 0.001 - 2.566) * 0.5      # os rolos correm no trilho até o entre-eixos do carro
 	for k in ["roller_f1", "roller_f2", "roller_r1", "roller_r2"]:
 		n[k].position.x += clampf(reach, -0.09, 0.09) * (-1.0 if k.begins_with("roller_f") else 1.0)
-	car.set_build(s.build, s.resolved)
+	car.set_build(s.build, s.resolved); car.poe_posto(App.settings.posto.get(s.pkg.id, {}))
 	refresh_custom()
 	sound = SoundRig.new()
 	sound.qualidade = int(App.settings.som_qualidade); sound.cadencia = 8000
@@ -259,7 +259,7 @@ func _screens() -> void:
 ## A tela da multimídia é criada pela interface e entregue aqui.
 func attach_media(c: Control) -> void:
 	media_vp = _viewport(Vector2i(1048, 568), c)
-	car.screen_quad("screen_center", media_vp.get_texture()).layers = 2
+	if car.nodes.has("screen_center"): car.screen_quad("screen_center", media_vp.get_texture()).layers = 2
 
 
 func refresh_graphs() -> void:
@@ -305,6 +305,7 @@ func _engine_on_stand() -> void:
 	for k in ["engine_block", "valve_cover", "intake_manifold", "manifold", "turbo_big", "spark_plugs", "oil", "belt_drive"]:
 		if k == "turbo_big" and s.pkg.physics.engine.get("aspirated", false):
 			continue
+		if not car.nodes.has(k): continue          # diesel não tem velas
 		var m := MeshInstance3D.new()
 		var src: MeshInstance3D = car.nodes[k]
 		m.mesh = src.mesh

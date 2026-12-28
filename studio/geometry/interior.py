@@ -172,7 +172,7 @@ def moldura(fundo):
     u, i = np.unique(E, return_inverse=True); i = i.reshape(E.shape); p = g.v[u]; lados = (p[:, 0] - B.base_x(p[:, 1]) > .004)[i].all(1)          # a base não leva aba: fica debaixo do painel
     n = normals(raw, p); d = np.maximum(fundo(*p.T), .02)[:, None]; N = len(u)
     fora = gradient(vidro, p); fora -= (fora * n).sum(1, keepdims=True) * n; fora /= np.maximum(np.linalg.norm(fora, axis=1, keepdims=True), 1e-6); fora[np.abs(p[:, 1]) < 1e-6, 1] = 0
-    dobra = p - n * (d - .004) + fora * .060
+    dobra = p - n * (d - .004) + fora * getattr(B, "ABA_L", .060)
     for _ in range(3): g_ = gradient(raw, dobra); dobra = dobra - g_ * (np.maximum(raw(*dobra.T) + .028, 0) / np.maximum((g_ * g_).sum(1), .15))[:, None]
     def faixa(e, *L):
         a, b = e.T; v = np.concatenate(L); f = np.concatenate([np.r_[np.c_[a + j * N, b + j * N, b + (j + 1) * N], np.c_[a + j * N, b + (j + 1) * N, a + (j + 1) * N]] for j in range(len(L) - 1)])

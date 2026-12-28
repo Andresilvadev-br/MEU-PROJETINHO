@@ -1,0 +1,72 @@
+{
+ "schema": "projetinho.vehicle/1",
+ "id": "wolks_savero_extrema",
+ "display_name": "Volkswagen Saveiro Extreme",
+ "category": "picape_compacta",
+ "fictional": true,
+ "files": {
+  "spec": "spec.json",
+  "physics": "physics.json",
+  "ecu": "ecu.json",
+  "sound": "sound.json",
+  "customization": "customization.json",
+  "animations": "animations.json",
+  "license": "license.json",
+  "model": "model.glb"
+ },
+ "stock_build": {
+  "ecu": "ecu_stock",
+  "turbo": "turbo_stock",
+  "intercooler": "ic_stock",
+  "radiator": "rad_stock",
+  "intake": "intake_stock",
+  "air_filter": "filter_stock",
+  "exhaust": "exhaust_stock",
+  "downpipe": "dp_stock",
+  "muffler": "muffler_stock",
+  "injectors": "inj_stock",
+  "fuel_pump": "pump_stock",
+  "pistons": "pistons_stock",
+  "rods": "rods_stock",
+  "clutch": "clutch_stock",
+  "transmission": "trans_stock",
+  "differential": "diff_stock",
+  "suspension": "susp_stock",
+  "brakes": "brakes_stock",
+  "weight": "weight_stock",
+  "aero": "aero_stock",
+  "wheels": "wheels_garra_15",
+  "tires": "tires_rua_205_60_15",
+  "spark_plugs": "plugs_stock",
+  "battery": "battery_stock"
+ },
+ "stages": {
+  "stage3": {
+   "wheels": "wheels_garra_17_7",
+   "tires": "tires_esportivo_205_45_17"
+  }
+ },
+ "parts": {
+  "brakes_stock": {
+   "desc": "Disco ventilado de 256 mm na frente e sólido de 232 mm atrás."
+  },
+  "brakes_sport": {
+   "name": "Discos 276 mm",
+   "msg": {
+    "wheels.rim": "Discos de 276 mm não cabem em rodas menores que 15\"."
+   }
+  },
+  "brakes_race": {
+   "name": "Kit 300 mm",
+   "msg": {
+    "wheels.rim": "Discos de 300 mm exigem rodas de 17\" ou mais."
+   }
+  }
+ },
+ "sem": [
+  "door_rl",
+  "door_rr",
+  "window_rl",
+  "window_rr"
+ ]
+}

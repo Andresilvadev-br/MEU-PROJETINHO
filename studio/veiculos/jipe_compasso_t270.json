@@ -204,7 +204,7 @@
   "letreiros": [
    {
     "no": "hood",
-    "texto": "J I P E",
+    "texto": "J E E P",
     "altura": 0.03,
     "pos": [
      0,
@@ -221,7 +221,7 @@
    },
    {
     "no": "tailgate",
-    "texto": "JIPE",
+    "texto": "JEEP",
     "altura": 0.03,
     "pos": [
      0,
@@ -253,7 +253,7 @@
    },
    {
     "no": "door_fl",
-    "texto": "COMPASSO",
+    "texto": "COMPASS",
     "altura": 0.034,
     "pos": [
      1.63,
@@ -270,7 +270,7 @@
    },
    {
     "no": "door_fr",
-    "texto": "COMPASSO",
+    "texto": "COMPASS",
     "altura": 0.034,
     "pos": [
      1.63,

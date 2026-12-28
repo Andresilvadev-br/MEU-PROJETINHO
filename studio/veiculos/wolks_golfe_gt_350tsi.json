@@ -227,7 +227,7 @@
   "letreiros": [
    {
     "no": "bumper_f",
-    "texto": "GT",
+    "texto": "GTI",
     "altura": 0.036,
     "pos": [
      0.1133,
@@ -244,7 +244,7 @@
    },
    {
     "no": "tailgate",
-    "texto": "GT",
+    "texto": "GTI",
     "altura": 0.042,
     "pos": [
      0,

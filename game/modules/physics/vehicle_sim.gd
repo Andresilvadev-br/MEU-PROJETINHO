@@ -85,6 +85,10 @@ var _tcs_cut := 0.0
 var _acc := 0.0
 var _front_share := 1.0
 var tracao := 0               ## caminhonete 4x4: 0 só atrás, 1 nas quatro com os eixos travados juntos, 2 reduzida
+var _permanente := false      ## tração nas quatro o tempo todo, com diferencial central que trava sozinho
+var carga_kg := 0.0           ## peso na caçamba, em kg; muda com poe_carga()
+var _vazio := {}              ## massa, centro e inércias sem carga
+var _peso: PackedFloat64Array = [0, 0, 0, 0]       ## quanto a carga põe em cada roda, N
 var _elo := 0.0               ## torque que a caixa de transferência passa de um eixo para o outro
 
 # rua: sem chão definido vale a pista plana de sempre
@@ -131,6 +135,7 @@ func configure(resolved: Dictionary) -> void:
 	gearbox.rpm_cut = resolved.engine.cut_rpm
 	gearbox.rpm_red = resolved.engine.redline_rpm
 	gearbox.idle = resolved.engine.idle_rpm
+	gearbox.mapa = g.get("mapa", {})
 	if g.type == "cvt":
 		gearbox.cvt = g.cvt
 		gearbox.cvt_r = g.cvt.low
@@ -146,7 +151,8 @@ func configure(resolved: Dictionary) -> void:
 		fc.capacity = resolved.converter.lockup_capacity_nm
 		coupling = fc
 	tracao = 0
-	_front_share = {"fwd": 1.0, "rwd": 0.0, "awd": 0.55, "4x4": 0.0}.get(g.drive, 1.0)
+	_front_share = {"fwd": 1.0, "rwd": 0.0, "awd": 0.55, "4x4": 0.0, "permanente": 0.40}.get(g.drive, 1.0)
+	_permanente = g.drive == "permanente"
 	var c: Dictionary = resolved.chassis
 	var a: float = c.wheelbase * (1.0 - c.front_fraction)
 	var b: float = c.wheelbase * c.front_fraction
@@ -160,7 +166,32 @@ func configure(resolved: Dictionary) -> void:
 		tires.append(t)
 		fz[i] = t.fz_ref
 		_pneu_j = 1900.0 * maxf(TireMesh.massas(resolved.tire.width_mm, resolved.tire.aspect, resolved.tire.rim_in)[0], 1.5)
+	_vazio = {}; _peso = [0, 0, 0, 0]
+	var levava := carga_kg
+	carga_kg = 0.0
+	if levava > 0.0: poe_carga(levava)
 	set_mode(mode)
+
+
+## Caminhonete: põe ou tira peso da caçamba. Massa, centro de gravidade e inércias mudam, e a mola abaixa o que tiver de abaixar.
+## Devolve o peso que ficou.
+func poe_carga(kg: float) -> float:
+	var c: Dictionary = cfg.chassis
+	if not c.has("cacamba"): return 0.0
+	if _vazio.is_empty(): _vazio = {"mass": c.mass, "front_fraction": c.front_fraction, "cg_h": c.cg_h, "i_yaw": c.i_yaw, "i_pitch": c.i_pitch, "i_roll": c.i_roll, "a": c.wheelbase * (1.0 - c.front_fraction)}
+	var q: Dictionary = c.cacamba; var v := _vazio; var antes: float = px[0]
+	carga_kg = clampf(kg, 0.0, float(q.util_kg))
+	var m: float = v.mass + carga_kg; var k := carga_kg / m
+	var a := lerpf(v.a, float(q.x), k); var h := lerpf(v.cg_h, float(q.z), k)
+	var red: float = v.mass * k; var dx: float = float(q.x) - v.a; var dz: float = float(q.z) - v.cg_h          # massa reduzida: teorema dos eixos paralelos
+	c.mass = m; c.cg_h = h; c.front_fraction = 1.0 - a / c.wheelbase
+	c.i_yaw = v.i_yaw + red * dx * dx + carga_kg * 0.26; c.i_pitch = v.i_pitch + red * (dx * dx + dz * dz) + carga_kg * 0.17; c.i_roll = v.i_roll + red * dz * dz + carga_kg * 0.19
+	px = [a, a, a - c.wheelbase, a - c.wheelbase]
+	for i in 4: _peso[i] = m * G * (c.front_fraction if i < 2 else 1.0 - c.front_fraction) * 0.5 - tires[i].fz_ref
+	if carga_kg <= 0.0: _peso = [0, 0, 0, 0]
+	var anda := antes - a          # o ponto que a conta segue é o centro de gravidade: ele muda de lugar, as rodas não
+	mx += anda * cos(yaw); my += anda * sin(yaw); heave += pitch * anda
+	return carga_kg
 
 
 func tem_4x4() -> bool:
@@ -217,7 +248,7 @@ func step(dt: float) -> void:
 	var wt := absf(rt) * w_out * signf(rt) if rt != 0.0 else engine.omega
 	wt = maxf(wt, 0.0)
 	turbine_rpm = wt * EngineModel.RPM
-	var lean := engine.running and pedal > 0.3 and engine.lambda > 1.15 and engine.lambda < 5.0
+	var lean := engine.running and pedal > 0.3 and engine.lambda > 1.15 and engine.lambda < 5.0 and not engine.diesel
 	gearbox.starved = clampf(gearbox.starved + (dt * 0.8 if lean else -dt * 0.04), 0.0, 1.0)
 	gearbox.motor_rpm = engine.rpm()
 	gearbox.step(dt, pedal, turbine_rpm)
@@ -241,12 +272,13 @@ func step(dt: float) -> void:
 	if lim > 0.0:          # limitador eletrônico de velocidade, para os carros que têm
 		cut = maxf(cut, clampf((v - lim) * 0.8 + 0.5, 0.0, 1.0))
 	engine.torque_cut = cut
+	if engine.diesel: engine.sobre_ok = not on_dyno and v > 13.9 and gearbox.gear in cfg.engine.overboost.get("marchas", [])
 	engine.pedal = pedal
 	engine.airflow_ms = maxf(absf(vx), dyno_fan if on_dyno else 0.0)
 	engine.fuel_available = fuel_l > 0.01
 	var used := engine.fuel_used_g
 	engine.step(dt, tq.x)
-	fuel_l = maxf(fuel_l - (engine.fuel_used_g - used) * 0.001 / lerpf(0.745, 0.809, engine.ethanol), 0.0)
+	fuel_l = maxf(fuel_l - (engine.fuel_used_g - used) * 0.001 / engine.densidade(), 0.0)
 
 	var t_shaft := tq.y
 	if rt != 0.0:
@@ -271,8 +303,14 @@ func step(dt: float) -> void:
 		var hv := heave_v + pitch_v * px[i] + roll_v * py[i] - gv[i]
 		comp[i] = -h
 		var o := i ^ 1
+		var rig: float = ax_s.get("base_mola", 0.0)          # eixo rígido: distância entre as molas / bitola. As molas ficam mais juntas que as rodas e seguram menos a inclinação
 		var other := -(heave + pitch * px[o] + roll * py[o] - gz[o])
 		var f: float = ax_s.spring_n_m * comp[i] + ax_s.arb_n_m * (comp[i] - other) * 0.5          # a barra torce metade para cada lado; inteiro, contava duas vezes e o carro quase não inclinava
+		if rig > 0.0:
+			var meio := (comp[i] + other) * 0.5
+			f += ax_s.spring_n_m * (meio - comp[i]) * (1.0 - rig * rig)
+			hv = lerpf((heave_v + pitch_v * px[i]) - (gv[i] + gv[o]) * 0.5, hv, rig * rig)
+			f += float(ax_s.get("mola2_n_m", 0.0)) * maxf(meio - float(ax_s.get("mola2_m", 0.05)), 0.0)          # lâmina de baixo do feixe: só encosta com peso
 		f -= (ax_s.damper_bump if hv < 0.0 else ax_s.damper_rebound) * hv
 		var bate: float = comp[i] - ax_s.travel_m * 0.35          # batente de borracha: encosta a 70% do curso e endurece aos poucos
 		if bate > 0.0:
@@ -283,7 +321,7 @@ func step(dt: float) -> void:
 		if fz[i] > 0.0:
 			f += _geo_x * (-1.0 if i < 2 else 1.0)
 		fz[i] = maxf(tires[i].fz_ref + f, 0.0)
-		var up := fz[i] - tires[i].fz_ref
+		var up := fz[i] - tires[i].fz_ref - _peso[i]
 		sum_z += up
 		m_pitch += up * px[i]
 		m_roll += up * py[i]
@@ -306,11 +344,14 @@ func step(dt: float) -> void:
 			esterco[1] = atan(c.wheelbase * tg / (c.wheelbase + c.track_f * 0.5 * tg))
 		# buchas, pneus e coluna cedem com a força lateral: é o que dá peso à direção
 		var cede: float = _dir.get("compliance_f", 0.0) * (fy[0] + fy[1])
-		toe_t = _dir.get("compliance_r", 0.0) * (fy[2] + fy[3])
+		toe_t = _dir.get("compliance_r", 0.0) * (fy[2] + fy[3]) + float(_dir.get("eixo_vira", 0.0)) * (roll - (gz[2] - gz[3]) / (py[2] - py[3]))          # eixo rígido: a carroceria inclinada puxa o eixo de lado
 		esterco[0] -= cede; esterco[1] -= cede
 	var relax: float = _dir.get("relax_m", 0.4)
 	volta_nm = 0.0
 	_elo = clampf(((w[2] + w[3]) - (w[0] + w[1])) * 60.0, -3000.0, 3000.0) if tracao > 0 else 0.0
+	if _permanente:          # diferencial central autoblocante: segura a diferença entre os eixos até o limite dele
+		var trava := 90.0 + 0.30 * absf(t_axle)
+		_elo = clampf(((w[2] + w[3]) - (w[0] + w[1])) * 60.0, -trava, trava)
 	var tot_x := 0.0
 	var tot_y := 0.0
 	var m_yaw := 0.0
@@ -487,7 +528,7 @@ func _embreia(dt: float) -> void:
 	if gearbox.shifting() and gearbox.kind != "dct":
 		alvo = 0.0
 	elif _saindo:
-		var sai := lerpf(lento + 350.0, minf(2500.0, gearbox.rpm_red * 0.42), pedal)
+		var sai := lerpf(lento + 350.0, minf(2500.0, gearbox.rpm_red * 0.42) if gearbox.kind != "manual" else gearbox.rpm_red * 0.68, pedal)          # no manual, pé no fundo é saída com o giro alto e a embreagem patinando
 		alvo = pow(clampf((r - lento) / (sai - lento), 0.0, 1.0), 0.625)
 		if gearbox.kind != "manual" and brake < 0.05 and not handbrake:      # o automatizado anda devagar sozinho, como um automático
 			alvo = maxf(alvo, 0.15 * clampf((r - lento * 0.80) / 120.0, 0.0, 1.0))

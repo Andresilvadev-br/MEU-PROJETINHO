@@ -44,7 +44,7 @@ static func summary(vehicle_id: String) -> Dictionary:
 	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(d + "vehicle.json"))
 	var v: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(d + m.files.spec)).get("values", {})
 	var g := func(k: String) -> Variant: return v[k]["v"] if v.has(k) else null
-	return {"id": vehicle_id, "name": m.display_name, "power_cv": g.call("engine.power_ethanol_kw") * 1.35962, "torque_nm": g.call("engine.torque_nm"), "mass": g.call("mass.kerb_kg"),
+	return {"id": vehicle_id, "name": m.display_name, "power_cv": float(v.get("engine.power_diesel_kw", v.get("engine.power_ethanol_kw", {"v": 0.0}))["v"]) * 1.35962, "torque_nm": g.call("engine.torque_nm"), "mass": g.call("mass.kerb_kg"),
 		"litres": g.call("engine.displacement_cc") * 0.001, "turbo": g.call("engine.aspiration") == "turbo", "type": g.call("transmission.type"), "gears": g.call("transmission.ratios").size()}
 
 
@@ -59,7 +59,7 @@ static func open(vehicle_id: String) -> VehiclePackage:
 			p.set(key, p._read(files[key], "projetinho." + key))
 	if FileAccess.file_exists(p.dir + "/acustica.json"):
 		p.sound["acustica"] = p._read("acustica.json", "projetinho.acustica")
-	if not p.physics.get("engine", {}).get("aspirated", false) and p.manifest.has("stock_build") and not p.manifest.stock_build.has("relief"):
+	if not p.physics.get("engine", {}).get("aspirated", false) and not p.physics.get("engine", {}).get("diesel", false) and p.manifest.has("stock_build") and not p.manifest.stock_build.has("relief"):
 		p.manifest.stock_build["relief"] = "bov_stock"          # todo carro turbo sai de fábrica com a válvula que devolve o ar
 	p._validate()
 	PartLibrary.extend(p)
@@ -77,6 +77,15 @@ func value(path: String, fallback: Variant = null) -> Variant:
 
 func entry(path: String) -> Dictionary:
 	return spec.get("values", {}).get(path, {})
+
+
+func diesel() -> bool:
+	return physics.get("engine", {}).get("diesel", false)
+
+
+## Potência de fábrica em kW; nos flex, com etanol.
+func potencia_kw() -> float:
+	return value("engine.power_diesel_kw", value("engine.power_ethanol_kw", 0.0))
 
 
 func full_name() -> String:

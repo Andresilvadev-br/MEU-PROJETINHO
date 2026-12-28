@@ -118,6 +118,17 @@ func _controle() -> void:
 	await _toca(12); hb = sim.handbrake; var alto: bool = m.s.lights.high; await _toca(0); _vale(m.s.lights.high != alto and sim.handbrake == hb, "A aciona o escolhido e não puxa o freio de mão")
 	var ma := sim.gearbox.selector; await _toca(1); _vale(not cm.visible and not m.parado and sim.gearbox.selector == ma, "B fecha os comandos e não troca marcha"); m.s.lights.high = false
 	await _toca(11); _vale(m.s.lights.low != l or alto != m.s.lights.high, "fechado, o toque rápido volta a ser farol")
+	# regulagem de volante e banco: segurar o direcional para baixo
+	var rg := m.hud.regulagem; var lig: bool = m.s.sim.engine.running; m.cam.poe("perseguicao"); m.car.poe_posto({}); await _qd(4)
+	var vol: Node3D = m.car.nodes.steering; var bco: Node3D = m.car.nodes.seat_fl; var v0 := vol.position; var b0 := bco.position; var o0 := m.car.olho()
+	_bot(12, true); await _tempo(0.6); _bot(12, false); await _qd(3); _vale(rg.visible and m.s.sim.engine.running == lig and m.cam.mode == "motorista", "segurar o direcional para baixo abre a regulagem, por dentro, e não mexe no motor")
+	_bot(14, true); await _tempo(2.0); _bot(14, false); await _qd(3); _vale(absf(m.car.posto.va - 0.035) < 0.0005 and vol.position.y > v0.y + 0.028 and not m.s.lights.right, "segurar para a direita sobe o volante até o fim do curso (%.0f mm) sem ligar a seta" % ((vol.position.y - v0.y) * 1000.0)); _tela("regulagem")
+	await _toca(0); _vale(m.car.posto.va == 0.0 and vol.position.is_equal_approx(v0), "A volta o volante ao original")
+	await _toca(12); await _toca(14); _vale(m.car.posto.vp > 0.0 and vol.position.x > v0.x, "profundidade traz o volante para perto")
+	await _toca(12); await _toca(14); _vale(m.car.olho().y > o0.y and bco.position.y > b0.y, "altura do banco sobe o banco e a visão")
+	await _toca(12); await _toca(13); _vale(m.car.olho().x < o0.x and bco.position.x < b0.x and not m.s.lights.left, "banco vai para a frente com a visão, sem ligar a seta")
+	await _toca(1); _vale(not rg.visible and not m.parado and m.cam.mode == "perseguicao", "B fecha a regulagem e volta à câmera de antes"); var gd: Dictionary = App.settings.posto.get(m.s.pkg.id, {}); _vale(absf(float(gd.get("ba", 0.0)) - m.car.posto.ba) < 1e-6 and m.car.posto.ba > 0.0, "o ajuste fica guardado para este carro")
+	App.settings.posto.erase(m.s.pkg.id); m.car.poe_posto({}); lig = m.s.sim.engine.running; await _toca(12); await _qd(3); _vale(m.s.sim.engine.running != lig or m.s.sim.engine.get("cranking") == true, "toque rápido para baixo continua no motor"); if m.s.sim.engine.running != lig: m.s.toggle_engine()
 	for k in ["alerta", "limpador", "luz_teto"]:
 		var campo: String = {"alerta": "hazard", "limpador": "wiper", "luz_teto": "dome"}[k]; var era: bool = m.s.lights[campo]; m.aciona(k); _vale(m.s.lights[campo] != era, "comando %s liga" % k); m.aciona(k)
 	await _toca(6); await _qd(4); var f := get_viewport().gui_get_focus_owner(); _vale(m.parado and f is Button and f.text == "Continuar", "Menu abre a pausa com Continuar escolhido"); _tela("pausa")

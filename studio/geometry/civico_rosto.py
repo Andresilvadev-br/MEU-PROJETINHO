@@ -22,7 +22,7 @@ def rosto(k, P):
     FY("gloss_black", [(0, .528), (.20, .530), (.31, .541), (.40, .566)], [(0, .560), (.20, .561), (.30, .570), (.375, .592)], depth=.002, thick=.026, n=90)
     FU("bumper_f", "gloss_black", [(.545, .556), (.62, .562), (.75, .596), (.90, .620)], [(.500, .600), (.590, .592), (.740, .604), (.890, .625)], depth=.012, thick=.016, n=30)
     fc = lambda y, z: polygon(np.abs(y) + front_y(y, z)[..., 0], z, B.FACE); k.add("bumper_f", "black", tela(front_y, lambda y, z: np.maximum(fc(y, z) + .004, np.maximum(z - .528, np.abs(y) - .40)), -.40, .40, .464, .530, .016, cel=.0165, fio=.0042, passo=.0030, alt=.75))
-    a = np.linspace(0, 2 * np.pi, 11)[:-1]; zc = .607; r_ = sweep(anel(front_y, 0., zc, .047, .041, .022, .012), 1, section=np.c_[.0072 * np.cos(a), .0060 * np.sin(a)], up=(1, 0, 0), closed=True, caps=False); k.add("bumper_f", "chrome", r_)      # moldura do emblema; a letra vem da ficha
+    a = np.linspace(0, 2 * np.pi, 11)[:-1]; zc = .607; import emblema as EMB; EMB.poe(k, "bumper_f", "honda", front_y(0., zc, .0135), (-1., 0, 0), .0560, .010)
     k.add("bumper_f", "gloss_black", strip([(-.041, zc - .035), (.041, zc - .035)], [(-.041, zc + .035), (.041, zc + .035)], fn=front_y, depth=-.0095, thick=.010, n=12))
     # ---------- tomada inferior, neblina e moldura cromada em "C"
     back, wall = recess(P["open_intake"], .050); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "clad", mm(wall)); it = lambda y, z: polygon(np.abs(y) + front_y(y, z)[..., 0], z, B.INTAKE)
@@ -54,7 +54,7 @@ def rosto(k, P):
     RY("chrome", [(0, .3615), (.40, .3625), (.47, .3580), (.512, .3485)], [(0, .3785), (.40, .3805), (.463, .3725), (.514, .3515)], depth=-.004, thick=.034, n=110); RY("clad", [(0, .308), (.40, .309), (.535, .314)], [(0, .345), (.40, .346), (.505, .340)], depth=.004, thick=.026, n=80)
     # ---------- tampa: régua com luzes de placa sobre o nicho e moldura do emblema
     k.add("tailgate", "gloss_black", strip([(-.285, .846), (.285, .846)], [(-.262, .859), (.262, .859)], fn=rear_y, depth=.012, thick=.012, n=40)); [k.add("tailgate", "light_dome", rbox(rear_y(s * .115, .849, -.014), (.004, .026, .004), .0015)) for s in (1, -1)]; k.add("tailgate", "black", rbox(rear_y(0., .8475, -.010), (.006, .050, .007), .003))
-    k.add("tailgate", "chrome", sweep(anel(rear_y, 0., .943, .043, .037, .020, .003), 1, section=np.c_[.0060 * np.cos(a), .0050 * np.sin(a)], up=(1, 0, 0), closed=True, caps=False)); k.add("tailgate", "gloss_black", strip([(-.038, .911), (.038, .911)], [(-.038, .975), (.038, .975)], fn=rear_y, depth=-.0025, thick=.006, n=12))
+    EMB.poe(k, "tailgate", "honda", rear_y(0., .943, .0060), (1., 0, 0), .0500, .008); k.add("tailgate", "gloss_black", strip([(-.038, .911), (.038, .911)], [(-.038, .975), (.038, .975)], fn=rear_y, depth=-.0025, thick=.006, n=12))
     # ---------- frisos: moldura cromada das janelas, canaleta do teto
     xs = np.linspace(2.03, 3.33, 46); par = np.r_[curve([(1.408, .970), (1.500, 1.046), (1.628, 1.132), (1.780, 1.240), (1.890, 1.293), (2.03, float(B.dlo_top(2.03)) + .033)], 8), np.c_[xs, B.dlo_top(xs) + .033][1:], curve([(3.33, float(B.dlo_top(3.33)) + .033), (3.45, 1.236), (3.60, 1.180), (3.73, 1.137), (3.812, 1.107)], 8)[1:]]
     friso(k, "body", "chrome", side_pt(par[:, 0], par[:, 1], .0005), (.0058, .0036), up=(0, 1, 0)); xs = np.linspace(1.965, 3.455, 60); friso(k, "body", "black", roof_pt(xs, np.interp(xs, *np.array(B.ROOF[2:-1]).T), -.0005), (.0042, .0030), up=(0, 0, 1))

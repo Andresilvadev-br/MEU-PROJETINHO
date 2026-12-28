@@ -1,0 +1,444 @@
+{
+ "schema": "projetinho.customization/1",
+ "defaults": {
+  "paint": "branco_cambraia",
+  "finish": "solido",
+  "roof": "carroceria",
+  "stripe": "nenhuma",
+  "rim_color": "original",
+  "caliper": "prata",
+  "tint": "original",
+  "headlight": "branco",
+  "taillight": "original",
+  "front_kit": "nenhum",
+  "skirts": "nenhum",
+  "diffuser": "nenhum",
+  "wing": "nenhum",
+  "racks": 0,
+  "seats": "original",
+  "steering": "original",
+  "leather": "preto",
+  "accent": "cinza",
+  "stitch": "areia",
+  "ambient": "nenhuma",
+  "dash": "preto",
+  "subwoofer": 0,
+  "ride": 0,
+  "plate": "SVT1S27"
+ },
+ "options": {
+  "paint": {
+   "label": "Cor da pintura",
+   "tab": "Externo",
+   "type": "color",
+   "values": {
+    "vermelho_pitanga": [
+     "Vermelho Pitanga",
+     "8f0f0c",
+     "e0501f"
+    ],
+    "branco_cambraia": [
+     "Branco Cambraia",
+     "d9dad6",
+     "f3efe2"
+    ],
+    "preto_jabuticaba": [
+     "Preto Jabuticaba",
+     "08080b",
+     "2c2a4a"
+    ],
+    "cinza_garoa": [
+     "Cinza Garoa",
+     "4a4e53",
+     "7f8b99"
+    ],
+    "azul_atlantico": [
+     "Azul Atlântico",
+     "07255e",
+     "1c8fd6"
+    ],
+    "verde_mata": [
+     "Verde Mata",
+     "063a24",
+     "4aa33a"
+    ],
+    "amarelo_ipe": [
+     "Amarelo Ipê",
+     "d99a00",
+     "ffd84a"
+    ],
+    "laranja_dende": [
+     "Laranja Dendê",
+     "b93f04",
+     "ffb01f"
+    ],
+    "prata_minas": [
+     "Prata Minas",
+     "9a9da1",
+     "d8dde2"
+    ],
+    "roxo_acai": [
+     "Roxo Açaí",
+     "2a0a35",
+     "a32f8f"
+    ],
+    "cinza_serra": [
+     "Cinza Serra",
+     "6b726d",
+     "93a097"
+    ]
+   }
+  },
+  "finish": {
+   "label": "Acabamento",
+   "tab": "Externo",
+   "type": "list",
+   "values": {
+    "solido": [
+     "Sólido"
+    ],
+    "metalico": [
+     "Metálico"
+    ],
+    "perolizado": [
+     "Perolizado"
+    ],
+    "fosco": [
+     "Fosco"
+    ],
+    "acetinado": [
+     "Acetinado"
+    ],
+    "env_fosco": [
+     "Envelopamento fosco"
+    ],
+    "env_carbono": [
+     "Envelopamento carbono"
+    ],
+    "env_cromo": [
+     "Envelopamento cromado"
+    ]
+   }
+  },
+  "stripe": {
+   "label": "Faixas",
+   "tab": "Externo",
+   "type": "color",
+   "values": {
+    "nenhuma": [
+     "Sem faixas",
+     "3a3d42"
+    ],
+    "preta": [
+     "Pretas",
+     "08080a"
+    ],
+    "branca": [
+     "Brancas",
+     "e8e8e6"
+    ],
+    "amarela": [
+     "Amarelas",
+     "e3a800"
+    ]
+   }
+  },
+  "roof": {
+   "label": "Teto",
+   "tab": "Externo",
+   "type": "list",
+   "values": {
+    "preto": [
+     "Preto brilhante"
+    ],
+    "carroceria": [
+     "Cor da carroceria"
+    ],
+    "carbono": [
+     "Carbono"
+    ]
+   }
+  },
+  "rim_color": {
+   "label": "Cor das rodas",
+   "tab": "Rodas",
+   "type": "color",
+   "values": {
+    "original": [
+     "De fábrica",
+     "b9bcc0"
+    ],
+    "preta": [
+     "Preta",
+     "101012"
+    ],
+    "grafite": [
+     "Grafite",
+     "45474b"
+    ],
+    "bronze": [
+     "Bronze",
+     "7a4e26"
+    ],
+    "branca": [
+     "Branca",
+     "d8d8d4"
+    ],
+    "dourada": [
+     "Dourada",
+     "b98a2a"
+    ]
+   }
+  },
+  "caliper": {
+   "label": "Pinças de freio",
+   "tab": "Rodas",
+   "type": "color",
+   "values": {
+    "vermelho": [
+     "Vermelhas",
+     "8a0f0c"
+    ],
+    "preto": [
+     "Pretas",
+     "141416"
+    ],
+    "amarelo": [
+     "Amarelas",
+     "e0a800"
+    ],
+    "azul": [
+     "Azuis",
+     "0b3f9e"
+    ],
+    "verde": [
+     "Verdes",
+     "0a7a3c"
+    ],
+    "prata": [
+     "Prata",
+     "8f9194"
+    ]
+   }
+  },
+  "tint": {
+   "label": "Insulfilm",
+   "tab": "Externo",
+   "type": "list",
+   "note": "Transparência aproximada. A lei brasileira exige 70% no para-brisa e nos vidros dianteiros.",
+   "values": {
+    "sem": [
+     "Sem película",
+     0.14
+    ],
+    "original": [
+     "Original",
+     0.42
+    ],
+    "g20": [
+     "G20",
+     0.8
+    ],
+    "g5": [
+     "G5",
+     0.95
+    ]
+   }
+  },
+  "headlight": {
+   "label": "Faróis",
+   "tab": "Externo",
+   "type": "color",
+   "values": {
+    "branco": [
+     "Branco frio",
+     "e8f0ff"
+    ],
+    "neutro": [
+     "Branco neutro",
+     "fff3df"
+    ],
+    "amarelo": [
+     "Amarelado",
+     "ffc95a"
+    ]
+   }
+  },
+  "taillight": {
+   "label": "Lanternas",
+   "tab": "Externo",
+   "type": "list",
+   "values": {
+    "original": [
+     "Originais"
+    ],
+    "fume": [
+     "Fumê"
+    ],
+    "clara": [
+     "Cristal"
+    ]
+   }
+  },
+  "ride": {
+   "label": "Altura (mm)",
+   "tab": "Externo",
+   "type": "range",
+   "min": -60,
+   "max": 30,
+   "step": 5,
+   "note": "Exige suspensão regulável instalada na aba Preparação."
+  },
+  "seats": {
+   "label": "Bancos",
+   "tab": "Interno",
+   "type": "list",
+   "values": {
+    "original": [
+     "Originais"
+    ]
+   }
+  },
+  "steering": {
+   "label": "Volante",
+   "tab": "Interno",
+   "type": "list",
+   "values": {
+    "original": [
+     "Original"
+    ]
+   }
+  },
+  "leather": {
+   "label": "Revestimento",
+   "tab": "Interno",
+   "type": "color",
+   "values": {
+    "preto": [
+     "Preto",
+     "1b1b1d"
+    ],
+    "caramelo": [
+     "Caramelo",
+     "7a4522"
+    ],
+    "vinho": [
+     "Vinho",
+     "3d0a10"
+    ],
+    "bege": [
+     "Bege",
+     "a08f74"
+    ],
+    "branco": [
+     "Branco",
+     "c9c8c2"
+    ]
+   }
+  },
+  "accent": {
+   "label": "Faixa central dos bancos",
+   "tab": "Interno",
+   "type": "color",
+   "values": {
+    "cinza": [
+     "Cinza",
+     "55565a"
+    ],
+    "preto": [
+     "Preto",
+     "161618"
+    ],
+    "vermelho": [
+     "Vermelho",
+     "7a100d"
+    ],
+    "azul": [
+     "Azul",
+     "102f6e"
+    ],
+    "caramelo": [
+     "Caramelo",
+     "7a4522"
+    ],
+    "verde": [
+     "Verde",
+     "0c4a2c"
+    ],
+    "grafite": [
+     "Grafite",
+     "3a3d3e"
+    ]
+   }
+  },
+  "stitch": {
+   "label": "Costuras",
+   "tab": "Interno",
+   "type": "color",
+   "values": {
+    "vermelho": [
+     "Vermelhas",
+     "b3261c"
+    ],
+    "branco": [
+     "Brancas",
+     "d8d8d4"
+    ],
+    "amarelo": [
+     "Amarelas",
+     "e6ae0a"
+    ],
+    "azul": [
+     "Azuis",
+     "1d66d8"
+    ],
+    "verde": [
+     "Verdes",
+     "12a14f"
+    ],
+    "preto": [
+     "Pretas",
+     "1a1a1c"
+    ],
+    "areia": [
+     "Areia",
+     "b9ae98"
+    ]
+   }
+  },
+  "dash": {
+   "label": "Painel",
+   "tab": "Interno",
+   "type": "color",
+   "values": {
+    "preto": [
+     "Preto",
+     "1e1e20"
+    ],
+    "grafite": [
+     "Grafite",
+     "3a3b3f"
+    ],
+    "marrom": [
+     "Marrom",
+     "3a2416"
+    ],
+    "vinho": [
+     "Vinho",
+     "35090e"
+    ]
+   }
+  },
+  "ambient": {
+   "label": "Iluminação ambiente",
+   "tab": "Interno",
+   "type": "color",
+   "values": {
+    "nenhuma": [
+     "Sem luz ambiente",
+     "000000"
+    ]
+   }
+  }
+ }
+}

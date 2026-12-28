@@ -32,8 +32,9 @@ def main():
             r, ruim = corre([blender(), "-b", "--factory-startup", "-P", "blender/assemble.py", "--", "modulos=" + ",".join(c["modulos"]), f"glb={V / cid / 'model.glb'}", f"origem={c['origem']}", "fora=" + c.get("fora", ""), "pecas=" + json.dumps({P(k): v for k, v in c.get("pecas", {}).items()}), "partes=" + json.dumps(c.get("partes", {})), "textos=" + json.dumps(c.get("textos", {}))], env, r"^GLB|^PECA|^reduzido")
             if r or ruim: print("\n".join(ruim)); raise SystemExit("A montagem falhou no Blender")
             an = V / cid / "animations.json"
-            if (W / "wipers.json").exists() and an.exists():
-                d = json.loads(an.read_text(encoding="utf8")); d["wipers"] = json.loads((W / "wipers.json").read_text()); an.write_text("{\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in d.items()) + "\n}\n", encoding="utf8", newline="\n")
+            novo = {k: json.loads((W / f"{k}.json").read_text(encoding="utf8")) for k in ("wipers", "tonneau", "boot") if (W / f"{k}.json").exists()}          # medidas que só a geometria sabe
+            if novo and an.exists():
+                d = json.loads(an.read_text(encoding="utf8")); d.update(novo); an.write_text("{\n" + ",\n".join(f" {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in d.items()) + "\n}\n", encoding="utf8", newline="\n")
         elif e == "importar":
             ev("importando no jogo", a); r, ruim = corre([godot(), "--headless", "--path", ".", "--import"], env, r"^$^", cwd=R / "game", falha=r"^ERROR|SCRIPT ERROR"); print("\n".join(ruim[:8]))
         elif e == "validar":

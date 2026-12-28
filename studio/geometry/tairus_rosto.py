@@ -44,7 +44,7 @@ def rosto(k, P):
     def badge(c, n, s):
         o = []; t = np.cross((0, 0, 1), n); w = np.cross(n, t); hexa = [(s * np.sin(a), s * .92 * np.cos(a)) for a in np.arange(7) * np.pi / 3]
         o.append(sweep([c + t * a + w * b for a, b in hexa[:-1]], s * .085, 8, closed=True, caps=False)); zig = [(-.62, .30), (-.34, -.42), (0, .16), (.34, -.42), (.62, .30)]; o.append(sweep([c + t * a * s + w * b * s for a, b in zig], s * .10, 8)); return merge(*o)
-    k.add("bumper_f", "emblem", badge(front_y(0., .720, .012), np.array([-1., 0, .16]), .072)); k.add("tailgate", "emblem", badge(rear_y(0., .994, .006), np.array([1., 0, .02]), .048))
+    import emblema as EMB; EMB.poe(k, "bumper_f", "volkswagen", front_y(0., .720, .010), (-1., 0, .16), .0760, .018); EMB.poe(k, "tailgate", "volkswagen", rear_y(0., .994, .004), (1., 0, .02), .0520, .010)
     # ---------- retrovisores
     retrovisor(k, (1.545, .862, 1.056)); rack(k, 1.92, 3.42, [(1.88, .515), (2.3, .505), (2.8, .490), (3.46, .463)]); antena(k, 3.34)
     # aerofólio do teto, com as laterais pretas que fecham o vidro traseiro

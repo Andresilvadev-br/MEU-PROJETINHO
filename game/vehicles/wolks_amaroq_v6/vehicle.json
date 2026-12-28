@@ -1,0 +1,69 @@
+{
+ "schema": "projetinho.vehicle/1",
+ "id": "wolks_amaroq_v6",
+ "display_name": "Volkswagen Amarok Extreme V6",
+ "category": "picape_media",
+ "fictional": true,
+ "files": {
+  "spec": "spec.json",
+  "physics": "physics.json",
+  "ecu": "ecu.json",
+  "sound": "sound.json",
+  "customization": "customization.json",
+  "animations": "animations.json",
+  "license": "license.json",
+  "model": "model.glb"
+ },
+ "stock_build": {
+  "ecu": "ecu_stock",
+  "turbo": "turbo_stock",
+  "intercooler": "ic_stock",
+  "radiator": "rad_stock",
+  "intake": "intake_stock",
+  "air_filter": "filter_stock",
+  "exhaust": "exhaust_stock",
+  "downpipe": "dp_stock",
+  "muffler": "muffler_stock",
+  "injectors": "inj_stock",
+  "fuel_pump": "pump_stock",
+  "pistons": "pistons_stock",
+  "rods": "rods_stock",
+  "clutch": "clutch_stock",
+  "transmission": "trans_stock",
+  "differential": "diff_stock",
+  "suspension": "susp_stock",
+  "brakes": "brakes_stock",
+  "weight": "weight_stock",
+  "aero": "aero_stock",
+  "wheels": "wheels_serrana_20_8",
+  "tires": "tires_rua_255_50_20",
+  "battery": "battery_stock"
+ },
+ "stages": {
+  "stage3": {
+   "wheels": "wheels_serrana_21_85",
+   "tires": "tires_esportivo_265_45_21"
+  }
+ },
+ "parts": {
+  "brakes_stock": {
+   "desc": "Discos nas quatro rodas."
+  },
+  "brakes_sport": {
+   "msg": {
+    "wheels.rim": "Discos maiores não cabem em rodas menores que 18\"."
+   },
+   "needs": {
+    "wheels.rim": 18
+   }
+  },
+  "brakes_race": {
+   "msg": {
+    "wheels.rim": "Discos de 390 mm exigem rodas de 20\" ou mais."
+   },
+   "needs": {
+    "wheels.rim": 20
+   }
+  }
+ }
+}

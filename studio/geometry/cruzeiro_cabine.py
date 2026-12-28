@@ -31,7 +31,7 @@ def volante(sport):
         o = curve([(.0740, -.0480), (.0640, -.0640), (.0530, -.0880), (.0400, -.1080), (.0250, -.1150), (-.001, -.1165)], 6); cr.append(sweep(np.c_[np.full(len(o), X0 - .001), s * o[:, 0], o[:, 1]], 1, section=np.array([(-.004, -.0050), (.003, -.0050), (.0048, 0), (.003, .0050), (-.004, .0050)])))
     k["chrome"] = merge(*cr); comandos(k, [(.0835, .0245), (.111, .0225), (.143, .0140), (.1555, .0050), (.1545, -.0070), (.1370, -.0185), (.1060, -.0330), (.0800, -.0420)], x=-.0128)
     P = np.array([(.034, 0), (.021, .0125), (-.021, .0125), (-.034, 0), (-.021, -.0125), (.021, -.0125)]); q = np.concatenate([np.linspace(P[i], P[(i + 1) % 6], 7)[:-1] for i in range(6)]); q[:, 1] -= .016; xe = sup(q[:, 0], q[:, 1]) + .0006
-    ch = np.c_[-q[::-1, 0], q[::-1, 1] + .016]; pn = lambda m, h: plano(m, (float(xe.max()) + h, 0, -.016), (0, -1, 0), (0, 0, 1), (1, 0, 0)); k["emblem"] = merge(sweep(np.c_[xe + .001, q], .0021, 8, closed=True, caps=False), pn(simbolo("C", .0150, .0030), .0014)); k["gloss_black"] = merge(*([k["gloss_black"]] if "gloss_black" in k else []), pn(_cm.cheio(ch), .0004))
+    ch = np.c_[-q[::-1, 0], q[::-1, 1] + .016]; pn = lambda m, h: plano(m, (float(xe.max()) + h, 0, -.016), (0, -1, 0), (0, 0, 1), (1, 0, 0)); import emblema as EMB; e_ = EMB.pecas("chevrolet", (float(xe.max()) + .0012, 0, -.016), (1., 0, 0), .0340, .005); k["emblem_gold"] = e_["emblem_gold"]; k["gloss_black"] = merge(*([k["gloss_black"]] if "gloss_black" in k else []), e_["gloss_black"])
     u = np.radians(np.linspace(196, 236, 40)); st = [ponteado(np.c_[np.full(40, .0) - .0165, s * (R - .0045) * np.sin(u), (R - .0045) * np.cos(u)], .0009, .0065) for s in (1, -1)]; k["stitch_light"] = merge(*st)
     if sport: k["red_part"] = sweep(path[[142, 143, 0, 1, 2]], .0158 * 1.1 + .0006, 18, up=(1, 0, 0))
     return k
@@ -171,7 +171,7 @@ def painel(k):
     # atrás do apoio de braço: saída de ar para o banco traseiro
     k.add("console", "gloss_black", rbox((2.503, 0, .490), (.006, .070, .050), .005)); [k.add("console", "dash_hard", rbox((2.509, 0, .470 + i * .013), (.003, .058, .0012), .0008, 1)) for i in range(5)]; k.add("console", "chrome", sweep(np.array([(2.509, y_, z_) for y_, z_ in ((-.064, .458), (.064, .458), (.064, .536), (-.064, .536))]), .0012, 6, closed=True, caps=False))
     # ---------- volante, coluna e hastes
-    tilt = 24; piv = np.array([1.812, DY, .846]); ax = np.array([np.cos(np.radians(tilt)), 0, np.sin(np.radians(tilt))]); poe_volante(k, volante, piv, tilt); a = lambda p: xform(xform(p, rot=("y", -tilt)), piv)
+    tilt = 24; piv = np.array([1.812, DY, .846]); ax = np.array([np.cos(np.radians(tilt)), 0, np.sin(np.radians(tilt))]); poe_volante(k, volante, piv, tilt, ("emblem", "emblem_gold")); a = lambda p: xform(xform(p, rot=("y", -tilt)), piv)
     co = lambda x, y, z: smax(box(x, y, z, (0, 0, 0), (.115, .058, .046), .030), -9., .01); k.add("dash", "dash_hard", a(xform(mesh(co, (-.13, -.07, -.06), (.13, .07, .06), .0055), (-.180, 0, -.008))))
     for s, mt in ((1, "luz"), (-1, "limpa")):      # hastes chatas com anel e ponta em relevo
         q = curve([(-.086, s * .040, .006), (-.082, s * .085, .012), (-.076, s * .135, .020), (-.070, s * .172, .026)], 7); k.add("dash", "dash_hard", a(sweep(q, np.interp(np.arange(len(q)), [0, 4, 13, len(q) - 1], [.0065, .0070, .0100, .0092]), 14, up=(1, 0, 0)))); k.add("dash", "dash_accent", a(sweep(q[13:15], .0106, 14, up=(1, 0, 0))))
@@ -185,7 +185,7 @@ def teto(k):
 
 def coluna_a(k):
     """Acabamento da coluna do para-brisa numa peça só: nasce no vidro, dá a volta na chapa e morre no batente da porta. Cobre a aba e a cola que ficavam listradas."""
-    import corpo; B = corpo.B; N = 34; zz = np.linspace(.992, 1.384, N); fr = lambda y: bis(lambda x: -raw(x, y, zz), np.full(N, .90), np.full(N, 2.25)); ys = bis(lambda y: B.pillar(fr(y), y, zz), np.full(N, .40), np.full(N, .78)) - .003
+    import corpo; B = corpo.B; N = 34; zz = np.linspace(*getattr(B, "COLUNA_Z", (.992, 1.384)), N); fr = lambda y: bis(lambda x: -raw(x, y, zz), np.full(N, .90), np.full(N, 2.25)); ys = bis(lambda y: B.pillar(fr(y), y, zz), np.full(N, .40), np.full(N, .78)) - .003
     p = np.c_[fr(ys), ys, zz]; n = normals(raw, p); xb = np.interp(zz, *B.COLUNA_A) + .004; q = np.c_[xb, bis(lambda y: raw(xb, y, zz), np.full(N, .3), np.full(N, 1.0)), zz]; m = normals(raw, q); a, b = p - n * .079, q - m * .079
     meio = (a + b) / 2 - (n + m) * .004; C = [p - n * .010, p - n * .045, a, a * .55 + meio * .45, meio, b * .55 + meio * .45, b, q - m * .040]; S = np.stack(C, 1); G = np.stack([curve(s, 4) for s in S], 0); w = G.shape[1]; f = np.array([t for i in range(N - 1) for j in range(w - 1) for t in ([i * w + j, i * w + j + 1, (i + 1) * w + j + 1], [i * w + j, (i + 1) * w + j + 1, (i + 1) * w + j])])
     c = autonormal(G.reshape(-1, 3), f, 60); d = c.v[c.f[:, 1]] - c.v[c.f[:, 0]]; d = np.cross(d, c.v[c.f[:, 2]] - c.v[c.f[:, 0]]); perto = np.abs(c.v[c.f].mean(1)[:, None] - meio[None, ::4]).sum(2).min(1) < .02; c = reverse(c) if (d[perto] @ (n + m).mean(0)).mean() > 0 else c; both(k, "structure", "fabric", c)

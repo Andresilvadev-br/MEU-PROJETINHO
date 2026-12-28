@@ -160,6 +160,18 @@ func start_pull() -> bool:
 	return err == ""
 
 
+## Peso na caçamba: vazia, um terço, dois terços e cheia, uma etapa por toque. Devolve o texto para a tela.
+func proxima_carga() -> String:
+	var util: float = resolved.chassis.cacamba.util_kg
+	var i := (roundi(sim.carga_kg / util * 3.0) + 1) % 4
+	sim.poe_carga(util * i / 3.0)
+	return texto_carga()
+
+
+func texto_carga() -> String:
+	return "vazia" if sim.carga_kg < 1.0 else "%d kg" % roundi(sim.carga_kg)
+
+
 func set_fuel(ethanol: float) -> void:
 	state.ethanol = ethanol
 	sim.engine.ethanol = ethanol

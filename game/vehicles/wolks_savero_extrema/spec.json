@@ -1,0 +1,406 @@
+{
+ "schema": "projetinho.spec/1",
+ "note": "Dados da ficha da linha 2027 entregue pelo autor. O que a ficha não traz (relações do câmbio, coeficiente aerodinâmico, bitolas, molas) está marcado como estimado. Pacote Extreme de série: molduras, rack, santantônio, capota marítima, retrovisores pretos, central de 9 polegadas, volante multifuncional e pedais esportivos.",
+ "sources": {
+  "ficha_pdf": {
+   "title": "Ficha da Volkswagen Saveiro Extreme 2027 entregue pelo autor (dados do fabricante)",
+   "url": ""
+  },
+  "projetinho": {
+   "title": "Estimativa de engenharia do projeto",
+   "url": ""
+  }
+ },
+ "identity": {
+  "manufacturer": "Volkswagen",
+  "model": "Saveiro",
+  "generation": "7",
+  "version": "Extreme 1.6 cabine dupla",
+  "year": 2027
+ },
+ "values": {
+  "engine.displacement_cc": {
+   "v": 1598,
+   "unit": "cm³",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.cylinders": {
+   "v": 4,
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.layout": {
+   "v": "inline",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.valves_per_cylinder": {
+   "v": 4,
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.bore_mm": {
+   "v": 76.5,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.stroke_mm": {
+   "v": 86.9,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.compression_ratio": {
+   "v": 11.5,
+   "unit": ":1",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.firing_order": {
+   "v": [
+    1,
+    3,
+    4,
+    2
+   ],
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.fuel": {
+   "v": "flex",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.injection": {
+   "v": "multiponto",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.aspiration": {
+   "v": "aspirado",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.power_ethanol_kw": {
+   "v": 85.0,
+   "unit": "kW",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.power_gasoline_kw": {
+   "v": 78.0,
+   "unit": "kW",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.power_rpm": {
+   "v": 5750,
+   "unit": "rpm",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.torque_nm": {
+   "v": 158.0,
+   "unit": "N·m",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.torque_gasoline_nm": {
+   "v": 151.0,
+   "unit": "N·m",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "engine.torque_rpm_min": {
+   "v": 3950,
+   "unit": "rpm",
+   "ref": "ficha_pdf",
+   "conf": "derivado"
+  },
+  "engine.torque_rpm_max": {
+   "v": 4050,
+   "unit": "rpm",
+   "ref": "ficha_pdf",
+   "conf": "derivado"
+  },
+  "engine.redline_rpm": {
+   "v": 6300,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cut_rpm": {
+   "v": 6600,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.idle_rpm": {
+   "v": 780,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.coolant_target_c": {
+   "v": 90,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_target_c": {
+   "v": 98,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cooling_capacity_kw": {
+   "v": 68,
+   "unit": "kW",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_capacity_l": {
+   "v": 3.8,
+   "unit": "L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.type": {
+   "v": "manual",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "transmission.ratios": {
+   "v": [
+    3.455,
+    2.05,
+    1.4,
+    1.0,
+    0.78
+   ],
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.reverse_ratio": {
+   "v": 3.182,
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.final_drive": {
+   "v": 4.188,
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.drive": {
+   "v": "fwd",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "mass.kerb_kg": {
+   "v": 1105,
+   "unit": "kg",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "mass.payload_kg": {
+   "v": 605,
+   "unit": "kg",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "mass.front_fraction": {
+   "v": 0.6,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "mass.cg_height_m": {
+   "v": 0.57,
+   "unit": "m",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.length_mm": {
+   "v": 4493,
+   "unit": "mm",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "dim.width_mm": {
+   "v": 1721,
+   "unit": "mm",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "dim.height_mm": {
+   "v": 1560,
+   "unit": "mm",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "dim.wheelbase_mm": {
+   "v": 2752,
+   "unit": "mm",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "dim.ground_clearance_mm": {
+   "v": 195,
+   "unit": "mm",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "dim.track_front_mm": {
+   "v": 1460,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.track_rear_mm": {
+   "v": 1504,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.turning_circle_m": {
+   "v": 12.3,
+   "unit": "m",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "dim.trunk_l": {
+   "v": 580,
+   "unit": "L",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "suspension.front": {
+   "v": "McPherson com molas helicoidais",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "suspension.rear": {
+   "v": "Eixo de torção com molas helicoidais",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "brakes.front": {
+   "v": "Disco ventilado",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "brakes.rear": {
+   "v": "Disco sólido",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "wheels.rim": {
+   "v": "6.0J x 15",
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "wheels.offset_mm": {
+   "v": 38,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "wheels.bolt": {
+   "v": "4x100",
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "wheels.hub_mm": {
+   "v": 57.1,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "tires.size": {
+   "v": "205/60 R15 91H",
+   "unit": "",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "tires.pressure_psi": {
+   "v": 32,
+   "unit": "psi",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "fuel.tank_l": {
+   "v": 52,
+   "unit": "L",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "aero.cd": {
+   "v": 0.385,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "aero.frontal_area_m2": {
+   "v": 2.36,
+   "unit": "m²",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.accel_0_100_ethanol_s": {
+   "v": 10.1,
+   "unit": "s",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "reference.accel_0_100_gasoline_s": {
+   "v": 10.7,
+   "unit": "s",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "reference.top_speed_kmh": {
+   "v": 178,
+   "unit": "km/h",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "reference.top_speed_gasoline_kmh": {
+   "v": 173,
+   "unit": "km/h",
+   "ref": "ficha_pdf",
+   "conf": "confirmado"
+  },
+  "reference.economy_highway_ethanol_kml": {
+   "v": 8.7,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.economy_highway_gasoline_kml": {
+   "v": 12.5,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  }
+ }
+}

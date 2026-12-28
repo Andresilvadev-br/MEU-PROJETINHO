@@ -214,42 +214,8 @@
   "placa": "RCV2A20",
   "letreiros": [
    {
-    "no": "bumper_f",
-    "texto": "R",
-    "altura": 0.052,
-    "pos": [
-     0,
-     0,
-     0.607
-    ],
-    "rot": [
-     90,
-     0,
-     -90
-    ],
-    "assenta": "gloss_black",
-    "material": "chrome"
-   },
-   {
     "no": "tailgate",
-    "texto": "R",
-    "altura": 0.046,
-    "pos": [
-     0,
-     0,
-     0.943
-    ],
-    "rot": [
-     90,
-     0,
-     90
-    ],
-    "assenta": "gloss_black",
-    "material": "chrome"
-   },
-   {
-    "no": "tailgate",
-    "texto": "CÍVICO",
+    "texto": "CIVIC",
     "altura": 0.03,
     "pos": [
      0,

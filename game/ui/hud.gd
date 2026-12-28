@@ -229,7 +229,8 @@ func _tab_dyno() -> void:
 			for q in [["cambio", "Atrito do câmbio"], ["rolagem", "Pneus rodando e arrasto"], ["escorregamento", "Conversor e pneus patinando"], ["rodas", "Girar rodas e pneus"], ["motor", "Girar o próprio motor"]]:
 				_kv(q[1], "−%s cv" % App.num(ls[q[0]], 1))
 	_h("Combustível")
-	_slider("Etanol na mistura", 0.0, 1.0, 0.05, s.state.ethanol, func(x: float) -> String: return "Gasolina" if x < 0.03 else ("Etanol" if x > 0.97 else "%d%%" % roundi(x * 100)), func(x: float): s.set_fuel(x))
+	if s.pkg.diesel(): _kv("No tanque", "Diesel S10")
+	else: _slider("Etanol na mistura", 0.0, 1.0, 0.05, s.state.ethanol, func(x: float) -> String: return "Gasolina" if x < 0.03 else ("Etanol" if x > 0.97 else "%d%%" % roundi(x * 100)), func(x: float): s.set_fuel(x))
 	_row([Style.button("Encher o tanque", func(): s.sim.fuel_l = float(s.pkg.value("fuel.tank_l", 50.0)); App.sfx("ui_ok"))])
 	_h("Condução")
 	_choice([["eco", "Eco"], ["normal", "Normal"], ["sport", "Sport"]], s.sim.mode, func(m): s.set_mode(m); rebuild())
@@ -403,6 +404,12 @@ func _ecu() -> void:
 	d.merge(s.state.ecu_custom, true)
 	if not s.sim.engine.cfg.aspirated:
 		_slider("Pressão extra", 0.0, 1.4, 0.05, d.boost, func(x: float) -> String: return "+%s bar" % App.num(x, 2), func(x: float): d.boost = x)
+	if s.pkg.diesel():
+		d.cut_rpm = clampf(d.cut_rpm, 4300.0, 5000.0)
+		_slider("Corte de giro", 4300, 5000, 50, d.cut_rpm, func(x: float) -> String: return "%d rpm" % x, func(x: float): d.cut_rpm = x)
+		body.poe(Style.button("Gravar mapa", func(): _write_map(d)))
+		body.poe(Style.para("No diesel a pressão extra vem com mais combustível. Sem intercooler, bicos e bielas à altura, o motor esquenta e se gasta."))
+		return
 	_slider("Corte de giro", 5500, 7500, 50, d.cut_rpm, func(x: float) -> String: return "%d rpm" % x, func(x: float): d.cut_rpm = x)
 	_slider("Mistura em carga (λ)", 0.80, 1.05, 0.01, d.lambda, func(x: float) -> String: return App.num(x, 2), func(x: float): d.lambda = x)
 	_slider("Avanço perto da detonação", 0.70, 1.15, 0.01, d.knock_margin, func(x: float) -> String: return "%d%%" % roundi(x * 100), func(x: float): d.knock_margin = x)
@@ -546,7 +553,7 @@ func _repair(k: String) -> void:
 
 
 # ---------- ficha
-const SECTIONS := {"engine": "Motor", "transmission": "Câmbio", "mass": "Peso", "dim": "Dimensões", "aero": "Aerodinâmica", "fuel": "Combustível", "perf": "Desempenho de fábrica", "tire": "Pneus", "tires": "Pneus", "turbo": "Turbina", "reference": "Desempenho de fábrica", "wheel": "Rodas", "brake": "Freios", "brakes": "Freios", "suspension": "Suspensão", "steering": "Direção"}
+const SECTIONS := {"engine": "Motor", "transmission": "Câmbio", "mass": "Peso", "dim": "Dimensões", "aero": "Aerodinâmica", "fuel": "Combustível", "perf": "Desempenho de fábrica", "tire": "Pneus", "tires": "Pneus", "turbo": "Turbina", "reference": "Desempenho de fábrica", "wheel": "Rodas", "brake": "Freios", "brakes": "Freios", "suspension": "Suspensão", "steering": "Direção", "equipment": "Equipamentos"}
 func _tab_ficha() -> void:
 	var last := ""
 	for k in s.pkg.spec["values"]:
@@ -559,7 +566,7 @@ func _tab_ficha() -> void:
 		elif v is float:
 			t = String.num(v, 0 if v == roundf(v) else 3).replace(".", ",")
 		else:
-			t = {"inline": "em linha", "automatic": "automático", "cvt": "CVT (relação contínua)", "aspirado": "aspirado", "fwd": "dianteira"}.get(str(v), str(v))
+			t = {"inline": "em linha", "automatic": "automático", "cvt": "CVT (relação contínua)", "aspirado": "aspirado", "fwd": "dianteira", "permanente": "nas quatro rodas, o tempo todo"}.get(str(v), str(v))
 		if k.contains("torque") and e.unit == "N·m":
 			t = App.torque_text(float(v))
 		elif k.contains("power_") and e.unit == "kW":
@@ -573,7 +580,7 @@ func _tab_ficha() -> void:
 	_h("Fontes")
 	for k in s.pkg.spec.sources:
 		body.poe(Style.para(s.pkg.spec.sources[k].title, 16))
-const LABELS_PT := {"displacement_cc": "Cilindrada", "cylinders": "Cilindros", "layout": "Disposição", "coolant_target_c": "Temperatura normal da água", "oil_target_c": "Temperatura normal do óleo", "cooling_capacity_kw": "Capacidade do radiador", "oil_capacity_l": "Óleo do motor", "boost_peak_bar": "Pressão máxima", "front": "Dianteira", "rear": "Traseira", "size": "Medida", "accel_0_100_ethanol_s": "0 a 100 km/h com etanol", "accel_0_100_gasoline_s": "0 a 100 km/h com gasolina", "brake_100_0_m": "Frenagem de 100 a 0", "economy_highway_ethanol_kml": "Consumo na estrada, etanol", "economy_highway_gasoline_kml": "Consumo na estrada, gasolina", "valves_per_cylinder": "Válvulas por cilindro", "bore_mm": "Diâmetro do cilindro", "stroke_mm": "Curso", "compression_ratio": "Taxa de compressão", "firing_order": "Ordem de ignição", "fuel": "Combustível", "injection": "Injeção", "aspiration": "Aspiração", "power_ethanol_kw": "Potência com etanol", "power_gasoline_kw": "Potência com gasolina", "power_rpm": "Rotação da potência", "torque_nm": "Torque", "torque_rpm_min": "Torque a partir de", "torque_rpm_max": "Torque até", "idle_rpm": "Marcha lenta", "redline_rpm": "Faixa vermelha", "cut_rpm": "Corte de giro", "ratios": "Relações", "reverse_ratio": "Ré", "final_drive": "Diferencial", "drive": "Tração", "type": "Tipo", "gears": "Marchas", "kerb_kg": "Peso em ordem de marcha", "wheelbase_mm": "Entre-eixos", "length_mm": "Comprimento", "width_mm": "Largura", "height_mm": "Altura", "track_front_mm": "Bitola dianteira", "track_rear_mm": "Bitola traseira", "tank_l": "Tanque", "cd": "Coeficiente de arrasto", "area_m2": "Área frontal", "frontal_area_m2": "Área frontal", "accel_0_100_s": "0 a 100 km/h", "top_speed_kmh": "Velocidade máxima", "front_fraction": "Peso na dianteira", "cg_height_m": "Altura do centro de gravidade", "payload_kg": "Carga útil", "trunk_l": "Porta-malas", "ground_clearance_mm": "Vão livre"}
+const LABELS_PT := {"power_diesel_kw": "Potência", "power_overboost_kw": "Potência por poucos segundos (overboost)", "power_rpm_max": "Potência até", "bed_l": "Caçamba", "adblue_l": "Arla 32 (AdBlue)", "gross_kg": "Peso máximo com carga", "width_mirrors_mm": "Largura com espelhos", "speed_limit_kmh": "Limite eletrônico", "tonneau": "Capota marítima", "sport_bar": "Santantônio", "assist": "Assistência da direção", "accel_0_80_s": "0 a 80 km/h", "displacement_cc": "Cilindrada", "cylinders": "Cilindros", "layout": "Disposição", "coolant_target_c": "Temperatura normal da água", "oil_target_c": "Temperatura normal do óleo", "cooling_capacity_kw": "Capacidade do radiador", "oil_capacity_l": "Óleo do motor", "boost_peak_bar": "Pressão máxima", "front": "Dianteira", "rear": "Traseira", "size": "Medida", "accel_0_100_ethanol_s": "0 a 100 km/h com etanol", "accel_0_100_gasoline_s": "0 a 100 km/h com gasolina", "brake_100_0_m": "Frenagem de 100 a 0", "economy_highway_ethanol_kml": "Consumo na estrada, etanol", "economy_highway_gasoline_kml": "Consumo na estrada, gasolina", "valves_per_cylinder": "Válvulas por cilindro", "bore_mm": "Diâmetro do cilindro", "stroke_mm": "Curso", "compression_ratio": "Taxa de compressão", "firing_order": "Ordem de ignição", "fuel": "Combustível", "injection": "Injeção", "aspiration": "Aspiração", "power_ethanol_kw": "Potência com etanol", "power_gasoline_kw": "Potência com gasolina", "power_rpm": "Rotação da potência", "torque_nm": "Torque", "torque_rpm_min": "Torque a partir de", "torque_rpm_max": "Torque até", "idle_rpm": "Marcha lenta", "redline_rpm": "Faixa vermelha", "cut_rpm": "Corte de giro", "ratios": "Relações", "reverse_ratio": "Ré", "final_drive": "Diferencial", "drive": "Tração", "type": "Tipo", "gears": "Marchas", "kerb_kg": "Peso em ordem de marcha", "wheelbase_mm": "Entre-eixos", "length_mm": "Comprimento", "width_mm": "Largura", "height_mm": "Altura", "track_front_mm": "Bitola dianteira", "track_rear_mm": "Bitola traseira", "tank_l": "Tanque", "cd": "Coeficiente de arrasto", "area_m2": "Área frontal", "frontal_area_m2": "Área frontal", "accel_0_100_s": "0 a 100 km/h", "top_speed_kmh": "Velocidade máxima", "front_fraction": "Peso na dianteira", "cg_height_m": "Altura do centro de gravidade", "payload_kg": "Carga útil", "trunk_l": "Porta-malas", "ground_clearance_mm": "Vão livre"}
 
 
 # ---------- projetos: o carro montado, guardado com nome
@@ -657,7 +664,7 @@ func _tab_hist() -> void:
 		var sw := Panel.new(); sw.custom_minimum_size = Vector2(16, 16); sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER; sw.mouse_filter = Control.MOUSE_FILTER_IGNORE; sw.add_theme_stylebox_override("panel", Style.box(cols.get(r.id, Color.TRANSPARENT), 3, 2, cols.get(r.id, Style.DIM))); row.add_child(sw)
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var nm: String = PartsCatalog.data().stages[r.stage].name if PartsCatalog.data().stages.has(r.stage) else "Personalizada"
-		v.add_child(Style.label("%s cv, %s" % [App.num(r.peak.power_cv, 1), App.torque_text(r.peak.torque_nm)], 19, Style.TXT, 600)); v.add_child(Style.label("%s, %s, %s" % [nm, "etanol" if r.ethanol > .97 else ("gasolina" if r.ethanol < .03 else "E%d" % roundi(r.ethanol * 100)), String(r.when).left(16)], 15, Style.DIM)); row.add_child(v)
+		v.add_child(Style.label("%s cv, %s" % [App.num(r.peak.power_cv, 1), App.torque_text(r.peak.torque_nm)], 19, Style.TXT, 600)); v.add_child(Style.label("%s, %s, %s" % [nm, "diesel" if s.pkg.diesel() else "etanol" if r.ethanol > .97 else ("gasolina" if r.ethanol < .03 else "E%d" % roundi(r.ethanol * 100)), String(r.when).left(16)], 15, Style.DIM)); row.add_child(v)
 		b.add_child(row)
 		var ln := HBoxContainer.new(); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; ln.add_child(b); ln.add_child(Style.button("Apagar", func(): s.state.history.erase(r); _compare.erase(r.id); App.mark_dirty(); lab.refresh_graphs(); rebuild())); body.poe(ln)
 		if on and r.build != s.build:

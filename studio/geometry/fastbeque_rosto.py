@@ -1,6 +1,7 @@
 """Fiati Fastbeque — o que é só dele por fora: grade de aletas verticais, faróis, tomada em trapézio, lanternas partidas, frisos, antena, defletor e kits."""
 from apoio import *
 from acessorios import *
+import emblema as EMB
 
 def rosto(k, P):
     mm = lambda m: mirror(m, False); H = lambda m, g=.018: hem(m, g); a = np.linspace(0, 2 * np.pi, 11)[:-1]
@@ -28,7 +29,7 @@ def rosto(k, P):
     for z in np.arange(.668, .872, .0098):
         y = np.linspace(-.43, .43, 90); y = y[gr(y, np.full(90, z)) < -.002]; k.add("bumper_f", "black", sweep(front_y(y, np.full(len(y), z), -.0385), 1, section=np.array([(-.0012, -.007), (.0012, -.007), (.0012, .007), (-.0012, .007)])[:, ::-1], up=(0, 0, 1)))
     for z in (.7280, .8420): y = np.linspace(-.43, .43, 90); y = y[gr(y, np.full(90, z)) < -.002]; k.add("bumper_f", "engine_plastic", sweep(front_y(y, np.full(len(y), z), -.012), .0022, 6))
-    k.add("bumper_f", "dash_accent", mm(H(offset(P["face"], -.0065), .010))); k.add("bumper_f", "engine_plastic", mm(H(offset(P["face_alta"], -.0065), .003))); emblema(k)
+    k.add("bumper_f", "dash_accent", mm(H(offset(P["face"], -.0065), .010))); k.add("bumper_f", "engine_plastic", mm(H(offset(P["face_alta"], -.0065), .003))); EMB.poe(k, "bumper_f", "fiat", front_y(0., .7850, .0075), (-1., 0, .05), .0580, .024)
     q = B.FACE[2:]; q = np.r_[q, (q * [-1, 1])[::-1]]; q = q[np.r_[True, np.linalg.norm(np.diff(q, axis=0), axis=1) > 1e-4]]; q = resample(q, 170); k.add("bumper_f", "trim_silver", sweep(front_y(q[:, 0], q[:, 1], -.0028), 1, section=np.c_[.0036 * np.cos(a), .0030 * np.sin(a)], up=(1, 0, 0)))
     # ---------- entradas de ar verticais
     back, wall = recess(P["open_vao"], .050); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "gloss_black", mm(wall))

@@ -1,0 +1,234 @@
+{
+ "schema": "projetinho.physics/1",
+ "engine": {
+  "diesel": true,
+  "lambda_smoke": 1.22,
+  "starter_nm": 230,
+  "inertia": 0.29,
+  "manifold_volume_l": 6.5,
+  "throttle_area_cm2": 34.0,
+  "ve_curve": [
+   [
+    600,
+    0.84
+   ],
+   [
+    1200,
+    0.89
+   ],
+   [
+    1750,
+    0.92
+   ],
+   [
+    2500,
+    0.93
+   ],
+   [
+    3250,
+    0.91
+   ],
+   [
+    4000,
+    0.87
+   ],
+   [
+    4700,
+    0.8
+   ]
+  ],
+  "combustion_efficiency": 0.8,
+  "fmep": [
+   1.15,
+   0.15,
+   0.035
+  ],
+  "intake_restriction": 90000.0,
+  "exhaust_restriction": 330000.0,
+  "max_retard_deg": 0.0,
+  "peak_pressure_rating_bar": 190.0
+ },
+ "turbo": {
+  "compressor_radius_mm": 29.0,
+  "psi": 0.7,
+  "choke_flow": 0.33,
+  "opt_flow": 0.15,
+  "eta_c": 0.75,
+  "inertia": 4.6e-05,
+  "turbine_k": 2.1e-05,
+  "vnt": 2.9,
+  "eta_t": 0.7,
+  "wastegate_flow": 0.0,
+  "bearing_loss": 1.6e-06,
+  "speed_limit_rads": 16500.0,
+  "housing_heat_kj_k": 3.6
+ },
+ "intercooler": {
+  "effectiveness": 0.8,
+  "restriction": 190000.0,
+  "heat_kj_k": 14.0
+ },
+ "cooling": {
+  "block_kj_k": 135.0,
+  "ua_static": 700.0,
+  "ua_speed": 200.0,
+  "oil_kj_k": 17.0,
+  "oil_ua": 800,
+  "thermostat_c": [
+   84,
+   95
+  ],
+  "fan_on_c": 98
+ },
+ "fueling": {
+  "injector_g_s": 15.4,
+  "pump_g_s": 15.0,
+  "rail_bar": 2000.0
+ },
+ "converter": {
+  "stall_k": 0.0118,
+  "torque_ratio": 1.9,
+  "coupling_sr": 0.88,
+  "lockup_capacity_nm": 760.0,
+  "lockup_min_gear": 2,
+  "lockup_rpm": 1050
+ },
+ "gearbox": {
+  "shift_time_s": 0.22,
+  "efficiency": 0.93,
+  "drag_nm": 6.5,
+  "torque_rating_nm": 700.0,
+  "mapa": {
+   "sobe": [
+    1500,
+    4250
+   ],
+   "desce": [
+    1000,
+    2350
+   ],
+   "pos": [
+    1000,
+    1750
+   ]
+  }
+ },
+ "differential": {
+  "type": "open",
+  "preload_nm": 0.0,
+  "lock_accel": 0.0
+ },
+ "tire": {
+  "width_mm": 255,
+  "aspect": 50,
+  "rim_in": 20,
+  "mu": 1.03,
+  "b_long": 11.5,
+  "c_long": 1.6,
+  "b_lat": 8.4,
+  "c_lat": 1.35,
+  "e": -0.2,
+  "load_sensitivity": 0.13,
+  "rolling_coef": 0.0112,
+  "wheel_mass_kg": 28.0,
+  "lateral": 0.93
+ },
+ "suspension": {
+  "front": {
+   "spring_n_m": 52000,
+   "damper_bump": 3200,
+   "damper_rebound": 5200,
+   "arb_n_m": 30000,
+   "travel_m": 0.2
+  },
+  "rear": {
+   "spring_n_m": 46000,
+   "damper_bump": 2300,
+   "damper_rebound": 3900,
+   "arb_n_m": 0,
+   "travel_m": 0.27,
+   "base_mola": 0.7,
+   "mola2_n_m": 52000,
+   "mola2_m": 0.045
+  },
+  "ride_height_offset_m": 0.0
+ },
+ "brakes": {
+  "front_torque_max": 4900,
+  "rear_torque_max": 2350,
+  "handbrake_torque": 2900,
+  "abs": true,
+  "heat_kj_k_front": 6.4,
+  "heat_kj_k_rear": 4.0,
+  "fade_c": 520
+ },
+ "steering": {
+  "ratio": 15.8,
+  "max_wheel_deg": 33.5,
+  "sub_g": 2.9
+ },
+ "inertia": {
+  "yaw": 5450,
+  "pitch": 5150,
+  "roll": 1080
+ },
+ "electronics": {
+  "tcs": true,
+  "esc": true
+ },
+ "electrical": {
+  "battery_ah": 92,
+  "alternator_a": 180
+ },
+ "drive_modes": {
+  "eco": {
+   "pedal_gamma": 1.6,
+   "boost_scale": 0.88,
+   "shift_bias": 0.72,
+   "torque_rate": 0.55
+  },
+  "normal": {
+   "pedal_gamma": 1.15,
+   "boost_scale": 1.0,
+   "shift_bias": 1.0,
+   "torque_rate": 0.8
+  },
+  "sport": {
+   "pedal_gamma": 0.8,
+   "boost_scale": 1.0,
+   "shift_bias": 1.3,
+   "torque_rate": 1.0
+  }
+ },
+ "fitment": {
+  "engine_family": "v6_30d",
+  "gearbox_family": "at8_700",
+  "bolt": "5x120",
+  "rim_max": 22,
+  "tire_width_max": 285
+ },
+ "ratings": {
+  "peak_pressure": 205,
+  "rod_torque": 860,
+  "rod_rpm": 5700,
+  "turbo_speed": 14900,
+  "trans_torque": 720,
+  "clutch_torque": 760,
+  "ignition_pressure": 400
+ },
+ "handling": {
+  "compliance_f": 3e-06,
+  "compliance_r": 2e-07,
+  "relax_m": 0.42,
+  "anti_dive": 0.25,
+  "anti_squat": 0.25,
+  "cl_f": 0.1,
+  "cl_r": 0.11,
+  "eixo_vira": 0.05
+ },
+ "cacamba": {
+  "x": 2.72,
+  "z": 1.02,
+  "util_kg": 1104
+ }
+}

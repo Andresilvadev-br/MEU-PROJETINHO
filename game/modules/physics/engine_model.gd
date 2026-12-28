@@ -3,6 +3,7 @@ extends RefCounted
 ## Projetinho Physics — motor de valor médio, turbo ou aspirado.
 ## O torque não vem de uma curva: nasce da massa de ar (pressão, temperatura, eficiência
 ## volumétrica), da mistura, do avanço permitido pela detonação e do atrito.
+## No diesel (`diesel` na ficha) não há borboleta nem vela: o pedal pede combustível e o ar é o que o turbo consegue mandar.
 
 const R_AIR := 287.05
 const CP_AIR := 1005.0
@@ -79,6 +80,16 @@ var _head := 0.0
 var _eta := 0.7
 var _p_prev := P_ATM
 
+# --- diesel ---
+const AFR_DIESEL := 14.5
+const LHV_DIESEL := 42.8e6
+var diesel := false
+var torque_x: PackedFloat64Array
+var torque_y: PackedFloat64Array
+var sobre := 0.0              ## força extra por tempo limitado em uso agora, 0..1
+var sobre_ok := false         ## o veículo diz se a marcha e a velocidade permitem a força extra
+var _folego := 1.0            ## quanto resta do tempo da força extra
+
 # --- degradação, preenchida pelo Projetinho Damage ---
 var hp := {
 	"turbo_eff": 1.0, "boost_leak": 0.0, "compression": 1.0, "friction": 1.0, "cooling": 1.0,
@@ -98,6 +109,9 @@ func configure(c: Dictionary) -> void:
 	boost_x = _col(c.boost_map, 0)
 	boost_gas = _col(c.boost_map, 1)
 	boost_eth = _col(c.boost_map, 2)
+	diesel = c.get("diesel", false)
+	if diesel:
+		torque_x = _col(c.torque_map, 0); torque_y = _col(c.torque_map, 1)
 
 
 func reset_temperatures(warm: bool) -> void:
@@ -135,6 +149,32 @@ static func lookup(xs: PackedFloat64Array, ys: PackedFloat64Array, x: float) -> 
 	return ys[n - 1]
 
 
+## Quilos por litro do combustível do tanque.
+func densidade() -> float:
+	return 0.838 if diesel else lerpf(0.745, 0.809, ethanol)
+
+
+## Diesel: combustível em kg/s. O pedal pede torque; a central limita pelo mapa, pela fumaça e pelo que bomba e bicos entregam.
+func _injeta(dt: float, r: float, n: float, req: float, idle_goal: float, eta: float) -> float:
+	var c := cfg
+	var o: Dictionary = c.get("overboost", {})
+	var quer := not o.is_empty() and sobre_ok and req > 0.95 and _folego > 0.0
+	if not o.is_empty():
+		_folego = clampf(_folego + (-dt / float(o.tempo_s) if sobre > 0.05 else dt / float(o.descanso_s)), 0.0, 1.0)
+		if _folego < 0.02: quer = false
+	sobre = move_toward(sobre, 1.0 if quer else 0.0, dt * 1.5)
+	var pede := lookup(torque_x, torque_y, r) * float(c.torque_gain) * sqrt(throttle) * (1.0 + (float(o.get("ganho", 1.0)) - 1.0) * sobre)
+	pede *= 1.0 - torque_cut
+	pede *= clampf((cut_rpm + 60.0 - r) / 260.0, 0.0, 1.0)          # regulador: tira combustível aos poucos no fim do giro
+	# marcha lenta: a central injeta o bastante para vencer o atrito e segurar o giro
+	if throttle < 0.02 and r < idle_goal + 400.0:
+		idle_air = clampf(idle_air + (idle_goal - r) * dt * 1.2e-3, 0.0, 0.6)
+	var lenta := maxf(idle_air + clampf((idle_goal - r) * 3.0e-3, -0.4, 0.8), 0.0) * 160.0 * (1.0 - clampf(throttle * 8.0, 0.0, 1.0))
+	var t_ind_pede := lenta + (pede + t_fric * clampf(throttle * 8.0, 0.0, 1.0) if throttle > 0.002 else 0.0)
+	var want := t_ind_pede * maxf(n, 20.0) / (LHV_DIESEL * eta)
+	return minf(want, mdot_air / (float(c.lambda_smoke) * AFR_DIESEL))
+
+
 ## Pressão pedida pela ECU em plena carga, em bar relativos.
 func boost_target(r: float) -> float:
 	var b := lerpf(lookup(boost_x, boost_gas, r), lookup(boost_x, boost_eth, r), ethanol)
@@ -163,8 +203,10 @@ func step(dt: float, t_load: float) -> void:
 	if running and throttle < 0.02 and r < idle_goal + 400.0:      # só aprende perto da marcha lenta; desacelerando em alta fecharia o ar e o motor morreria ao entrar em neutro
 		idle_air = clampf(idle_air + (idle_goal - r) * dt * 5.0e-4, 0.01, 0.40)
 	var idle_open := idle_air + clampf((idle_goal - r) * 1.1e-4, -0.05, 0.10) if running else 0.14
+	if diesel: idle_open = 0.0
 	var opening := clampf(maxf(throttle, 0.0) + maxf(idle_open, 0.004) * 0.16, 0.0, 1.0)
 	opening *= 1.0 - 0.75 * torque_cut
+	if diesel: opening = 1.0          # o ar entra sempre livre
 
 	# ---------- lado frio: filtro, compressor, intercooler ----------
 	var p1: float = p_amb - c.intake_restriction * hp.filter * mdot_air * mdot_air
@@ -199,14 +241,19 @@ func step(dt: float, t_load: float) -> void:
 	# ---------- combustível ----------
 	var afr := lerpf(13.2, 8.4, ethanol)
 	var lhv := lerpf(39.3e6, 24.8e6, ethanol)
-	var firing := running and not limiter
-	var overrun := throttle < 0.01 and r > idle_goal + 550.0
+	if diesel:
+		afr = AFR_DIESEL; lhv = LHV_DIESEL
+	var firing := running and (diesel or not limiter)
+	var overrun := throttle < 0.01 and r > idle_goal + (250.0 if diesel else 550.0)
 	if overrun:
 		firing = false
 	var protect := clampf((egt - c.egt_protect) / 160.0, 0.0, 1.0)
 	var lam_goal: float = lerpf(c.lambda_wot if map > p_amb * (0.90 if na else 1.15) else 1.0, 0.80, protect)
 	var want := mdot_air / (lam_goal * afr)
 	var cap: float = minf(c.injector_g_s, c.pump_g_s * hp.fuel) * 1e-3 * lerpf(0.74, 1.0, ethanol)
+	if diesel:
+		cap = minf(c.injector_g_s, c.pump_g_s * hp.fuel) * 1e-3
+		want = _injeta(dt, r, n, req, idle_goal, (1.0 - pow(cr, -0.30)) * c.comb_eff)
 	mdot_fuel = minf(want, cap) if firing else 0.0
 	lambda = mdot_air / maxf(mdot_fuel * afr, 1e-9) if firing else 9.9
 	fuel_pressure = c.rail_bar * hp.fuel * clampf(1.15 - 0.45 * pow(want / maxf(cap, 1e-9), 3.0), 0.12, 1.0)
@@ -220,7 +267,10 @@ func step(dt: float, t_load: float) -> void:
 	var p_comp := map * pow(cr, 1.32)
 	peak_pressure = p_comp * press_gain * 1.12 * 1e-5 if firing else p_comp * 1e-5
 	knock_index = 0.0
-	if firing and r > 500.0:
+	if diesel:          # a queima começa sozinha pela compressão: não há detonação a controlar
+		press_gain = 1.05 + 0.42 * clampf(1.6 / maxf(lambda, 1.0), 0.0, 1.0)
+		peak_pressure = p_comp * press_gain * 1e-5 if firing else p_comp * 1e-5
+	elif firing and r > 500.0:
 		var t_end := t_charge * pow(cr, 0.31) * pow(press_gain, 0.235)
 		var on := lerpf(108.5, 116.0, ethanol)
 		var tau_k := 0.01768 * pow(on * 0.01, 3.402) * pow(p_comp * press_gain / P_ATM, -1.7) * exp(3800.0 / t_end)
@@ -234,16 +284,20 @@ func step(dt: float, t_load: float) -> void:
 	var eta: float = (1.0 - pow(cr, -0.30)) * c.comb_eff * (1.0 - 0.00085 * retard * retard)
 	if lambda < 1.0:
 		eta *= 1.0 - 0.55 * (1.0 - lambda)
-	elif lambda > 1.12:
+	elif lambda > 1.12 and not diesel:
 		eta *= clampf(1.0 - 1.4 * (lambda - 1.12), 0.0, 1.0)
 	var burn: float = hp.ignition * (1.0 - misfire) * (1.0 - 0.5 * minf(knock, 1.0) * 0.3)
 	t_ind = mdot_fuel * lhv * eta * burn / maxf(n, 20.0)
 
 	var hot_flow := mdot_air + mdot_fuel
 	var wg_open: float = wastegate * c.wastegate_flow * hp.wastegate
+	var abre_vnt := 1.0
+	if diesel:          # turbina de geometria variável: em vez de desviar gás, as palhetas abrem
+		abre_vnt = 1.0 + (float(c.vnt) - 1.0) * wastegate
+		wg_open = 0.0
 	var m_t := hot_flow * (1.0 - wg_open)
 	var p4: float = p_amb + c.exhaust_restriction * hot_flow * hot_flow
-	var prt := 1.0 if na else 1.0 + pow(m_t * sqrt(maxf(egt, 300.0)) / (c.turbine_k * p4), 2.0)
+	var prt := 1.0 if na else 1.0 + pow(m_t * sqrt(maxf(egt, 300.0)) / (c.turbine_k * abre_vnt * p4), 2.0)
 	prt = minf(prt, 4.5)
 	var p3 := p4 * prt
 	var pmep := maxf(p3 - map, -60000.0) + 6000.0
@@ -269,6 +323,7 @@ func step(dt: float, t_load: float) -> void:
 		var load := clampf(map / (1.35e5 if na else 2.3e5), 0.1, 1.3)
 		egt_goal = 640.0 + 330.0 * load + 27.0 * kr + 7.5 * retard - 480.0 * maxf(1.0 - lambda, 0.0) - 55.0 * ethanol
 		egt_goal += 260.0 * clampf(lambda - 1.0, 0.0, 0.25) + 200.0 * misfire
+		if diesel: egt_goal = iat + 70.0 + 790.0 / clampf(lambda, 1.0, 9.0)          # quanto mais ar sobra, mais frio sai
 	egt += (egt_goal - egt) * minf(dt * (0.6 + 40.0 * hot_flow), 1.0)
 	if na:
 		turbo_w = 0.0
@@ -331,7 +386,7 @@ func _charge(dt: float, p1: float) -> float:
 	var p_t: float = p1 * pr - c.ic_restriction * mdot_air * mdot_air
 	p_t = p_amb + (p_t - p_amb) * (1.0 - hp.boost_leak)
 	# válvula de alívio quando a borboleta fecha com pressão
-	if throttle < _prev_throttle - 0.0005 and throttle < 0.35 and p_boost > p_amb + 12000.0:
+	if not diesel and throttle < _prev_throttle - 0.0005 and throttle < 0.35 and p_boost > p_amb + 12000.0:
 		blowoff = 1.0
 	_prev_throttle = throttle
 	blowoff = maxf(blowoff - dt * 3.2, 0.0)

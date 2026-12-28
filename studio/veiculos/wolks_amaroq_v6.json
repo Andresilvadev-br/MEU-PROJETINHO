@@ -1,0 +1,356 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "wolks_amaroq_v6",
+ "nome": "Volkswagen Amarok Extreme V6",
+ "corpo": "amaroq_body",
+ "obra": "obra_amaroq",
+ "geradores": {
+  "interior": "amaroq_interior",
+  "batentes": "amaroq_batentes",
+  "tampas": "amaroq_tampas"
+ },
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.01,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.5485,
+ "eixos": "1.0,4.097,.824,.3815",
+ "textos": {
+  "placa": "AMK2V58",
+  "letreiros": [
+   {
+    "no": "tailgate",
+    "texto": "A M A R O K",
+    "altura": 0.052,
+    "pos": [
+     5.26,
+     0,
+     0.925
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "material": "gloss_black",
+    "assenta": "paint",
+    "relevo": 0.0014
+   },
+   {
+    "no": "tailgate",
+    "texto": "V6",
+    "altura": 0.046,
+    "pos": [
+     5.26,
+     -0.59,
+     0.925
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "material": "gloss_black",
+    "assenta": "paint",
+    "relevo": 0.0014
+   },
+   {
+    "no": "bumper_f",
+    "texto": "V6",
+    "altura": 0.058,
+    "pos": [
+     0.086,
+     0.385,
+     0.972
+    ],
+    "rot": [
+     90,
+     0,
+     264
+    ],
+    "material": "trim_silver",
+    "assenta": null,
+    "relevo": 0.004
+   },
+   {
+    "no": "door_fl",
+    "texto": "EXTREME",
+    "altura": 0.056,
+    "pos": [
+     2.0,
+     -0.9,
+     0.5835
+    ],
+    "rot": [
+     90,
+     0,
+     0
+    ],
+    "material": "white",
+    "assenta": "gloss_black",
+    "relevo": 0.0014
+   },
+   {
+    "no": "door_fr",
+    "texto": "EXTREME",
+    "altura": 0.056,
+    "pos": [
+     2.0,
+     0.9,
+     0.5835
+    ],
+    "rot": [
+     90,
+     0,
+     180
+    ],
+    "material": "white",
+    "assenta": "gloss_black",
+    "relevo": 0.0014
+   },
+   {
+    "no": "valve_cover",
+    "texto": "V6",
+    "altura": 0.032,
+    "pos": [
+     0.655,
+     0.118,
+     1.112
+    ],
+    "rot": [
+     0,
+     0,
+     270
+    ],
+    "material": "trim_silver",
+    "relevo": 0.003
+   }
+  ]
+ },
+ "freios": {
+  "discos": [
+   0.332,
+   0.35,
+   0.37
+  ],
+  "esp": 0.03,
+  "tras": [
+   0.3,
+   0.02
+  ],
+  "et": 44
+ },
+ "fora": "seat_sport_*,steering_sport",
+ "pecas": {
+  "carro:kits/labio_dianteiro/model.glb": [
+   "kit_front_lip"
+  ],
+  "carro:kits/saias/model.glb": [
+   "kit_skirts"
+  ],
+  "carro:kits/difusor/model.glb": [
+   "kit_diffuser"
+  ],
+  "carro:kits/asa_lip/model.glb": [
+   "wing_lip"
+  ],
+  "carro:kits/asa_gt/model.glb": [
+   "wing_gt"
+  ]
+ },
+ "partes": {
+  "batentes|structure|jamb": 40000,
+  "tampas|structure|jamb": 20000,
+  "exterior|bumper_r|gloss_black": 45000,
+  "exterior|bumper_r|clad": 50000,
+  "exterior|hood|paint": 230000,
+  "exterior|bumper_f|paint": 90000,
+  "exterior|tailgate|black": 60000,
+  "exterior|body|black": 330000,
+  "exterior|body|chrome": 20000,
+  "*|console|dash_hard": 60000,
+  "*|console|leather": 16000,
+  "*|shifter|*": 14000,
+  "*|tonneau|*": 26000,
+  "*|caliper_*|caliper": 18000,
+  "*|engine_block|*": 34000,
+  "*|dash|black": 26000,
+  "*|steering|*": 18000,
+  "exterior|door_*|paint": 37000,
+  "*|structure|jamb": 65000,
+  "*|structure|dash_hard": 26000,
+  "*|structure|headliner": 26000,
+  "*|structure|black": 24000,
+  "*|structure|carpet": 16000,
+  "*|door_*|jamb": 24000,
+  "*|door_*|black": 14000,
+  "*|door_*|dash_hard": 20000,
+  "*|hood|jamb": 48000,
+  "*|hood|black": 34000,
+  "exterior|tailgate|paint": 139000,
+  "exterior|tailgate|glass_side": 40000,
+  "tampas|tailgate|black": 40000,
+  "exterior|tailgate|gloss_black": 24000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 44000,
+  "*|dash|dash_soft": 26000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 30000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "exterior|wing_*": 16000,
+  "enginebay|engine_bay|jamb": 26000,
+  "enginebay|*|engine_plastic": 30000,
+  "exterior|bumper_f|black": 80000,
+  "exterior|bumper_r|black": 60000,
+  "exterior|body|clad": 85000,
+  "*|valve_cover|*": 16000
+ },
+ "volante": {
+  "esq": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     "cima",
+     "baixo",
+     "esq",
+     "dir",
+     "OK"
+    ]
+   }
+  ],
+  "dir": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     "mais",
+     "menos",
+     "ant",
+     "prox",
+     "voz"
+    ]
+   }
+  ]
+ },
+ "porta": {
+  "faixa": "dash_accent",
+  "filete": "trim_silver",
+  "centro": "leather",
+  "braco": "leather",
+  "bisel": "trim_silver",
+  "costura": "stitch_light",
+  "aro": "chrome_dark",
+  "l1": [
+   [
+    0,
+    0.13
+   ],
+   [
+    0.4,
+    0.138
+   ],
+   [
+    1,
+    0.14
+   ]
+  ],
+  "l2": [
+   [
+    0,
+    0.176
+   ],
+   [
+    0.4,
+    0.18
+   ],
+   [
+    1,
+    0.182
+   ]
+  ],
+  "l3": [
+   [
+    0,
+    0.33
+   ],
+   [
+    0.45,
+    0.338
+   ],
+   [
+    1,
+    0.336
+   ]
+  ],
+  "l4": [
+   [
+    0,
+    0.44
+   ],
+   [
+    0.3,
+    0.47
+   ],
+   [
+    1,
+    0.48
+   ]
+  ],
+  "puxador": {
+   "forma": "asa",
+   "u": 0.26,
+   "v": 0.09,
+   "a": 0.072,
+   "b": 0.026
+  },
+  "braco_v": [
+   [
+    0.18,
+    0.232
+   ],
+   [
+    0.36,
+    0.236
+   ],
+   [
+    0.94,
+    0.242
+   ],
+   [
+    0.955,
+    0.312
+   ],
+   [
+    0.62,
+    0.324
+   ],
+   [
+    0.28,
+    0.32
+   ],
+   [
+    0.15,
+    0.28
+   ]
+  ],
+  "falante": {
+   "x": 0.165,
+   "v": 0.56,
+   "r": 0.085
+  }
+ }
+}

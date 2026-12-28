@@ -15,7 +15,7 @@ def volante(sport):
         o = curve([(.066, -.046), (.049, -.070), (.038, -.112), (.029, -.158)], 6); tr.append(sweep(np.c_[np.full(len(o), X0 - .003), s * o[:, 0], o[:, 1]], 1, section=np.array([(-.003, -.0085), (.003, -.0085), (.0045, 0), (.003, .0085), (-.003, .0085)])))
     k["trim_silver"] = merge(*tr)
     POD = [(.0815, .0325), (.121, .0320), (.158, .0215), (.1675, .0085), (.146, -.0085), (.118, -.0275), (.100, -.0350), (.0815, -.0325)]
-    comandos(k, POD); q = np.array([(.024, .024), (-.024, .024), (-.029, .018), (-.024, -.020), (-.018, -.025), (.018, -.025), (.024, -.020), (.029, .018)]); k["emblem"] = merge(sweep(np.c_[np.full(8, .0148), q], .0022, 8, closed=True, caps=False), letras("R", .026, .0162, 0, .0021, 1.15))
+    comandos(k, POD); import emblema as EMB; e_ = EMB.pecas("honda", (.0162, 0, 0), (1., 0, 0), .0290, .005); k["emblem"] = e_["emblem"]; k["gloss_black"] = merge(*([k["gloss_black"]] if "gloss_black" in k else []), e_["gloss_black"])
     if sport: k["stitch_light"] = sweep(path[[94, 95, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 

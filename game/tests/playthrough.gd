@@ -78,6 +78,29 @@ func _fotos() -> void:
 	_end()
 
 
+## Picape: volta em torno do carro, santantônio, olho do motorista e as quatro combinações de tampa e capota.
+func _volta_picape() -> void:
+	var cam: CameraRig = main.lab.cam
+	main.enter("dyno"); main.hud.visible = false; main.s.start_engine()
+	var car: Node3D = cam.car; var c3 := Camera3D.new(); c3.near = 0.02; main.add_child(c3)
+	var perto := func(n: String, p: Array, t: Array, fov: float) -> void:          # pontos na medida da ficha: x para trás, y para cima, z para a esquerda
+		cam.set_process(false); c3.current = true; c3.fov = fov; c3.global_position = car.model.to_global(Vector3(p[0], p[1], p[2])); c3.look_at(car.model.to_global(Vector3(t[0], t[1], t[2])))
+		await shot(n, 20)
+		c3.current = false; cam.set_process(true)
+	for v in [["frente34", "carro", -35.0, 9.0, 5.6], ["tras34", "carro", 145.0, 14.0, 5.6], ["lado", "carro", -90.0, 4.0, 6.4], ["santo", "carro", 118.0, 16.0, 3.4], ["motorista", "motorista", 0.0, 0.0, 1.0]]:
+		cam.set_mode(v[1], true)
+		if v[1] == "carro": cam.yaw = v[2]; cam.pitch = v[3]; cam.dist = v[4]
+		await shot(v[0], 60)
+	cam.set_mode("motorista", true); cam.look = Vector2(0.0, -14.0); await shot("quadro", 60)
+	for c in [["fechado", 0.0, 0.0], ["so_tampa", 0.0, 1.0], ["tudo_aberto", 1.0, 1.0], ["so_capota", 1.0, 0.0]]:
+		car.goal["tonneau"] = c[1]; car.goal["tailgate"] = c[2]
+		await get_tree().create_timer(4.0).timeout
+		cam.set_mode("carro", true); cam.cam.current = true; cam.yaw = 152.0; cam.pitch = 27.0; cam.dist = 5.0
+		await shot(c[0], 30)
+		await perto.call("canto_e_" + c[0], [5.9, 1.85, 1.35], [5.12, 1.28, .70], 34.0); await perto.call("canto_d_" + c[0], [5.9, 1.85, -1.35], [5.12, 1.28, -.70], 34.0)
+	_end()
+
+
 ## Portas, capô e tampa abertos: confere batentes, forrações e caixas de roda.
 func _acabamento() -> void:
 	var cam: CameraRig = main.lab.cam
@@ -225,7 +248,7 @@ func _telas() -> void:
 	check("teste termina e fica salvo", await _until(func(): return s.state.history.size() > n, 60.0))
 	if s.state.history.size() > n:
 		var p: Dictionary = s.state.history[0].peak
-		check("potência medida coerente: %.1f cv, %.1f kgfm" % [p.power_cv, p.torque_nm / 9.80665], absf(p.power_cv - s.pkg.value("engine.power_ethanol_kw") * 1.35962) < 0.06 * p.power_cv)
+		check("potência medida coerente: %.1f cv, %.1f kgfm" % [p.power_cv, p.torque_nm / 9.80665], absf(p.power_cv - s.pkg.potencia_kw() * 1.35962) < 0.06 * p.power_cv)
 	await shot("f_resultado", 40)
 	hud.open_tab("hist"); await shot("g_historico", 30)
 	# troca recusada com motor ligado, depois elevador
@@ -408,6 +431,48 @@ func _detalhe() -> void:
 	_end()
 
 
+## Picape: capota e tampa nas quatro combinações, olho do motorista e alavanca do câmbio em ponto morto, primeira, quinta e ré. --roteiro=picape
+func _picape() -> void:
+	var cam: CameraRig = main.lab.cam; var car: VehicleView = cam.car; var an: Dictionary = main.s.pkg.animations
+	main.enter("dyno"); main.hud.visible = false; main.s.ignition = Session.IGN_ON
+	var c := Camera3D.new(); c.near = 0.02; main.add_child(c); var x0: float = (float(an.wheels.front_x) + float(an.wheels.rear_x)) * 0.5
+	var mod: Node3D = car.model
+	var see := func(n: String, p: Array, t: Array, fov: float) -> void:          # pontos na medida da ficha: x para trás, y para cima, z para a esquerda
+		cam.set_process(false); c.current = true; c.fov = fov
+		c.global_position = mod.to_global(Vector3(p[0], p[1], p[2])); c.look_at(mod.to_global(Vector3(t[0], t[1], t[2])))
+		await shot(n, 22)
+	for k in [["fechada", 0.0, 0.0], ["capota", 1.0, 0.0], ["tampa", 0.0, 1.0], ["tudo", 1.0, 1.0]]:
+		if an.has("tonneau"): car.goal["tonneau"] = k[1]
+		car.goal["tailgate"] = k[2]
+		await get_tree().create_timer(4.0).timeout
+		await see.call("cacamba_" + k[0], [6.6, 2.15, 1.7], [3.7, .85, 0], 40.0)
+		await see.call("cantos_%s_e" % k[0], [5.05, 1.50, 1.35], [4.20, 1.02, .55], 32.0)
+		await see.call("cantos_%s_d" % k[0], [5.05, 1.50, -1.35], [4.20, 1.02, -.55], 32.0)
+		await see.call("cantos_%s_cima" % k[0], [4.75, 2.45, .02], [4.18, 1.05, 0], 46.0)
+	await see.call("fundo", [4.9, 1.9, .35], [3.4, .7, 0], 60.0)
+	await see.call("ganchos", [3.9, 1.35, -.1], [3.5, .75, .62], 60.0)
+	if an.has("tonneau"): car.goal["tonneau"] = 0.0
+	car.goal["tailgate"] = 0.0
+	await get_tree().create_timer(4.0).timeout
+	main.s.start_engine()
+	await get_tree().create_timer(2.5).timeout
+	var e: Array = an.eye; main.s.lights.dome = true
+	await see.call("olho", e, [1.40, .90, e[2]], 62.0)
+	await see.call("quadro", e, [1.50, .90, e[2]], 28.0)
+	await see.call("bancos", [1.45, 1.22, -.05], [2.45, .72, 0], 75.0)
+	if car.nodes.has("seat_rear"): await see.call("banco_tras", [2.05, 1.25, 0], [3.0, .75, 0], 72.0)
+	await see.call("teto", [2.45, 1.10, 0], [1.55, 1.36, 0], 75.0)
+	var g: Gearbox = main.s.sim.gearbox
+	if g.kind == "manual":
+		g.manda = true
+		for m in [[0, "n"], [1, "1"], [5, "5"], [-1, "re"]]:
+			g.selector = Gearbox.Sel.D if m[0] > 0 else (Gearbox.Sel.R if m[0] < 0 else Gearbox.Sel.N); g.gear = m[0]; g.shift_t = 1.0; main.s.sim.handbrake = true; main.s.sim.pe_proprio = true; main.s.sim.clutch_pedal = 1.0
+			await get_tree().create_timer(0.8).timeout
+			await see.call("alavanca_%s_olho" % m[1], [e[0], e[1], e[2] - .05], [1.86, .60, 0.0], 38.0)
+			await see.call("alavanca_%s_lado" % m[1], [1.92, .80, .42], [1.87, .60, 0.0], 45.0)
+	_end()
+
+
 ## Rodas e pneus de perto, parados e girando no rolo.
 ## Conjuntos de roda e pneu lado a lado: --roteiro=aros --carro=<id> "conjuntos=<roda>+<pneu>|<roda>+<pneu>". Sem lista: roda original no maior aro.
 func _aros() -> void:
@@ -575,3 +640,40 @@ func _porta() -> void:
 func _rua_oficina() -> void:
 	if not get_tree().root.has_node("RoteiroOficina"):
 		main._mundo()
+
+
+## O que o motorista vê do quadro, no padrão e nos quatro cantos da regulagem: --roteiro=posto --carro=<id>
+func _posto() -> void:
+	var car: VehicleView = main.lab.car
+	main.enter("dyno"); main.hud.open_tab("dyno"); main.lab.cam.set_mode("carro"); main.s.start_engine(); await get_tree().create_timer(2.5).timeout
+	var rg: Regulagem = main.regulagem; var y0: float = car.nodes.steering.position.y; var eu := func(b: int, v: bool) -> void:
+		var e := InputEventJoypadButton.new(); e.device = 0; e.button_index = b as JoyButton; e.pressed = v; Input.parse_input_event(e); Input.flush_buffered_events()
+	eu.call(12, true); await get_tree().create_timer(0.6).timeout; eu.call(12, false); await get_tree().process_frame
+	check("na oficina, segurar para baixo abre a regulagem (aba '%s', motor ligado %s)" % [main.hud.current, main.s.sim.engine.running], rg.visible and main.s.sim.engine.running and main.lab.cam.mode == "motorista")
+	eu.call(14, true); await get_tree().create_timer(2.0).timeout; eu.call(14, false); await shot("menu_%s" % main.s.pkg.id, 5)
+	check("direcional regula o volante", car.nodes.steering.position.y > y0 + 0.02 and not main.s.lights.right)
+	await _aperta(1); check("B fecha e volta à câmera", not rg.visible and main.lab.cam.mode == "carro" and main.playing)
+	App.settings.posto.clear(); car.poe_posto({}); main.hud.visible = false; main.s.lights.low = true
+	main.lab.cam.set_mode("motorista"); await shot("%s_0" % main.s.pkg.id, 90)
+	for q in [["1", {"va": 1, "ba": 1}], ["2", {"va": -1, "ba": -1}], ["3", {"vp": 1, "bf": -1}], ["4", {"vp": -1, "bf": 1, "va": 1}]]:
+		var d := {}
+		for k in q[1]: d[k] = VehicleView.POSTO[k][2 if q[1][k] > 0 else 1]
+		car.poe_posto(d); await shot("%s_%s" % [main.s.pkg.id, q[0]], 25)
+	_end()
+
+
+## Emblemas e letreiros de perto, na frente, atrás e no volante: --roteiro=marcas --carro=<id>
+func _marcas() -> void:
+	var car: VehicleView = main.lab.car; main.playing = true;
+	for k in main.lab.n:
+		if "fan" in String(k): main.lab.n[k].visible = false          # o ventilador fica na frente da câmera
+	main.menu.show_menu(false); main.hud.visible = false
+	var cx := AABB(); var primeiro := true
+	for m: MeshInstance3D in car.body.find_children("*", "MeshInstance3D", true, false):
+		if not m.is_visible_in_tree(): continue
+		var a: AABB = car.global_transform.affine_inverse() * m.global_transform * m.get_aabb(); cx = a if primeiro else cx.merge(a); primeiro = false
+	var c := Camera3D.new(); add_child(c); c.fov = 38.0
+	for q in [["f", Vector3(0.0, 0.95, cx.position.z - 1.5), Vector3(0, 0.68, cx.position.z)], ["fl", Vector3(-1.1, 1.0, cx.position.z - 1.3), Vector3(0, 0.7, cx.position.z)], ["t", Vector3(0.0, 1.15, cx.end.z + 1.9), Vector3(0, 0.88, cx.end.z)], ["tl", Vector3(1.1, 1.2, cx.end.z + 1.4), Vector3(0, 0.9, cx.end.z)]]:
+		c.look_at_from_position(car.global_transform * q[1], car.global_transform * q[2]); c.current = true; await shot("%s_%s" % [main.s.pkg.id, q[0]], 40)
+	var st: Node3D = car.nodes.steering; c.look_at_from_position(car.to_global(car.to_local(st.global_position) + Vector3(0, 0.12, 0.42)), st.global_position); c.near = 0.02; await shot("%s_v" % main.s.pkg.id, 30)
+	_end()

@@ -1,0 +1,445 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "wolks_savero_extrema",
+ "nome": "Volkswagen Saveiro Extreme",
+ "corpo": "savero_extrema_body",
+ "geradores": {
+  "exterior": "savero_exterior",
+  "interior": "savero_interior",
+  "cabine": "savero_interior_cabine",
+  "batentes": "savero_interior_batentes",
+  "tampas": "savero_interior_tampas"
+ },
+ "freios": {
+  "discos": [
+   0.256,
+   0.276,
+   0.3
+  ],
+  "esp": 0.022,
+  "tras": [
+   0.232,
+   0.009
+  ],
+  "et": 38
+ },
+ "obra": "wolks_savero_extrema",
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.009,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.252,
+ "eixos": ".876,3.628,.752,.3135",
+ "textos": {
+  "placa": "SVR2E27",
+  "letreiros": [
+   {
+    "no": "tailgate",
+    "texto": "S",
+    "altura": 0.047,
+    "pos": [
+     4.5,
+     -0.27,
+     0.775
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "gloss_black",
+    "relevo": 0.0065
+   },
+   {
+    "no": "tailgate",
+    "texto": "A",
+    "altura": 0.047,
+    "pos": [
+     4.5,
+     -0.18,
+     0.775
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "gloss_black",
+    "relevo": 0.0065
+   },
+   {
+    "no": "tailgate",
+    "texto": "V",
+    "altura": 0.047,
+    "pos": [
+     4.5,
+     -0.09,
+     0.775
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "gloss_black",
+    "relevo": 0.0065
+   },
+   {
+    "no": "tailgate",
+    "texto": "E",
+    "altura": 0.047,
+    "pos": [
+     4.5,
+     0.0,
+     0.775
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "gloss_black",
+    "relevo": 0.0065
+   },
+   {
+    "no": "tailgate",
+    "texto": "I",
+    "altura": 0.047,
+    "pos": [
+     4.5,
+     0.09,
+     0.775
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "gloss_black",
+    "relevo": 0.0065
+   },
+   {
+    "no": "tailgate",
+    "texto": "R",
+    "altura": 0.047,
+    "pos": [
+     4.5,
+     0.18,
+     0.775
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "gloss_black",
+    "relevo": 0.0065
+   },
+   {
+    "no": "tailgate",
+    "texto": "O",
+    "altura": 0.047,
+    "pos": [
+     4.5,
+     0.27,
+     0.775
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "gloss_black",
+    "relevo": 0.0065
+   },
+   {
+    "no": "body",
+    "texto": "EXTREME",
+    "altura": 0.0215,
+    "pos": [
+     3.05,
+     -0.8,
+     0.667
+    ],
+    "rot": [
+     90,
+     0,
+     0
+    ],
+    "assenta": "paint",
+    "material": "trim_yellow",
+    "relevo": 0.0008
+   },
+   {
+    "no": "body",
+    "texto": "EXTREME",
+    "altura": 0.0215,
+    "pos": [
+     3.05,
+     0.8,
+     0.667
+    ],
+    "rot": [
+     90,
+     0,
+     180
+    ],
+    "assenta": "paint",
+    "material": "trim_yellow",
+    "relevo": 0.0008
+   },
+   {
+    "no": "hood",
+    "texto": "EXTREME",
+    "altura": 0.021,
+    "pos": [
+     0.212,
+     0.311,
+     0.812
+    ],
+    "rot": [
+     48,
+     0,
+     -107
+    ],
+    "assenta": "paint",
+    "material": "trim_yellow",
+    "relevo": 0.0008
+   }
+  ]
+ },
+ "volante": {
+  "esq": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     "mais",
+     "menos",
+     "ant",
+     "prox",
+     "mudo"
+    ]
+   }
+  ],
+  "dir": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     "voz",
+     "fone",
+     "esq",
+     "dir",
+     "OK"
+    ]
+   }
+  ]
+ },
+ "porta": {
+  "topo": "dash_soft",
+  "faixa": "dash_hard",
+  "filete": "dash_hard",
+  "centro": "leather_accent",
+  "braco": "dash_hard",
+  "costura": "stitch_light",
+  "aro": "dash_accent",
+  "bisel": "dash_accent",
+  "gomos": 0,
+  "l1": [
+   [
+    0,
+    0.05
+   ],
+   [
+    0.5,
+    0.058
+   ],
+   [
+    1,
+    0.062
+   ]
+  ],
+  "l2": [
+   [
+    0,
+    0.15
+   ],
+   [
+    0.12,
+    0.128
+   ],
+   [
+    0.4,
+    0.105
+   ],
+   [
+    1,
+    0.098
+   ]
+  ],
+  "l3": [
+   [
+    0,
+    0.168
+   ],
+   [
+    0.12,
+    0.212
+   ],
+   [
+    0.4,
+    0.236
+   ],
+   [
+    1,
+    0.246
+   ]
+  ],
+  "puxador": {
+   "forma": "oval",
+   "u": 0.15,
+   "v": 0.092,
+   "a": 0.058,
+   "b": 0.021
+  },
+  "teclas": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     0.62
+    ],
+    "teclas": [
+     [
+      "vidro",
+      "vidro"
+     ]
+    ]
+   },
+   {
+    "tipo": "grade",
+    "faixa": [
+     0.62,
+     1
+    ],
+    "teclas": [
+     [
+      "trava"
+     ],
+     [
+      "espelho"
+     ]
+    ]
+   }
+  ],
+  "teclas_carona": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     [
+      "vidro"
+     ]
+    ]
+   }
+  ],
+  "falante": {
+   "x": 0.15,
+   "v": 0.4,
+   "r": 0.074
+  },
+  "bolso": {
+   "u": [
+    0.33,
+    0.9
+   ],
+   "v": [
+    0.44,
+    0.486,
+    0.555
+   ]
+  }
+ },
+ "partes": {
+  "*|structure|fabric_dark": 28000,
+  "exterior|body|paint": 400000,
+  "exterior|body|clad": 130000,
+  "exterior|body|rail": 16000,
+  "exterior|body|gloss_black": 32000,
+  "exterior|body|glass_*": 9000,
+  "exterior|body|black": 18000,
+  "exterior|bumper_r|clad": 34000,
+  "exterior|bumper_*|skid": 15000,
+  "exterior|hood|paint": 90000,
+  "exterior|bumper_f|paint": 100000,
+  "exterior|door_*|paint": 60000,
+  "exterior|door_*|clad": 18000,
+  "exterior|mirror_*|*": 18000,
+  "wheels|*|caliper": 12000,
+  "*|dash|dash_accent": 26000,
+  "*|dash|black": 24000,
+  "*|steering|dash_hard": 14000,
+  "*|steering|gloss_black": 16000,
+  "enginebay|engine_bay|carpet": 14000,
+  "*|structure|jamb": 28000,
+  "*|structure|dash_hard": 18000,
+  "*|structure|headliner": 60000,
+  "*|structure|black": 20000,
+  "*|structure|carpet": 10000,
+  "*|door_*|jamb": 14000,
+  "*|door_*|black": 14000,
+  "*|door_*|dash_hard": 20000,
+  "*|hood|jamb": 22000,
+  "*|hood|black": 12000,
+  "exterior|tailgate|paint": 130000,
+  "tampas|tailgate|black": 40000,
+  "exterior|tailgate|gloss_black": 24000,
+  "*|tailgate|jamb": 70000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 48000,
+  "*|dash|dash_soft": 40000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 25000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "enginebay|engine_bay|jamb": 20000,
+  "enginebay|*|engine_plastic": 30000,
+  "exterior|bumper_f|black": 44000,
+  "exterior|bumper_r|black": 60000,
+  "*|valve_cover|*": 16000,
+  "exterior|bumper_f|trim_silver": 60000,
+  "exterior|bumper_f|gloss_black": 40000,
+  "exterior|body|trim_silver": 16000,
+  "exterior|tailgate|trim_silver": 14000,
+  "*|dash|leather": 50000,
+  "*|console|dash_hard": 34000,
+  "*|dash|gloss_black": 40000,
+  "*|structure|fabric": 50000,
+  "exterior|bumper_r|paint": 110000,
+  "*|structure|headliner_dark": 64000
+ },
+ "fora": "seat_sport_*,steering_sport,kit_*"
+}

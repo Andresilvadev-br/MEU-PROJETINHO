@@ -90,7 +90,7 @@ func _process(dt: float) -> void:
 		goal.origin += goal.basis * Vector3(_segue.x * 0.5, -_segue.y * 0.25, 0.0); goal = goal.looking_at(car.position + Vector3(0.95, .72, -0.2), Vector3.UP)
 		fov = 40.0
 	elif mode == "motorista":
-		var e: Array = car.anim.eye
+		var e: Vector3 = car.olho()
 		var bt := car.body.global_transform * car.model.transform
 		var b := car.body.global_transform.basis.orthonormalized()
 		goal = Transform3D(b * Basis(Vector3.UP, deg_to_rad(look.x)) * Basis(Vector3.RIGHT, deg_to_rad(look.y - 7.0)), bt * Vector3(e[0], e[1], e[2]))

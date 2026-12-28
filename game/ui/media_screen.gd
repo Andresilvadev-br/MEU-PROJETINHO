@@ -23,7 +23,7 @@ func _draw() -> void:
 	var f := Style.font(); var b := Style.font(600)
 	var tm := Time.get_time_dict_from_system()
 	draw_string(b, Vector2(44, 66), relogio.call() if relogio.is_valid() else "%02d:%02d" % [tm.hour, tm.minute], HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Style.TXT)
-	draw_string(f, Vector2(0, 62), "%s   E%d" % ["Tairus" if s.pkg == null else String(s.pkg.spec.identity.model), roundi(s.state.ethanol * 100.0)], HORIZONTAL_ALIGNMENT_RIGHT, 1004, 28, Style.DIM)
+	draw_string(f, Vector2(0, 62), "%s   %s" % ["Nivus" if s.pkg == null else String(s.pkg.spec.identity.model), "Diesel" if s.pkg != null and s.pkg.diesel() else "E%d" % roundi(s.state.ethanol * 100.0)], HORIZONTAL_ALIGNMENT_RIGHT, 1004, 28, Style.DIM)
 	draw_line(Vector2(44, 92), Vector2(1004, 92), Style.LINE, 2)
 	var a := deck.agora()
 	if a.capa:                       # capa quadrada ou de vídeo: corta o que sobra para caber no quadro

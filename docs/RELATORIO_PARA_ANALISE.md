@@ -6,7 +6,7 @@ Atualizado em 27/12/2026. Feito para ser lido sozinho, por exemplo colado no Cha
 Simulador automotivo brasileiro em 3D. "Seu carro. Suas regras. Seu projetinho."
 A Fase 01 cobre a base, a oficina com dinamômetro e carros completos. A Fase 02, em andamento, traz o mundo aberto e a dirigibilidade. Dinheiro, compra de carros, eventos, trânsito e pedestres ficam para depois, por decisão do autor.
 
-**A versão pública é a 0.2.7 (seis cidades, direção refeita, terra e lama), com a Fase 01 e o começo da Fase 02.** Passou nos testes automáticos e foi conferida na tela antes de sair.
+**A versão pública é a 0.2.8 (três picapes novas, nomes reais, emblemas próprios e regulagem de volante e banco), com a Fase 01 e o começo da Fase 02.** Passou nos testes automáticos e foi conferida na tela antes de sair.
 
 - Jogo: Godot 4.8 (GDScript). Som do motor em C++ (GDExtension).
 - Carros e oficina: gerados por programas Python próprios e montados no Blender 5.2, pelo Projetinho Studio.
@@ -15,15 +15,18 @@ A Fase 01 cobre a base, a oficina com dinamômetro e carros completos. A Fase 02
 ## Carros
 | Carro | Inspirado em | Motor e câmbio |
 |---|---|---|
-| Wolks Tairus 200TSI | VW Nivus | 1.0 turbo, automático de 6 marchas |
-| Ronda Cívico 2.0 | Honda Civic G10 2021 | 2.0 aspirado, CVT |
-| Jipe Compasso T270 | Jeep Compass 2026 | 1.3 turbo, automático de 6 marchas |
-| Fiati Fastbeque T270 | Fiat Fastback Limited 2026 | 1.3 turbo, automático de 6 marchas |
-| Chevrolê Cruzeiro 1.4T | Chevrolet Cruze Premier 2024 | 1.4 turbo, automático de 6 marchas |
-| Wolks Golfe GT 350TSI | VW Golf GTI 2019 | 2.0 turbo, dupla embreagem |
-| Wolks Golfe GT 370TSI | VW Golf GTI 2026 | 2.0 turbo, dupla embreagem |
+| Volkswagen Nivus 200TSI | VW Nivus | 1.0 turbo, automático de 6 marchas |
+| Honda Civic 2.0 | Honda Civic G10 2021 | 2.0 aspirado, CVT |
+| Jeep Compass T270 | Jeep Compass 2026 | 1.3 turbo, automático de 6 marchas |
+| Fiat Fastback T270 | Fiat Fastback Limited 2026 | 1.3 turbo, automático de 6 marchas |
+| Chevrolet Cruze 1.4T | Chevrolet Cruze Premier 2024 | 1.4 turbo, automático de 6 marchas |
+| Volkswagen Golf GTI 350TSI | VW Golf GTI 2019 | 2.0 turbo, dupla embreagem |
+| Volkswagen Golf GTI 370TSI | VW Golf GTI 2026 | 2.0 turbo, dupla embreagem |
+| Volkswagen Amarok Extreme V6 | VW Amarok V6 Extreme 2026 | 3.0 V6 turbodiesel, automático de 8 marchas, tração permanente nas quatro |
+| Volkswagen Saveiro Extreme | VW Saveiro Extreme 2027, cabine dupla | 1.6 aspirado flex, manual de 5 marchas |
+| Volkswagen Saveiro Trendline | VW Saveiro Trendline 2027, cabine simples | 1.6 aspirado flex, manual de 5 marchas |
 
-Os três últimos nomes são provisórios.
+Marca e modelo reais por decisão do autor; os emblemas são desenhos próprios. Projeto independente, sem vínculo com as montadoras.
 
 ## O que já funciona
 | Parte | Estado |

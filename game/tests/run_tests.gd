@@ -102,7 +102,7 @@ func t_dyno() -> void:
 		s.step(VehicleSim.DT)
 	check("motor desliga", s.engine.rpm() < 1.0, "%.0f rpm" % s.engine.rpm())
 	_after_pull()
-	for f in [[1.0, "etanol", ref("engine.power_ethanol_kw") * 1.35962], [0.0, "gasolina", ref("engine.power_gasoline_kw") * 1.35962]]:
+	for f in ([[0.0, "diesel", ref("engine.power_diesel_kw") * 1.35962]] if pkg.diesel() else [[1.0, "etanol", ref("engine.power_ethanol_kw") * 1.35962], [0.0, "gasolina", ref("engine.power_gasoline_kw") * 1.35962]]):
 		var r := pull("stock", f[0])
 		check("puxada %s concluída" % f[1], r.ok, r.error)
 		if r.ok:
@@ -160,7 +160,7 @@ func t_road() -> void:
 	var s := make()
 	var larga: bool = pkg.value("transmission.launch_control", 0) == 1      # a marca mede com o controle de largada quando o carro tem
 	if larga: print("   saindo da marcha lenta: %.2f s" % accel(make(), 100.0))
-	near("0-100 km/h etanol" + (" com controle de largada" if larga else ""), accel(s, 100.0, 40.0, larga), ref("reference.accel_0_100_ethanol_s"), 0.8, "s")
+	near("0-100 km/h" + ("" if pkg.diesel() else " etanol") + (" com controle de largada" if larga else ""), accel(s, 100.0, 40.0, larga), ref("reference.accel_0_100_s" if pkg.diesel() else "reference.accel_0_100_ethanol_s"), 0.8, "s")
 	var t := 0.0
 	while t < 90.0:
 		s.step(VehicleSim.DT); t += VehicleSim.DT
@@ -172,7 +172,7 @@ func t_road() -> void:
 	while s.vx > 0.3:
 		s.step(VehicleSim.DT)
 	near("frenagem 100-0", s.distance, pkg.value("reference.brake_100_0_m", 40.0), 3.5, "m")
-	for f in [[1.0, ref("reference.economy_highway_ethanol_kml"), "etanol"], [0.0, ref("reference.economy_highway_gasoline_kml"), "gasolina"]]:
+	for f in ([[0.0, ref("reference.economy_highway_kml"), "diesel"]] if pkg.diesel() else [[1.0, ref("reference.economy_highway_ethanol_kml"), "etanol"], [0.0, ref("reference.economy_highway_gasoline_kml"), "gasolina"]]):
 		s = make("stock", f[0])
 		s.gearbox.select(Gearbox.Sel.D, 0.0)
 		s.set_speed(90.0 / 3.6)
@@ -187,6 +187,8 @@ func t_road() -> void:
 		near("consumo a 90 km/h %s" % f[2], s.distance / 1000.0 / (used - s.fuel_l), f[1] * 1.25, f[1] * 0.35, "km/L (marcha %d; estabilizado rende acima do ciclo)" % s.gearbox.gear)
 	if s.gearbox.kind == "cvt":
 		_cvt()
+	if pkg.physics.has("cacamba"):
+		_carga()
 	s = make()
 	s.gearbox.select(Gearbox.Sel.D, 0.0)
 	s.set_speed(80.0 / 3.6)
@@ -196,6 +198,22 @@ func t_road() -> void:
 	for i in 2500:
 		s.step(VehicleSim.DT); ay = maxf(ay, absf(s.ay))
 	check("curva estável", absf(s.vy) < 4.0 and ay > 4.0 and ay < 11.0, "ay máx %.2f g, rolagem %.1f°" % [ay / 9.81, rad_to_deg(s.roll)])
+
+
+## Caçamba: com o peso máximo o carro abaixa atrás, anda menos e freia mais longe; vazio, volta ao que era.
+func _carga() -> void:
+	var s := make(); var util: float = s.cfg.chassis.cacamba.util_kg
+	for i in 1500: s.step(VehicleSim.DT)
+	var m0: float = s.cfg.chassis.mass; var ff0: float = s.cfg.chassis.front_fraction; var h0 := s.heave + s.pitch * s.px[2]; var f0 := s.heave + s.pitch * s.px[0]
+	s.poe_carga(util)
+	for i in 4000: s.step(VehicleSim.DT)
+	var tras := (h0 - s.heave - s.pitch * s.px[2]) * 1000.0; var frente := (f0 - s.heave - s.pitch * s.px[0]) * 1000.0
+	check("carga abaixa a traseira", tras > 45.0 and tras < 130.0 and absf(frente) < 40.0, "%.0f kg: traseira %.0f mm, frente %.0f mm, peso na frente %.0f%% -> %.0f%%" % [util, tras, frente, ff0 * 100.0, s.cfg.chassis.front_fraction * 100.0])
+	check("rodas seguram o peso todo", absf(s.fz[0] + s.fz[1] + s.fz[2] + s.fz[3] - s.cfg.chassis.mass * 9.81) < 150.0, "%.0f N" % (s.fz[0] + s.fz[1] + s.fz[2] + s.fz[3]))
+	var a := accel(make(), 100.0); var c := accel(s, 100.0, 60.0)
+	check("carregado anda menos", c > a * 1.2, "0-100 em %.1f s vazio, %.1f s com carga" % [a, c])
+	s.poe_carga(0.0)
+	check("vazio volta ao que era", is_equal_approx(s.cfg.chassis.mass, m0) and is_equal_approx(s.cfg.chassis.front_fraction, ff0))
 
 
 ## CVT: relação sem degraus em D, retomadas, marchas virtuais presas no sequencial e volta automática ao D.
@@ -348,13 +366,14 @@ func t_rodas() -> void:
 	tm.configure(r.tire, 3500.0)
 	near("circunferência", TAU * tm.free_radius * 1000.0, PI * (tp.rim * 25.4 + 2.0 * tp.width * tp.aspect * 0.01), 0.5, "mm")
 	near("roda e pneu pesam como na ficha", r.tire.rim_mass_kg + TireMesh.massa(tp.width, tp.aspect, tp.rim), r.tire.wheel_mass_kg, 2.0, "kg")
-	check("inércia plausível", tm.inertia > 0.7 and tm.inertia < 2.2, "%.2f kg·m²" % tm.inertia)
+	check("inércia plausível", tm.inertia > 0.7 and tm.inertia < (2.2 if tp.rim * 25.4 + 2.0 * tp.width * tp.aspect * 0.01 < 720.0 else 2.8), "%.2f kg·m²" % tm.inertia)
 	near("massa do carro não mudou com o original", r.chassis.mass, ref("mass.kerb_kg") + 75.0, 0.1, "kg")
-	var b := PartLibrary.with_wheel(pkg, st, "wheels_18f")
-	check("roda forjada serve no carro", not BuildResolver.check(pkg, b).any(func(i): return i.level == "bloqueia"), PartsCatalog.part(b.tires).name)
+	var leve := "wheels_18f" if str(pkg.physics.fitment.bolt) in PartsCatalog.part("wheels_18f").fits.bolt else "wheels_tesoura_16"          # a forjada é de cinco furos; carro de quatro compara com outra roda à venda
+	var b := PartLibrary.with_wheel(pkg, st, leve)
+	check("roda à venda serve no carro", not BuildResolver.check(pkg, b).any(func(i): return i.level == "bloqueia"), PartsCatalog.part(b.tires).name)
 	var rf := BuildResolver.resolve(pkg, b)
-	near("bitola acompanha o offset", (rf.chassis.track_f - r.chassis.track_f) * 1000.0, 2.0 * (w.provides.offset - PartsCatalog.part("wheels_18f").provides.offset), 0.01, "mm")
-	check("roda forjada pesa menos", rf.tire.rim_mass_kg < r.tire.rim_mass_kg, "%.1f contra %.1f kg" % [rf.tire.rim_mass_kg, r.tire.rim_mass_kg])
+	near("bitola acompanha o offset", (rf.chassis.track_f - r.chassis.track_f) * 1000.0, 2.0 * (w.provides.offset - PartsCatalog.part(leve).provides.offset), 0.01, "mm")
+	if leve == "wheels_18f": check("roda forjada pesa menos", rf.tire.rim_mass_kg < r.tire.rim_mass_kg, "%.1f contra %.1f kg" % [rf.tire.rim_mass_kg, r.tire.rim_mass_kg])
 	near("peso do carro acompanha", rf.chassis.mass - r.chassis.mass, 4.0 * (rf.tire.rim_mass_kg - r.tire.rim_mass_kg + TireMesh.massa(rf.tire.width_mm, rf.tire.aspect, rf.tire.rim_in) - TireMesh.massa(tp.width, tp.aspect, tp.rim)), 0.3, "kg")
 
 

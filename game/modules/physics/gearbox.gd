@@ -16,6 +16,7 @@ var rpm_cut := 6500.0
 var rpm_red := 6200.0
 var idle := 820.0
 var bias := 1.0
+var mapa := {}                ## giros de troca do diesel: sobe, desce e pós-troca, cada um [pé leve, pé no fundo]; vazio = os de sempre
 var manda := false             ## câmbio manual: quem troca é o jogador; falso = o jogo troca sozinho
 var hold_gear := false        ## teste de potência: não troca
 
@@ -122,15 +123,20 @@ func step(dt: float, pedal: float, turbine_rpm: float) -> void:
 			_go(gear - 1, false)
 		return
 	var p := clampf(pedal, 0.0, 1.0)
-	var up := minf(lerpf(1750.0, 5900.0, pow(p, 1.25)) * lerpf(bias, 1.0, p * p), rpm_red - 150.0)
+	var up := minf(lerpf(1750.0, 5900.0 if kind != "manual" else rpm_red, pow(p, 1.25)) * lerpf(bias, 1.0, p * p), rpm_red - 150.0)
 	var down := lerpf(1050.0, 3300.0, pow(p, 1.8)) * lerpf(bias, 1.0, p)
+	var pos := lerpf(1050.0, 2100.0, p)
+	if not mapa.is_empty():
+		up = minf(lerpf(mapa.sobe[0], mapa.sobe[1], pow(p, 1.25)) * lerpf(bias, 1.0, p * p), rpm_red - 60.0)
+		down = lerpf(mapa.desce[0], mapa.desce[1], pow(p, 1.8)) * lerpf(minf(bias, 1.15), 1.0, p)
+		pos = lerpf(mapa.pos[0], mapa.pos[1], p)
 	if starved > 0.3:
 		down *= 0.62
 		if turbine_rpm > 2600.0:
 			up = minf(up, turbine_rpm - 1.0)
 	if gear < ratios.size() and (turbine_rpm > up or motor_rpm > rpm_cut - 90.0):
 		var after := turbine_rpm * ratio_of(gear + 1) / ratio_of(gear)
-		if after > lerpf(1050.0, 2100.0, p):
+		if after > pos:
 			_go(gear + 1, false)
 	elif gear > 1 and turbine_rpm < down:
 		if turbine_rpm * ratio_of(gear - 1) / ratio_of(gear) < (up if starved < 0.3 else 3600.0) * 0.94:

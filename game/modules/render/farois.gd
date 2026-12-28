@@ -12,8 +12,11 @@ const FICHAS := {
 	"wolks_golfe_gt_370tsi": {"lente": 14.0, "k": 6000, "forca": 1.8, "abre": 40.0, "sobe": 2.0, "alto": 1.25},          # matriz de LED
 	"fiati_fastbeque_t270": {"k": 5700, "forca": 1.45, "abre": 33.0},
 	"jipe_compasso_t270": {"k": 5500, "forca": 1.5, "abre": 36.0, "desce": 15.0},                          # carro alto: joga mais luz no chão
+	"wolks_amaroq_v6": {"lente": 14.0, "k": 5800, "forca": 1.6, "abre": 37.0, "desce": 15.0, "corte": .75},          # picape alta: facho mais baixo para não ofuscar
 	"ronda_civico_20": {"lente": 16.0, "k": 5900, "forca": 1.5, "abre": 34.0, "sobe": 1.4},                               # EXL: Full LED, pela ficha
 	"chevrole_onique_rs": {"lente": 16.0, "k": 5600, "forca": 1.35, "abre": 31.0},
+	"wolks_savero_extrema": {"tipo": "halogena", "k": 3400, "forca": 1.0, "abre": 32.0, "desce": 13.0},          # bloco elíptico halógeno, picape alta
+	"wolks_savero_trend": {"tipo": "halogena", "k": 3300, "forca": .95, "abre": 32.0, "desce": 13.0},
 	"chevrole_cruzeiro_1_4t": {"lente": 22.0, "tipo": "halogena", "k": 3400, "forca": 1.05, "abre": 31.0},               # tipo de lâmpada não confirmado na ficha
 }
 const ABERTURA := 43.0             ## meio ângulo da luz: o desenho cobre o cone inteiro

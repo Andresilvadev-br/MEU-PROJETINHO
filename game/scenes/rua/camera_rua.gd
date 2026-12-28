@@ -118,7 +118,7 @@ func segue(dt: float) -> void:
 	var abre: float = float(S.campo) * rapido * rapido
 	if mode == "motorista":
 		olhar = Vector2(clampf(olhar.x, -120.0, 120.0), clampf(olhar.y, -50.0, 45.0))
-		var e: Array = car.anim.eye
+		var e: Vector3 = car.olho()
 		var b := _firme(base.basis, 0.35)
 		var g := olhar.x + rad_to_deg(_antecipa) * 0.9 if not tras else 155.0
 		var cabeca := Vector3(clampf(_g.x * 0.005, -0.045, 0.045), 0.0, clampf(_g.y * 0.005, -0.05, 0.035))       # a cabeça vai um pouco para fora da curva

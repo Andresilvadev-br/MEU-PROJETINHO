@@ -30,7 +30,7 @@ var lights := {"low": false, "high": false, "drl": false, "tail": false, "brake"
 var wiper_on := false
 var steer := 0.0
 ## Só estas peças fazem sombra; o resto fica escondido atrás delas.
-const CASTERS := ["body", "bumper", "hood", "tailgate", "door", "mirror", "dash", "seat", "steering", "engine_block", "kit", "wing"]
+const CASTERS := ["body", "bumper", "hood", "tailgate", "door", "mirror", "dash", "seat", "steering", "engine_block", "kit", "wing", "tonneau"]
 var _attached := {}             ## peças de pasta já montadas: "posição/id" -> [nós]
 var _hidden := []               ## peças de fábrica escondidas por uma substituta
 var _wiper_t := 0.0
@@ -43,6 +43,9 @@ var _raio := 0.33
 var _cg := 0.0                  ## centro de gravidade atrás da origem do modelo, m
 var _rim_main := "rim_face"      ## material principal do desenho de roda montado
 var _rgb := false
+var _lona: PecasMoles          ## capota marítima de enrolar
+var _coifa: PecasMoles         ## coifa do câmbio manual, que dobra com a alavanca
+var _marcha := Vector2.ZERO    ## posição da alavanca no desenho das marchas: x para a frente, y para a esquerda, de -1 a 1
 
 
 func setup(p: VehiclePackage) -> bool:
@@ -75,6 +78,11 @@ func setup(p: VehiclePackage) -> bool:
 	for s in anim.slides:
 		open[s] = 0.0
 		goal[s] = 0.0
+	if anim.has("tonneau") and nodes.has(anim.tonneau.node):
+		_lona = PecasMoles.cria(nodes[anim.tonneau.node], anim.tonneau)
+		open["tonneau"] = 0.0; goal["tonneau"] = 0.0
+		_picker(anim.tonneau.node, "capota")
+	if anim.has("boot") and nodes.has(anim.boot.node): _coifa = PecasMoles.cria(nodes[anim.boot.node], anim.boot)
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if not CASTERS.any(func(c): return String(m.name).begins_with(c)):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -347,7 +355,7 @@ func set_custom(c: Dictionary) -> void:
 	for l in lamps:
 		l.light_color = lampada
 	_mat("lens_red").albedo_color = {"original": Color(.13, .006, .010, .78), "fume": Color(.03, .008, .01, .84), "clara": Color(.75, .55, .55, .22)}[custom.taillight]
-	nodes.opt_subwoofer.visible = int(custom.subwoofer) == 1
+	if nodes.has("opt_subwoofer"): nodes.opt_subwoofer.visible = int(custom.subwoofer) == 1
 	_mat("rail").albedo_color.a = 1.0
 	_hide_surface("body", "rail", int(custom.get("racks", 0)) == 0)
 	_mat("leather").set_shader_parameter("col", opt_color("leather"))
@@ -376,7 +384,8 @@ func _paint(m: ShaderMaterial, base: Color, pearl: Color, finish: String) -> voi
 const SUJA := ["chrome", "trim_silver", "clad", "black", "gloss_black", "jamb", "skid", "roof_paint", "glass_side", "lens_clear", "lens_red", "lamp_dark", "plate", "rim_face", "rim_pocket", "rim_satin", "rim_barrel", "rim_cap", "rim_silver", "rim_chrome", "rim_matte", "rim_black"]
 const JATO := preload("res://modules/render/sujeira/jato.png")
 const CASCA := preload("res://modules/render/sujeira/casca.png")
-const FORA := ["body", "bumper", "hood", "tailgate", "door", "window", "mirror", "kit", "wing"]
+const SELETOR := {"sel_p": Gearbox.Sel.P, "sel_r": Gearbox.Sel.R, "sel_n": Gearbox.Sel.N, "sel_d": Gearbox.Sel.D, "sel_s": Gearbox.Sel.M}      ## letras acesas no console, em quem tem
+const FORA := ["body", "bumper", "hood", "tailgate", "door", "window", "mirror", "kit", "wing", "tonneau"]
 var _camada: ShaderMaterial
 var _camada_vidro: ShaderMaterial
 var _barro := [0.0, 0.0, 0.0, 0.0]
@@ -558,8 +567,22 @@ func set_open(node: String, v: float) -> void:
 	if is_equal_approx(goal[node], v):
 		return
 	goal[node] = v
+	if node == "tonneau": App.sfx("cinto", _lona.no.global_position, self, -6.0)
 	if anim.hinges.has(node) and v > 0.0:
 		App.sfx(anim.hinges[node].open, nodes[node].global_position, self)
+
+
+## Só as picapes têm capota marítima.
+func tem_capota() -> bool:
+	return _lona != null
+
+
+## Recolhida, a área de clicar encolhe para o rolo e deixa ver e usar o que está na caçamba.
+func _picker_lona() -> void:
+	for c in _lona.no.get_children():
+		if c is StaticBody3D:
+			var q: CollisionShape3D = c.get_child(0); var b := _lona.no.mesh.get_aabb().grow(0.012)
+			(q.shape as BoxShape3D).size = b.size; q.position = b.get_center()
 
 
 func is_moving_window() -> bool:
@@ -578,16 +601,23 @@ func pontos_som() -> Dictionary:
 
 
 ## Quanto entra de ar e som por cima do vidro: um vidro no fim do curso já vale quase tudo.
+## Carga na caçamba muda o centro de gravidade: o desenho continua no mesmo lugar.
+func recentra(sim: VehicleSim) -> void:
+	_cg = to_model([anim.wheels.front_x, 0, 0]).z + sim.px[0]
+
+
 func janela_som() -> float:
 	var s := 0.0
 	for h in ["window_fl", "window_fr", "window_rl", "window_rr"]: s += float(open.get(h, 0.0)) * 0.75
-	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "tailgate"]: s += float(open.get(h, 0.0))
+	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "tailgate"]:
+		if h != "tailgate" or not pkg.physics.has("cacamba"): s += float(open.get(h, 0.0))          # a tampa da caçamba não abre a cabine
 	return clampf(s, 0.0, 1.0)
 
 
 func any_open() -> float:
 	var m := 0.0
 	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "tailgate", "window_fl", "window_fr", "window_rl", "window_rr"]:
+		if h == "tailgate" and pkg.physics.has("cacamba"): continue
 		m = maxf(m, open.get(h, 0.0))
 	return m
 
@@ -597,9 +627,12 @@ func _build_pickers() -> void:
 	if pkg.physics.engine.get("aspirated", false):
 		acts.erase("turbo_stock")
 		acts["intake_manifold"] = "peca"
+	if not anim.hinges.has("door_rl"):          # cabine de duas portas
+		acts.erase("door_rl"); acts.erase("door_rr")
 	for k in acts:
 		_picker(k, acts[k])
 	for s in ["screen_center"]:
+		if not nodes.has(s): continue          # carro sem central
 		var b := _picker_box(nodes[s], AABB(Vector3(-0.02, -0.08, -0.15), Vector3(0.05, 0.16, 0.30)))
 		b.set_meta("action", "multimidia")
 		b.set_meta("node", s)
@@ -675,6 +708,12 @@ func _process(dt: float) -> void:
 			var o: Array = anim.slides[s].offset
 			nodes[s].position = _base[s].origin + Vector3(o[0], o[1], o[2]) * open[s]
 			if open[s] == goal[s]: App.sfx("vidro_fim", nodes[s].global_position, self, -8.0)
+	if _lona and open.tonneau != goal.tonneau:
+		open.tonneau = move_toward(open.tonneau, goal.tonneau, dt / float(anim.tonneau.time))
+		_lona.enrola(smoothstep(0.0, 1.0, open.tonneau))
+		if open.tonneau == goal.tonneau:
+			App.sfx("vidro_fim", _lona.no.global_position, self, -8.0)
+			_picker_lona()
 	# limpadores: terminam o ciclo antes de parar
 	if wiper_on or _wiper_t > 0.0:
 		var before := _wiper_t
@@ -716,6 +755,38 @@ func no_mundo(sim: VehicleSim, onde: Callable) -> void:
 	transform = Transform3D(b, onde.call(q.x, q.y, a[0]) - b.z * _cg)
 
 
+## Regulagem de volante e banco do motorista, em metros. Vale na oficina e na rua e fica guardada por carro (App.settings.posto).
+const POSTO := {"va": ["Volante: altura", -0.035, 0.035], "vp": ["Volante: profundidade", -0.025, 0.045], "ba": ["Banco: altura", -0.030, 0.050], "bf": ["Banco: frente e trás", -0.060, 0.080]}
+var posto := {"va": 0.0, "vp": 0.0, "ba": 0.0, "bf": 0.0}
+
+
+func poe_posto(d: Dictionary) -> void:
+	for k in POSTO: posto[k] = clampf(float(d.get(k, 0.0)), POSTO[k][1], POSTO[k][2])
+
+
+## Olho do motorista já com o banco regulado, no espaço do modelo.
+func olho() -> Vector3:
+	return Vector3(anim.eye[0] + posto.bf, anim.eye[1] + posto.ba, anim.eye[2])
+
+
+var _pe := 0.0
+## Alavanca do câmbio manual no desenho R 1 3 5 / 2 4: sai da marcha para o meio, anda de lado e só então entra na outra.
+func _alavanca(sim: VehicleSim, dt: float) -> void:
+	var g := sim.gearbox.gear
+	var alvo := Vector2.ZERO if g == 0 else Vector2(1, 1) if g < 0 else Vector2(1.0 if g % 2 == 1 else -1.0, [0.4, 0.4, -0.2, -0.2, -0.8, -0.8][mini(g - 1, 5)])
+	var v := dt * 15.0
+	if absf(_marcha.y - alvo.y) > 0.01 and (g != 0 or _marcha.x != 0.0):
+		if _marcha.x != 0.0: _marcha.x = move_toward(_marcha.x, 0.0, v)
+		else: _marcha.y = move_toward(_marcha.y, alvo.y, v)
+	else:
+		_marcha.x = move_toward(_marcha.x, alvo.x, v)
+		if g == 0: _marcha.y = move_toward(_marcha.y, 0.0, v * 0.5)
+	var c: Array = anim.get("shifter", [11.0, 9.0]); var giro := Vector2(deg_to_rad(c[0]) * _marcha.x, deg_to_rad(c[1]) * _marcha.y)
+	var b := Basis(Vector3.RIGHT, giro.y) * Basis(Vector3.BACK, giro.x)
+	_put(nodes.shifter, _base.shifter * Transform3D(b, Vector3.ZERO))
+	if _coifa: _coifa.dobra(giro)
+
+
 func sync(sim: VehicleSim, dt: float, vib: float) -> void:
 	var ap := sim.apoio()
 	steer = move_toward(steer, sim.steer, dt * 2.2) if sim.on_dyno else sim.steer
@@ -728,11 +799,21 @@ func sync(sim: VehicleSim, dt: float, vib: float) -> void:
 			w[0].position.y = _raio + ap[3 + i] - _esmaga(i, sim, dt)
 	var st: Node3D = nodes.steering
 	var ex: Array = nodes.steering.get_meta("extras").axis
-	_put(st, _base.steering * Transform3D(Basis(Vector3(ex[0], ex[2], -ex[1]).normalized(), steer * ratio * sim.cfg.steering.ratio * 0.6), Vector3.ZERO))
+	var col := Vector3(ex[0], ex[2], -ex[1]).normalized()          # eixo da coluna, apontado para o motorista
+	var alt: float = posto.va + float(anim.get("wheel_up", 0.0))          # wheel_up: altura de fábrica, para o aro não cortar os mostradores
+	var reg := Transform3D(Basis(Vector3.BACK, alt * -1.4), Vector3(-col.y, col.x, 0.0) * alt + col * posto.vp)       # a coluna gira num ponto atrás do painel: subir também deita um pouco o volante
+	_put(st, Transform3D(Basis.IDENTITY, reg.origin) * _base.steering * Transform3D(reg.basis * Basis(col, steer * ratio * sim.cfg.steering.ratio * 0.6), Vector3.ZERO))
+	if nodes.has("seat_fl"): _put(nodes.seat_fl, Transform3D(Basis.IDENTITY, Vector3(posto.bf, posto.ba, 0.0)) * _base.seat_fl)
 	_rot(nodes.pedal_gas, 2, -0.20 * sim.pedal)
 	_rot(nodes.pedal_brake, 2, -0.16 * sim.brake)
-	_rot(nodes.shifter, 2, lerpf(nodes.shifter.rotation.z, {Gearbox.Sel.P: 0.20, Gearbox.Sel.R: 0.10, Gearbox.Sel.N: 0.0, Gearbox.Sel.D: -0.10, Gearbox.Sel.M: -0.10}[sim.gearbox.selector], minf(dt * 12.0, 1.0)))
-	_rot(nodes.shifter, 0, lerpf(nodes.shifter.rotation.x, 0.14 if sim.gearbox.selector == Gearbox.Sel.M else 0.0, minf(dt * 12.0, 1.0)))
+	if nodes.has("pedal_clutch"):          # quem pisa é o jogador ou, na ajuda, o jogo durante a troca
+		var g := sim.gearbox; var e: float = sim.clutch_pedal if sim.pe_proprio else (sin(PI * g.shift_t) if g.shifting() else 1.0 - sim.coupling.engagement if g.gear != 0 and sim.engine.running else 0.0)
+		_pe = move_toward(_pe, clampf(e, 0.0, 1.0), dt * 7.0); _rot(nodes.pedal_clutch, 2, -0.24 * _pe)
+	if sim.gearbox.kind == "manual": _alavanca(sim, dt)
+	else: _rot(nodes.shifter, 2, lerpf(nodes.shifter.rotation.z, {Gearbox.Sel.P: 0.20, Gearbox.Sel.R: 0.10, Gearbox.Sel.N: 0.0, Gearbox.Sel.D: -0.10, Gearbox.Sel.M: -0.10}[sim.gearbox.selector], minf(dt * 12.0, 1.0)))
+	if sim.gearbox.kind != "manual": _rot(nodes.shifter, 0, lerpf(nodes.shifter.rotation.x, 0.14 if sim.gearbox.selector == Gearbox.Sel.M else 0.0, minf(dt * 12.0, 1.0)))
+	if nodes.has("sel_p"):          # letra da marcha engatada acesa no console
+		for q in SELETOR: nodes[q].visible = SELETOR[q] == sim.gearbox.selector
 	_rot(nodes.handbrake, 2, lerpf(nodes.handbrake.rotation.z, float(anim.get("handbrake", -0.42)) if sim.handbrake else 0.0, minf(dt * 10.0, 1.0)))
 	if sim.engine.fan:
 		nodes.fan_l.rotate_x(dt * 26.0)

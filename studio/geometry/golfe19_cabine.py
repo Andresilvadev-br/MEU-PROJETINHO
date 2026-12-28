@@ -27,8 +27,8 @@ def volante(sport):
     k["trim_silver"] = merge(*tr); pl = lambda x, y, z: smax(polygon(np.abs(y), z, [(-.001, -.1230), (.0185, -.1230), (.0175, -.1330), (-.001, -.1330)], .0015), np.abs(x + .0125) - .0020, .001); k["gloss_black"] = merge(mesh(lambda x, y, z: smax(polygon(np.abs(y), z, [(-.001, -.072), (.0350, -.072), (.0325, -.1190), (-.001, -.1190)], .002), np.abs(x + .0215) - .0060, .003), (-.035, -.040, -.126), (-.012, .040, -.064), .0020), mesh(pl, (-.018, -.022, -.137), (-.008, .022, -.119), .0010))
     gt = [np.array(q) for q in ([(.0014, .0026), (.0039, .0040), (.0074, .0040), (.0095, .0022), (.0095, -.0022), (.0074, -.0040), (.0031, -.0040), (.0019, -.0024), (.0019, -.0002), (.0053, -.0002)], [(-.0095, .0040), (-.0012, .0040)], [(-.0053, .0040), (-.0053, -.0040)])]; k["stitch"] = merge(*[sweep(np.c_[np.full(len(q), -.0102), q[:, 0], q[:, 1] - .1280], .0009, 6) for q in gt])
     c = np.linspace(0, 2 * np.pi, 48, endpoint=False); k["chrome"] = sweep(np.c_[.0175 - dome(.0285 * np.cos(c), HZ + .0285 * np.sin(c)), .0285 * np.cos(c), HZ + .0285 * np.sin(c)], .0016, 8, closed=True, caps=False)
-    from golfe19_rosto import badge, disco
-    k["emblem"] = badge(np.array([.0185, 0, HZ]), np.array([1., 0, 0]), .0225); k["gloss_black"] = merge(k["gloss_black"], disco(np.array([.0172, 0, HZ]), np.array([1., 0, 0]), .0285, .006))
+    import emblema as EMB
+    e_ = EMB.pecas("volkswagen", (.0185, 0, HZ), (1., 0, 0), .0280, .006); k["emblem"] = e_["emblem"]; k["gloss_black"] = merge(k["gloss_black"], e_["gloss_black"])
     # costura cruzada por dentro do aro
     i = np.arange(3, 118); m = (np.abs(np.cos(t[i])) < 1.1) & ~((np.abs(np.sin(t[i])) > .93) & (z[i] < .034) & (z[i] > -.046)) & ~((np.abs(y[i]) < .045) & (z[i] < 0)); i = i[m]; d = np.gradient(path, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; dentro_ = -path / np.linalg.norm(path, axis=1)[:, None]; o = []
     for j in i:

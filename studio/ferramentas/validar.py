@@ -7,6 +7,14 @@ sys.path.append(str(R / "studio/blender")); from materiais import MAT
 G = R / "game"; ESQ = dict(spec="projetinho.spec", physics="projetinho.physics", ecu="projetinho.ecu", sound="projetinho.sound", customization="projetinho.customization", animations="projetinho.animations", license="projetinho.license")
 FICHA = ["engine.displacement_cc", "engine.cylinders", "engine.compression_ratio", "engine.idle_rpm", "engine.redline_rpm", "engine.cut_rpm", "transmission.ratios", "transmission.final_drive", "transmission.drive", "mass.kerb_kg", "dim.wheelbase_mm", "fuel.tank_l", "aero.cd"]
 NOS = ["body", "bumper_f", "bumper_r", "hood", "tailgate", "door_fl", "door_fr", "door_rl", "door_rr", "window_fl", "window_fr", "window_rl", "window_rr", "mirror_l", "mirror_r", "structure", "dash", "steering", "seat_fl", "seat_fr", "seat_rear", "shifter", "handbrake", "pedal_gas", "pedal_brake", "screen_cluster", "screen_center", "start_button", "wiper_l", "wiper_r", "engine_bay", "engine_block", "disc_stock", "caliper_stock", "exhaust_stock", "exhaust_line", "spring_fl", "spring_fr", "spring_rl", "spring_rr"]
+def nos_do_carro(an, m):
+    """Partes que o modelo tem de ter. Picape de duas portas não tem porta de trás; cabine simples não tem banco traseiro; versão básica pode vir sem central. Isso vai em "sem" no vehicle.json; quem não declara nada é cobrado por tudo."""
+    f = set(m.get("sem", [])); q = [n for n in NOS if n not in f]
+    for h in ("door_rl", "door_rr"):
+        if h in f and h in an.get("hinges", {}): q.append(h)
+    if "tonneau" in an: q.append("tonneau")
+    if "boot" in an: q.append("shifter_boot")
+    return q
 LUZES = ["light_low", "light_high", "light_drl", "light_turn", "light_tail", "light_brake", "light_reverse"]
 def glb(p):
     """Cabeçalho do GLB, sem carregar a malha."""
@@ -51,7 +59,7 @@ def veiculo(cid):
     else:
         mt = le(ac, ruim, "projetinho.acustica").get("motor", "")
         if not (G / f"audio/motores/{mt}.som").exists(): ruim.append(f"motor '{mt}' sem banco de som: rode tools/som/gera.py {mt}")
-    licenca(q["license"], ruim, "license.json"); g = modelo(d / "model.glb", ruim, av, 2_500_000, NOS)
+    licenca(q["license"], ruim, "license.json"); g = modelo(d / "model.glb", ruim, av, 2_500_000, nos_do_carro(q["animations"], m))
     if g:
         f = [x for x in LUZES if x not in g["materiais"]]
         if f: ruim.append("luzes sem material próprio: " + ", ".join(f))

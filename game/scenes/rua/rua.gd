@@ -123,7 +123,7 @@ func _monta_carro() -> bool:
 	if not car.setup(s.pkg):
 		return false
 	car.set_build(s.build, s.resolved)
-	car.set_custom(s.state.custom)
+	car.set_custom(s.state.custom); car.poe_posto(App.settings.posto.get(s.pkg.id, {}))
 	car.custom.ride_m = float(car.custom.ride) / 1000.0 if s.build.suspension == "susp_coil" else 0.0
 	sound = SoundRig.new()
 	sound.qualidade = int(App.settings.som_qualidade); sound.cadencia = 8000
@@ -143,7 +143,7 @@ func _monta_carro() -> bool:
 	cluster = Cluster.do_carro(s.pkg); cluster.s = s
 	car.screen_quad("screen_cluster", _tela(cluster.tamanho(), cluster).get_texture())
 	var ms := MediaScreen.new(); ms.deck = deck; ms.s = s; ms.relogio = ceu.relogio
-	car.screen_quad("screen_center", _tela(Vector2i(1048, 568), ms).get_texture())
+	if car.nodes.has("screen_center"): car.screen_quad("screen_center", _tela(Vector2i(1048, 568), ms).get_texture())
 	App.peso_lata = lerpf(1.09, 0.93, clampf((float(s.resolved.chassis.mass) - 1050.0) / 700.0, 0.0, 1.0))
 	for n in ["chuva_loop", "buzina_loop", "vidro_loop"]:
 		var a := AudioStreamPlayer3D.new(); var w: AudioStreamWAV = load("res://audio/%s.wav" % n).duplicate()
@@ -426,7 +426,7 @@ func _input(e: InputEvent) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not pronto:
 		return
-	if not parado and hud.comandos.recebe(e):
+	if not parado and (hud.regulagem.recebe(e) or hud.comandos.recebe(e)):
 		get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed("foto"):
 		_foto(); return
@@ -477,7 +477,7 @@ func _acoes() -> Dictionary:
 		"farol": func(): L.low = not L.low; _farol_mao = true; _som("botao"), "farol_alto": func(): L.high = not L.high; L.low = true; _farol_mao = true; _som("botao"), "seta_e": func(): L.left = not L.left; L.right = false, "seta_d": func(): L.right = not L.right; L.left = false, "alerta": func(): L.hazard = not L.hazard, "limpador": func(): L.wiper = not L.wiper; _som("botao"), "luz_teto": func(): L.dome = not L.dome; _som("botao"),
 		"camera": func(): hud.toast(cam.proxima(), "info"), "centrar": cam.centra, "som": func(): deck.toggle(), "faixa_prox": func(): deck.passa(1), "faixa_ant": func(): deck.passa(-1), "modo": func(): s.next_mode(), "interface": func(): hud.visible = not hud.visible, "desempenho": func(): App.set_setting("show_fps", not App.settings.show_fps),
 		"clima": func(): hud.toast(ceu.proximo(), "info"), "hora": func(): ceu.salta(ceu.hora + 1.0, ceu.clima); hud.toast(ceu.relogio(), "info"), "recolocar": recoloca, "interagir": usa, "vidros": _vidros,
-		"capo": func(): _abre("hood"), "mala": func(): _abre("tailgate"), "porta": func(): _abre("door_fl"),
+		"capo": func(): _abre("hood"), "mala": func(): _abre("tailgate"), "capota": _capota, "carga": _carga, "porta": func(): _abre("door_fl"),
 	}
 
 
@@ -503,11 +503,23 @@ func _abre(n: String) -> void:
 	car.toggle(n)
 
 
+func _carga() -> void:
+	if not s.resolved.chassis.has("cacamba"): hud.toast("Este carro não tem caçamba.", "aviso"); return
+	if absf(s.sim.vx) > 1.0: hud.toast("Pare o carro primeiro.", "aviso"); return
+	hud.toast("Carga na caçamba: " + s.proxima_carga(), "info"); car.recentra(s.sim)
+
+
+## A capota pode abrir e fechar com o carro andando.
+func _capota() -> void:
+	if car.tem_capota(): car.toggle("tonneau")
+	else: hud.toast("Este carro não tem capota marítima.", "aviso")
+
+
 func _vidros() -> void:
 	if s.ignition == Session.IGN_OFF:
 		hud.toast("Os vidros são elétricos: ligue a ignição.", "aviso"); return
 	var v := 0.0 if car.goal.window_fl > .5 else 1.0
-	for w in ["window_fl", "window_fr", "window_rl", "window_rr"]:
+	for w in car.anim.slides:
 		car.set_open(w, v)
 
 

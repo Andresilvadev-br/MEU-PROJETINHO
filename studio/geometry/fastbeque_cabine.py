@@ -20,7 +20,7 @@ def volante(sport):
     BAI = [(.0960, -.0165), (.146, -.0160), (.1610, -.0175), (.1580, -.0255), (.146, -.0315), (.0960, -.0345)]
     comandos(k, POD); comandos(k, BAI, "_baixo")
     u = [(.050, -.058), (.046, -.092), (.040, -.130), (.034, -.146), (.022, -.152)]; u = np.array(u + [(-a, c) for a, c in u[::-1]]); u = curve(u, 6); tr.append(sweep(np.c_[np.full(len(u), X0 - .006), u], 1, section=np.array([(-.006, -.0088), (.003, -.0088), (.0052, -.004), (.0052, .004), (.003, .0088), (-.006, .0088)]), up=(1, 0, 0)))
-    k["trim_silver"] = merge(*tr); k["chrome"] = merge(*[xform(rbox((0, 0, 0), (.0012, .0020, .0095), .0009, 2), rot=("x", -14), move=(.0158 - dome(yy, -.004), yy, -.004)) for yy in (-.0135, -.0045, .0045, .0135)])      # quatro barras inclinadas, marca própria
+    k["trim_silver"] = merge(*tr); import emblema as EMB; e_ = EMB.pecas("fiat", (.0165, 0, 0), (1., 0, 0), .0240, .005); k["chrome"] = e_["emblem"]; k["red_part"] = e_["red_part"]
     if sport: k["stitch_light"] = sweep(path[[118, 119, 0, 1, 2]], r[0] + .0006, 16, up=(1, 0, 0))
     return k
 
@@ -94,7 +94,7 @@ def painel(k):
     [k.add("console", "chrome_dark", xform(lathe([(.034, 0), (.0355, .0020), (.0385, 0)], 40, "z"), (2.092, yy, float(ztop(2.092))))) for yy in (.036, -.036)]
     # ---------- volante, coluna e hastes
     tilt = 24; piv = np.array([1.700, DY, .968]); ax = np.array([np.cos(np.radians(tilt)), 0, np.sin(np.radians(tilt))])
-    poe_volante(k, volante, piv, tilt, ("chrome",))
+    poe_volante(k, volante, piv, tilt, ("chrome", "red_part"))
     for nm, sp in (("steering", False), ("steering_sport", True)):
         for s in (1, -1): k.add(nm, "alu" if sp else "dash_accent", xform(xform(mesh(lambda x, y, z: smax(box(x, y, z, (-.050, s * .122, .034), (.0030, .017, .044), .003), -(np.hypot(y - s * .098, z + .03) - .035), .004), (-.06, min(s * .08, s * .165), -.03), (-.04, max(s * .08, s * .165), .09), .004), rot=("y", -tilt)), piv))
     coluna(k, piv, ax); pedais(k)

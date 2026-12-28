@@ -2,11 +2,11 @@
   .tools/venv-studio/Scripts/python -X utf8 tools/som/gera.py                  todos que mudaram
   ... gera.py w3_10t [--de-novo] [--conferir]
 A ficha é game/audio/motores/<motor>.json; o resultado, <motor>.som. Só roda de novo se a ficha ou a física mudarem."""
-import hashlib, json, os, subprocess, sys, tempfile, time; from pathlib import Path
+import hashlib, json, os, re, subprocess, sys, tempfile, time; from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(Path(__file__).parent)); import numpy as np, pban, psom
 M = R / "game/audio/motores"; EXE = R / "native/build/Release/bancada.exe"
 
-def selo(d): h = hashlib.sha1(json.dumps(d, sort_keys=True).encode()); h.update((R / "native/src/som/gas.h").read_bytes()); h.update((R / "tools/som/psom.py").read_bytes()); return h.hexdigest()
+def selo(d): h = hashlib.sha1(json.dumps(d, sort_keys=True).encode()); g = (R / "native/src/som/gas.h").read_bytes(); h.update(g if d.get("diesel") else re.sub(rb"/\*DIESEL\*/.*?/\*FIM\*/", b"", g)); h.update((R / "tools/som/psom.py").read_bytes()); return h.hexdigest()
 def em_dia(p, s):
     if not p.exists(): return False
     b = p.read_bytes()[-24:]; return b[:4] == b"SELO" and b[4:].hex() == s

@@ -35,6 +35,7 @@ func busy() -> bool:
 
 
 func start_pull(start_rpm := 1500.0) -> String:
+	if sim.engine.diesel: start_rpm = minf(start_rpm, 1150.0)          # o torque do diesel já está todo ali em 1.400 rpm
 	if busy():
 		return "Teste em andamento."
 	if not sim.engine.running:
@@ -218,7 +219,7 @@ func _build_result() -> Dictionary:
 			"losses": {"rolagem": l_roll / 735.5, "rodas": l_wheels / 735.5, "escorregamento": l_slip / 735.5, "cambio": l_gear / 735.5, "motor": l_engine / 735.5},
 		}
 		curve.append(row)
-		if k >= 2500:
+		if k >= (1800 if sim.engine.diesel else 2500):
 			slip = maxf(slip, acc[12])
 		if row.engine_cv > best.power_cv:
 			best.power_cv = row.engine_cv

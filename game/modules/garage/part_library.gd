@@ -16,6 +16,7 @@ static func _scan(dir: String) -> Array:
 	if _cache.has(dir):
 		return _cache[dir]
 	var out := []
+	if not DirAccess.dir_exists_absolute(dir): _cache[dir] = out; return out          # carro sem kits próprios
 	for d in DirAccess.get_directories_at(dir):
 		var f := "%s/%s/part.json" % [dir, d]
 		if not FileAccess.file_exists(f):

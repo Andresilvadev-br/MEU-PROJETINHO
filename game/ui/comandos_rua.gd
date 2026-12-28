@@ -4,7 +4,7 @@ extends PanelContainer
 
 const SEGURA := 0.35           ## toque rápido continua ligando o farol
 const SOME := 8.0
-var r: Rua
+var r: Node                     ## a rua ou a oficina
 var _linhas := []              ## [caixa, rótulo do estado, item]
 var _i := 0
 var _parado := 0.0
@@ -12,22 +12,29 @@ var _espera := -1.0
 var _tranca := 0               ## botão que fechou o menu: ao ser solto não pode puxar freio de mão nem trocar marcha
 
 
-func setup(rua: Rua) -> void:
-	r = rua; visible = false; mouse_filter = Control.MOUSE_FILTER_IGNORE
+func setup(cena: Node) -> void:
+	r = cena; visible = false; mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_stylebox_override("panel", Style.margem(Style.box(Color("0a0d10e6"), 14), 14, 14))
 	set_anchors_preset(Control.PRESET_TOP_LEFT); position = Vector2(28, 140); custom_minimum_size.x = 380
 
 
 func _itens() -> Array:
-	var L := r.s.lights; var sim := r.s.sim; var lig := func(v: bool) -> String: return "ligado" if v else "desligado"
+	if not r is Rua: return r.itens_comandos()
+	var L: Dictionary = r.s.lights; var sim: VehicleSim = r.s.sim; var lig := func(v: bool) -> String: return "ligado" if v else "desligado"
 	var o := [
 		["farol", "Farol", lig.call(L.low)], ["farol_alto", "Farol alto", lig.call(L.high)], ["alerta", "Pisca-alerta", lig.call(L.hazard)], ["limpador", "Limpador", lig.call(L.wiper)],
 		["luz_teto", "Luz interna", lig.call(L.dome)], ["vidros", "Vidros", "abertos" if r.car.goal.get("window_fl", 0.0) > .5 else "fechados"],
 		["modo", "Modo de condução", {"eco": "econômico", "normal": "normal", "sport": "esportivo"}.get(sim.mode, sim.mode)]]
 	if sim.tem_4x4(): o.append(["tracao", "Tração", ["4x2", "4x4", "4x4 reduzida"][sim.tracao]])
 	o += [["telemetria", "Telemetria", "ligado" if r.hud.tele.visible else "desligado"], ["grava_tele", "Gravar telemetria", "gravando" if r.hud.tele.gravando() else ""]]
-	o += [["capo", "Capô", ""], ["mala", "Porta-malas", ""], ["porta", "Porta do motorista", ""], ["recolocar", "Chamar o guincho" if sim.atolado else "Recolocar na pista", ""]]
+	o += [["capo", "Capô", ""], ["mala", String(r.car.anim.hinges.tailgate.label), "aberta" if r.car.goal.tailgate > .5 else ""], ["porta", "Porta do motorista", ""], ["recolocar", "Chamar o guincho" if sim.atolado else "Recolocar na pista", ""]]
+	if r.s.resolved.chassis.has("cacamba"): o.insert(o.size() - 2, ["carga", "Carga na caçamba", r.s.texto_carga()])
+	if r.car.tem_capota(): o.insert(o.size() - 2, item_capota(r.car))
 	return o
+
+
+static func item_capota(car: VehicleView) -> Array:
+	return ["capota", "Capota marítima", "aberta" if car.goal.tonneau > .5 else "fechada"]
 
 
 func abre() -> void:
@@ -53,7 +60,7 @@ func _pinta() -> void:
 	for k in _linhas.size():
 		var q: Array = _linhas[k]
 		(q[0] as PanelContainer).add_theme_stylebox_override("panel", Style.margem(Style.box(Color(Style.YELLOW, .20) if k == _i else Color.TRANSPARENT, 8, 1 if k == _i else 0, Style.YELLOW), 12, 5))
-		if k < it.size(): (q[1] as Label).text = it[k][2]; (q[1] as Label).add_theme_color_override("font_color", Style.GREEN if it[k][2] in ["ligado", "abertos"] else Style.DIM)
+		if k < it.size(): (q[1] as Label).text = it[k][2]; (q[1] as Label).add_theme_color_override("font_color", Style.GREEN if it[k][2] in ["ligado", "abertos", "aberta"] else Style.DIM)
 
 
 ## Devolve true quando o botão foi do menu e não deve chegar ao carro.

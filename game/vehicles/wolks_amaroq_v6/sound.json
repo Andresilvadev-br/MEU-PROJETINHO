@@ -1,0 +1,21 @@
+{
+ "schema": "projetinho.sound/1",
+ "_nota": "Ordem de ignição do motor. O som em si vem de acustica.json e de audio/motores. Nenhuma gravação é usada.",
+ "cylinders": 6,
+ "firing_order": [
+  1,
+  4,
+  3,
+  6,
+  2,
+  5
+ ],
+ "firing_deg": [
+  0,
+  120,
+  240,
+  360,
+  480,
+  600
+ ]
+}

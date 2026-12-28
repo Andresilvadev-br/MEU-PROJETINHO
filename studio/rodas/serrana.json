@@ -1,0 +1,190 @@
+{
+ "id": "serrana",
+ "nome": "Serrana",
+ "desc": "Cinco pares de lâminas escurecidas sobre fundo preto, de fábrica na Amaroq Extreme.",
+ "carro": "wolks_amaroq_v6",
+ "n": 5,
+ "aro": 20,
+ "tala": 8.0,
+ "et": 44,
+ "furos": [
+  5,
+  120
+ ],
+ "cubo": 65.1,
+ "concavidade": 0.026,
+ "perfil": 1.5,
+ "espessura": 0.034,
+ "saida": 0.16,
+ "arredonda": 0.003,
+ "fusao": 0.0025,
+ "chanfro": 0.0014,
+ "cubo_r": 0.17,
+ "face": "rim_satin",
+ "tracos": [
+  {
+   "p": [
+    [
+     0.14,
+     -0.145
+    ],
+    [
+     0.935,
+     -0.285
+    ]
+   ],
+   "w": [
+    0.05,
+    0.092
+   ]
+  },
+  {
+   "p": [
+    [
+     0.4,
+     0.262
+    ],
+    [
+     0.935,
+     0.215
+    ]
+   ],
+   "w": [
+    0.125,
+    0.265
+   ]
+  },
+  {
+   "p": [
+    [
+     0.93,
+     -0.285
+    ],
+    [
+     0.968,
+     -0.1
+    ],
+    [
+     0.968,
+     0.07
+    ],
+    [
+     0.93,
+     0.215
+    ]
+   ],
+   "w": [
+    0.078,
+    0.078,
+    0.078,
+    0.078
+   ]
+  },
+  {
+   "p": [
+    [
+     0.12,
+     0.05
+    ],
+    [
+     0.46,
+     0.262
+    ]
+   ],
+   "w": [
+    0.2,
+    0.15
+   ],
+   "alt": -0.005,
+   "pintado": 1
+  },
+  {
+   "p": [
+    [
+     0.42,
+     0.33
+    ],
+    [
+     0.9,
+     0.46
+    ]
+   ],
+   "w": [
+    0.05,
+    0.24
+   ],
+   "alt": -0.016,
+   "pintado": 1
+  }
+ ],
+ "anel": {
+  "larg": 0.045,
+  "desce": 0.006,
+  "esp": 0.012
+ },
+ "calota": {
+  "r": 0.0285,
+  "letra": "W"
+ },
+ "parafuso": {
+  "cor": "rim_black",
+  "oco": 1
+ },
+ "publica": {
+  "brand": "Original",
+  "bolt": [
+   "5x120"
+  ],
+  "quality": 0.86,
+  "life": 1.05,
+  "level": 0,
+  "sizes": [
+   {
+    "rim": 18,
+    "width": 7.5,
+    "price": 3600,
+    "offset": 44,
+    "rim_mass": 12.6
+   },
+   {
+    "rim": 19,
+    "width": 8.0,
+    "price": 4900,
+    "offset": 44,
+    "rim_mass": 13.6
+   },
+   {
+    "rim": 20,
+    "width": 8.0,
+    "price": 0,
+    "offset": 44,
+    "rim_mass": 14.8
+   },
+   {
+    "rim": 21,
+    "width": 8.5,
+    "price": 8200,
+    "offset": 44,
+    "rim_mass": 16.0
+   },
+   {
+    "rim": 22,
+    "width": 9.0,
+    "price": 9800,
+    "offset": 44,
+    "rim_mass": 17.6
+   }
+  ]
+ },
+ "main": "rim_satin",
+ "pneu": [
+  255,
+  50,
+  "touring"
+ ],
+ "freio": [
+  0.332,
+  0.03
+ ],
+ "fusao2": 0.0025
+}

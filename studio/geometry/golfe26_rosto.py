@@ -1,5 +1,6 @@
 """Wolks Golfe GT 2026 — o que é só dele por fora: faróis ligados por barra de luz e fio vermelho, boca larga em colmeia com cinco luzes de cada lado, moldura em bumerangue, lanternas de blocos, defletor do teto e escapes separados."""
 from apoio import *
+import emblema as EMB
 from acessorios import *
 import acessorios as AC
 
@@ -21,9 +22,8 @@ def colmeia(k, no, campo, u0, u1, z0, z1, depth, cel, fio, grossura, fn=front_y,
     finally: AC.hexa = h
     k.add(no, mat, m)
 def badge(c, n, s):
-    """Emblema próprio da Wolks: três cristas dentro de um hexágono."""
-    n = n / np.linalg.norm(n); o = []; t = np.cross((0, 0, 1), n); t /= np.linalg.norm(t); w = np.cross(n, t); hexa = [(s * np.sin(a), s * .92 * np.cos(a)) for a in np.arange(7) * np.pi / 3]
-    o.append(sweep([c + t * a + w * b for a, b in hexa[:-1]], s * .085, 8, closed=True, caps=False)); zig = [(-.62, .30), (-.34, -.42), (0, .16), (.34, -.42), (.62, .30)]; o.append(sweep([c + t * a * s + w * b * s for a, b in zig], s * .10, 8)); return merge(*o)
+    """Só o metal do emblema, para a capa do motor e outros carros da marca."""
+    return EMB.pecas("volkswagen", c, n, s)["emblem"]
 def disco(c, n, r, esp=.006):
     n = n / np.linalg.norm(n); m = lathe([(0, 0), (r * .96, 0), (r, -esp * .3), (r, -esp)], 48, "x"); t = np.cross((0, 0, 1), n); t /= np.linalg.norm(t); w = np.cross(n, t); R = np.stack([n, t, w], 1); return Mesh(m.v @ R.T + c, m.f, m.n @ R.T)
 
@@ -49,7 +49,7 @@ def rosto(k, P):
     k.add("bumper_f", "gloss_black", mm(H(offset(P["face"], -.0055), .012)))
     F = lambda mat, y0, y1, pb, pt, d, th: both(k, "bumper_f", mat, strip([(y0, pb[0]), ((y0 + y1) / 2, pb[1]), (y1, pb[2])], [(y0, pt[0]), ((y0 + y1) / 2, pt[1]), (y1, pt[2])], fn=front_y, depth=d, thick=th, n=60))
     F("light_drl", .080, .448, (.6640, .6635, .6680), (.6735, .6735, .6780), .0005, .008); F("red_part", .080, .454, (.6765, .6765, .6810), (.6835, .6835, .6885), .0002, .009)
-    n = np.array([-1., 0, .40]); c = front_y(0., .6360, .014); k.add("bumper_f", "gloss_black", disco(c, n, .0690, .016)); k.add("bumper_f", "chrome", *[sweep([c + n * .0005 + np.array([0, .0675 * np.sin(q), .0675 * np.cos(q)]) + np.array([.40 * .0675 * np.cos(q), 0, 0]) for q in np.linspace(0, 2 * np.pi, 64, endpoint=False)], .0030, 8, closed=True, caps=False)]); k.add("bumper_f", "emblem", badge(c + n / np.linalg.norm(n) * .003, n, .0520))
+    n = np.array([-1., 0, .40]); c = front_y(0., .6360, .014); EMB.poe(k, "bumper_f", "volkswagen", c + n / np.linalg.norm(n) * .001, n, .0740, .018)
     # ---------- boca: colmeia de células deitadas seguindo o contorno, fechada nos cantos, radar, moldura cinza e lâmina pintada
     back, wall = recess(P["open_boca"], .062); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "clad", mm(wall))
     CE, AL, DZ = .0752, 1.535, -.0225; h = AC.hexa; AC.hexa = lambda u, z, c, a=1.: h(z - DZ, u, c, a)
@@ -77,7 +77,7 @@ def rosto(k, P):
     for i in range(4): R2("tailgate", "lens_red", [(.555 + .012 * i, .8620 + .0050 * i), (.735, .8560 + .0060 * i)], [(.553 + .012 * i, .8640 + .0050 * i), (.735, .8580 + .0060 * i)], .013, 20)
     R2("tailgate", "light_reverse", [(.512, .9040), (.548, .9010)], [(.518, .9180), (.560, .9190)], .013, 10); R2("body", "light_turn", [(.800, .8420), (1.080, .8420)], [(.800, .8560), (1.072, .8560)], .014)
     # ---------- tampa: emblema, friso preto no pé
-    n = np.array([1., 0, .06]); c = rear_y(0., .8550, .002); k.add("tailgate", "gloss_black", disco(c + n * .001, n, .0560, .010)); k.add("tailgate", "chrome", sweep([c + n * .0025 + np.array([-.06 * .0550 * np.cos(q), .0550 * np.sin(q), .0550 * np.cos(q)]) for q in np.linspace(0, 2 * np.pi, 56, endpoint=False)], .0026, 8, closed=True, caps=False)); k.add("tailgate", "emblem", badge(c + n * .005, n, .0425))
+    n = np.array([1., 0, .06]); c = rear_y(0., .8550, .002); EMB.poe(k, "tailgate", "volkswagen", c + n * .004, n, .0600, .012)
     k.add("tailgate", "gloss_black", mm(H(sem_lascas(P["friso_t"]), .012)))
     # ---------- para-choque traseiro: difusor com nichos dos escapes, friso, refletores finos, sensores e tampa do reboque
     k.add("bumper_r", "clad", mm(H(offset(P["difusor"], -.003), .020))); q = B.DIFUSOR[1:-3]; q = resample(np.r_[[(.0, .377)], q], 110); p = rear_pt(q[:, 0], q[:, 1], .003); p = np.r_[p, (p * [1, -1, 1])[::-1]]; p = np.r_[p[:110][::-1], (p[:110] * [1, -1, 1])[1:]]; k.add("bumper_r", "clad", sweep(p, 1, section=np.c_[.0080 * np.cos(a), .0070 * np.sin(a)], up=(1, 0, 0)))

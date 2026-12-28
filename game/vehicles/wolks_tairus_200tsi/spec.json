@@ -7,7 +7,7 @@
     "fichacompleta_nivus": {"title": "Ficha completa Nivus Highline 1.0 TSi 2025", "url": "https://www.fichacompleta.com.br/carros/volkswagen/nivus-highline-1-0-tsi-2025"},
     "projetinho": {"title": "Estimativa de engenharia do projeto", "url": ""}
   },
-  "identity": {"manufacturer": "Wolks", "model": "Tairus", "generation": "1", "version": "200TSI AT6", "year": 2025},
+  "identity": {"manufacturer": "Volkswagen", "model": "Nivus", "generation": "1", "version": "200TSI AT6", "year": 2025},
   "values": {
     "engine.displacement_cc": {"v": 999, "unit": "cm³", "ref": "vw_tcross_2025", "conf": "confirmado"},
     "engine.cylinders": {"v": 3, "unit": "", "ref": "vw_tcross_2025", "conf": "confirmado"},

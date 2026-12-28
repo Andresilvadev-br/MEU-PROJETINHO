@@ -1,7 +1,7 @@
 {
  "schema": "projetinho.vehicle/1",
  "id": "jipe_compasso_t270",
- "display_name": "Jipe Compasso T270",
+ "display_name": "Jeep Compass T270",
  "category": "suv_medio",
  "fictional": true,
  "files": {

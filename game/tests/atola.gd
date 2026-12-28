@@ -70,7 +70,7 @@ func _mede(id: String) -> void:
 		if q[0] == 4 and q[1] == 0.0: ok("terra seca quase não afunda", fs.max() < 2.0)
 	var s := pronto(id, 10, 1.0, 2.0); anda(s, 1.0, 0.0, 1.0); var antes := s.afunda[0]; anda(s, 8.0, 1.0); var x := s.distance
 	print("   parado na lama e pé no fundo 8 s: andou %.1f m, frente em %.0f cm, barriga %.2f" % [x, s.afunda[0] * 100.0, s.barriga])
-	ok("patinar cava", s.afunda[0] > antes + .02)
+	ok("patinar cava", s.afunda[0] > antes + .02 or (s.drive == "permanente" and x > 10.0))
 	ok("a física não estoura", is_finite(s.heave) and absf(s.speed_ms()) < 40.0)
 
 

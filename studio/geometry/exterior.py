@@ -44,7 +44,7 @@ def main(h):
             if q in k.parts: k.parts[q] = [cut(m, dentro)[1] for m in k.parts[q]]
     # ---------- maçanetas
     for d, (hx, hz) in B.HANDLE.items():
-        x = np.linspace(hx - .088, hx + .088, 22); q = (x - hx) / .088; p = side_pt(x, np.full(22, hz), .006 + .012 * (1 - q**4)); sec = np.array([(.0085 * np.cos(a), .0135 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]); both(k, f"door_{d}%s", "paint", sweep(p, 1 - .25 * q**6, section=sec, up=(0, 0, 1)))
+        x = np.linspace(hx - .088, hx + .088, 22); q = (x - hx) / .088; p = side_pt(x, np.full(22, hz), .006 + .012 * (1 - q**4)); sec = np.array([(.0085 * np.cos(a), .0135 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]); both(k, f"door_{d}%s", getattr(B, "MACANETA", "paint"), sweep(p, 1 - .25 * q**6, section=sec, up=(0, 0, 1)))
     # ---------- frisos, racks, antena, limpadores
     # limpadores: palhetas deitadas na base do vidro; cada braço gira no próprio eixo e a palheta acompanha a curvatura
     from scipy.optimize import least_squares

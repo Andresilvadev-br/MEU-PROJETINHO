@@ -180,7 +180,7 @@ static func frame(sim: VehicleSim, _snd: Dictionary) -> Dictionary:
 	var e := sim.engine
 	var carga := clampf(e.t_ind / (e.disp * 200000.0), 0.0, 1.6) if e.running else 0.0
 	return {
-		"rpm": e.rpm(), "fogo": 1.0 if e.running and (e.mdot_fuel > 1.0e-7 or e.limiter) else 0.0, "map": clampf(e.map / 101325.0, 0.12, 3.5), "pedal": e.throttle, "carga": carga,
+		"rpm": e.rpm(), "fogo": 1.0 if e.running and (e.mdot_fuel > 1.0e-7 or e.limiter) else 0.0, "map": clampf(e.map / 101325.0 * (clampf(1.2 / e.lambda, 0.0, 1.0) if e.diesel else 1.0), 0.12, 3.5), "pedal": e.throttle, "carga": carga,
 		"falha": clampf(e.misfire, 0.0, 1.0), "corte": 1.0 if e.limiter else 0.0, "pino": clampf(e.knock * 3.0, 0.0, 1.0), "turbo_w": e.turbo_w, "alivio": clampf(e.blowoff, 0.0, 1.0), "wastegate": clampf(e.wastegate, 0.0, 1.0) * carga,
 		"partida": 1.0 if e.starter and not e.running else 0.0, "frio": clampf(1.0 - (e.oil - 293.0) / 60.0, 0.0, 1.0), "ventoinha": 1.0 if e.fan else 0.0, "vel": sim.roller_v if sim.on_dyno else sim.speed_ms(), "re": 1.0 if sim.gearbox.gear < 0 else 0.0,
 	}

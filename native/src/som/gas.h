@@ -80,7 +80,7 @@ struct Motor {                                                // ficha do motor:
 	int cil = 4; float diam = .086f, curso = .086f, biela = .144f, taxa = 10.5f; std::vector<float> fase; // fração do ciclo em que cada cilindro acende
 	float ivo = -8, ivc = 220, evo = -220, evc = 8, lev_a = .0095f, lev_e = .0088f, dv_a = .033f, dv_e = .028f; int nv = 2; // graus depois do ponto morto da troca de gases
 	std::vector<float> prim; float d_prim = .034f, v_col = .0006f, l_mid = .5f, d_mid = .05f; bool turbo = false; float a_turb = 4e-4f;
-	std::vector<float> run; float d_run = .038f, v_pleno = .0035f, a_borb = 2e-3f; float avanco = 18, inercia = .15f; float desigual = .03f; float t_col = 900;
+	std::vector<float> run; float d_run = .038f, v_pleno = .0035f, a_borb = 2e-3f; float avanco = 18, inercia = .15f; float desigual = .03f; float t_col = 900;/*DIESEL*/ bool diesel = false;/*FIM*/
 };
 
 struct Saida { std::vector<float> escape, admissao, comb; std::vector<int> marca; float imep = 0, pmax = 0, map = 0, pcol = 0, tesc = 0, wg = 0; };      // 48 kHz; marca = começo de cada ciclo
@@ -94,7 +94,7 @@ class Banco {                                                 // bancada: um mot
 public:
 	Banco(const Motor &m, uint32_t semente) : M(m), rg(semente) {}
 	Saida roda(float rpm, float map, bool fogo, int assenta, int grava) {
-		const float dt = 1.f / FS, gq = 1.32f, ga = 1.39f; int N = M.cil; float w0 = rpm / 60.f * 2.f * PI, carga = std::min(map, 2.6f); std::uniform_real_distribution<float> un(-1, 1);
+		const float dt = 1.f / FS, gq = 1.32f, ga = 1.39f; int N = M.cil; float w0 = rpm / 60.f * 2.f * PI, carga = std::min(map, 2.6f); std::uniform_real_distribution<float> un(-1, 1);/*DIESEL*/ const float carga_d = map; if (M.diesel) map = std::max(map, 1.f); /* sem borboleta: no diesel a coluna da grade é quanto combustível entra; o ar só passa de 1 com a turbina cheia *//*FIM*/
 		float Tg = fogo ? 780.f + 130.f * std::min(carga, 1.5f) + .035f * rpm : 420.f; C.assign(N, {}); P.assign(N, {}); A.assign(N, {}); float vd = PI * .25f * M.diam * M.diam * M.curso;
 		float pc = ATM * (M.turbo ? 1.05f + (fogo ? .55f : .1f) * map * std::min(rpm / 4000.f, 1.3f) : 1.03f + .08f * map * rpm / 6000.f);
 		for (int i = 0; i < N; i++) { P[i].poe(M.prim[i], M.d_prim, .0098f, pc, Tg, gq, .72f * Tg); P[i].h = 140; A[i].poe(M.run[i], M.d_run, .0068f, map * ATM, 315, ga, 325); A[i].h = 25; auto &c = C[i]; c.fase = M.fase[i]; c.V = vol(PI); c.m = map * ATM * c.V / (R * 340.f); c.E = map * ATM * c.V / (ga - 1.f); c.ganho = 1.f + M.desigual * un(rg); }
@@ -112,8 +112,8 @@ public:
 				float a = gr / 360.f * 2.f * PI, V = vol(a), dV = V - c.V, pcil = c.E * (gq - 1.f) / c.V, Tc = pcil * c.V / (c.m * R); if (t == 0) dV = 0;
 				float gc = Tc > 900 ? 1.29f : 1.36f; (void)gc;
 				double fa = ant - c.fase; fa -= std::floor(fa); if (float(fa) * 720.f < 560.f && gr >= 560.f) { // válvula de admissão já fechou: mede o ar e sorteia a queima
-					float ar = c.m * (1.f - c.gas); c.ca50 = 368.f + 5.f * std::exp(-map) + 11.f * std::max(map - 1.f, 0.f) + sig_ca * nd(rg); /* pressão alta: a central atrasa a faísca, senão bate pino */ c.dur = 26.f + 16.f * std::exp(-map * 1.6f) + rpm * .0014f; float qd = fogo ? 1.f + sig_q * nd(rg) : 0; c.q = ar / 14.2f * 43.5e6f * .80f * std::max(qd, .1f) * c.ganho; (void)ar; }
-				float dQ = 0; if (fogo) { float g2 = gr < 200 ? gr + 720.f - 360.f : gr - 360.f; g2 = gr > 360 ? gr - 720.f : gr; float ini = (c.ca50 - 360.f) - c.dur * .55f, x = (g2 - ini) / (c.dur * 1.35f); if (x > 0 && x < 1.25f) { float w = 6.9f * 3.f * x * x * std::exp(-6.9f * x * x * x); dQ = c.q * w / (c.dur * 1.35f) * 720.f * rpm / 120.f * (1.f + .10f * nd(rg) * std::min(1.f, 4.f * x)); } }
+					float ar = c.m * (1.f - c.gas); c.ca50 = 368.f + 5.f * std::exp(-map) + 11.f * std::max(map - 1.f, 0.f) + sig_ca * nd(rg); /* pressão alta: a central atrasa a faísca, senão bate pino */ c.dur = 26.f + 16.f * std::exp(-map * 1.6f) + rpm * .0014f; float qd = fogo ? 1.f + sig_q * nd(rg) : 0; c.q = ar / 14.2f * 43.5e6f * .80f * std::max(qd, .1f) * c.ganho; (void)ar;/*DIESEL*/ if (M.diesel) { float rica = carga_d / map; c.ca50 = 367.f + 6.f * rica + .0011f * rpm + .5f * nd(rg); c.dur = 24.f + 26.f * rica + rpm * .0020f; c.q = fogo ? ar / 14.5f * 42.8e6f * .72f * std::clamp(rica, .06f, 1.f) * (1.f + .012f * nd(rg)) * c.ganho : 0.f; }/*FIM*/ }
+				float dQ = 0; if (fogo) { float g2 = gr < 200 ? gr + 720.f - 360.f : gr - 360.f; g2 = gr > 360 ? gr - 720.f : gr; float ini = (c.ca50 - 360.f) - c.dur * .55f, x = (g2 - ini) / (c.dur * 1.35f); if (x > 0 && x < 1.25f) { float w = 6.9f * 3.f * x * x * std::exp(-6.9f * x * x * x); dQ = c.q * w / (c.dur * 1.35f) * 720.f * rpm / 120.f * (1.f + .10f * nd(rg) * std::min(1.f, 4.f * x)); }/*DIESEL*/ if (M.diesel) { float w0d = 0, rica = std::clamp(carga_d / map, .06f, 1.f), pre = std::clamp(.30f - .22f * rica, .07f, .30f), y = (g2 - ini - 1.f) / 5.f; if (y > 0 && y < 1) w0d = pre * PI * .5f * std::sin(PI * y) / 5.f; /* batida do diesel: a parte que se mistura antes acende de uma vez */ dQ = dQ * (1.f - pre) + c.q * w0d * 720.f * rpm / 120.f; }/*FIM*/ }
 				float Aw = PI * .5f * M.diam * M.diam + 4.f * V / M.diam, hw = 130.f * std::pow(std::max(pcil / 1e5f, .3f), .8f) * std::pow(std::max(Tc, 250.f) / 1000.f, -.4f) * std::pow(rpm / 3000.f, .5f);
 				// comando: ponto morto da troca em 360
 				float ge = gr - 360.f; float le = came(ge, M.evo, M.evc) * M.lev_e, li = came(ge, M.ivo, M.ivc) * M.lev_a; float Ae = .70f * M.nv * std::min(PI * M.dv_e * le, .82f * PI * .25f * M.dv_e * M.dv_e), Ai = .68f * M.nv * std::min(PI * M.dv_a * li, .82f * PI * .25f * M.dv_a * M.dv_a);

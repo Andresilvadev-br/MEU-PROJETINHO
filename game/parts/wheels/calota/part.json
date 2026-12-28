@@ -1,0 +1,59 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "wheels",
+ "id": "calota",
+ "name": "Calota Oito Pás",
+ "desc": "Roda de aço com calota escura de oito pás. É a roda de fábrica da Saveiro Trendline.",
+ "brand": "Original",
+ "bolt": [
+  "4x100"
+ ],
+ "quality": 0.6,
+ "life": 1.0,
+ "level": 0,
+ "main": "rim_matte",
+ "offset": 38,
+ "sizes": [
+  {
+   "rim": 15,
+   "width": 6.0,
+   "id": "wheels_calota_15",
+   "price": 0,
+   "rim_mass": 8.8,
+   "model": "aro15_6.glb"
+  },
+  {
+   "rim": 16,
+   "width": 6.5,
+   "price": 1900,
+   "rim_mass": 9.7,
+   "model": "aro16_6_5.glb"
+  },
+  {
+   "rim": 17,
+   "width": 7.0,
+   "price": 2800,
+   "rim_mass": 10.9,
+   "model": "aro17_7.glb"
+  },
+  {
+   "rim": 18,
+   "width": 7.5,
+   "price": 4300,
+   "rim_mass": 12.0,
+   "model": "aro18_7_5.glb"
+  },
+  {
+   "rim": 19,
+   "width": 8.0,
+   "price": 5800,
+   "rim_mass": 13.0,
+   "model": "aro19_8.glb"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
+ }
+}

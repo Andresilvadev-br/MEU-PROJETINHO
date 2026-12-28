@@ -42,6 +42,7 @@ func configure(resolved: Dictionary, build: Dictionary) -> void:
 	ratings = resolved.ratings
 	starter0 = resolved.engine.starter_power
 	hidden = ["turbo", "intercooler"] if resolved.engine.aspirated else []
+	if resolved.engine.get("diesel", false): hidden.append("spark_plugs")          # diesel não tem vela de ignição
 	for k in LABELS:
 		var slot: String = SLOT_OF.get(k, k)
 		var part := PartsCatalog.part(build.get(slot, ""))
@@ -73,14 +74,14 @@ func accumulate(s: VehicleSim, dt: float, gain := 1.0) -> void:
 		_add("turbo", h * (_fat(e.turbo_w / ratings.turbo_speed, 16.0, 1.4e-5) + maxf(to - 135.0, 0.0) * 2.0e-5))
 		if e.oil_pressure < 0.8 and e.turbo_w > 6000.0:
 			_add("turbo", h * 0.01)
-		_add("spark_plugs", h * (2.0e-7 + _fat(e.peak_pressure / ratings.ignition_pressure, 10.0, 2.2e-5)))
+		if not e.diesel: _add("spark_plugs", h * (2.0e-7 + _fat(e.peak_pressure / ratings.ignition_pressure, 10.0, 2.2e-5)))
 		_add("air_filter", h * e.mdot_air * 1.6e-5)
 		_add("oil", h * (6.0e-7 + 2.4e-4 * exp((to - 150.0) / 14.0)))
 		if to < 55.0 and r > 3800.0:
 			history.cold_abuse_s += h
 			_add("rods", h * 1.2e-4)
 			_add("turbo", h * 1.0e-4)
-		var need: float = e.mdot_fuel * 1000.0 / lerpf(0.74, 1.0, e.ethanol)      # cada peça se gasta conforme a própria folga
+		var need: float = e.mdot_fuel * 1000.0 / (1.0 if e.diesel else lerpf(0.74, 1.0, e.ethanol))      # cada peça se gasta conforme a própria folga
 		_add("fuel_pump", h * _fat(need / maxf(e.cfg.pump_g_s, 0.1), 9.0, 4.0e-5))
 		_add("injectors", h * _fat(need / maxf(e.cfg.injector_g_s, 0.1), 9.0, 2.0e-5))
 		_add("intercooler", h * _fat(e.turbo_pressure_bar() / 1.9, 9.0, 3.0e-5))
@@ -127,7 +128,8 @@ func _apply(e: EngineModel, s: VehicleSim, h: float, on: bool) -> void:
 	p.filter = 1.0 + 4.0 * _late(wear.air_filter, 0.3)      # filtro entupido segura o ar
 	# falha de ignição: vela gasta não vence a pressão do cilindro
 	var need: float = e.peak_pressure / ratings.ignition_pressure
-	var goal := clampf((need * (1.0 + 0.7 * wear.spark_plugs) - 1.12) * 1.1, 0.0, 0.45) if on else 0.0
+	var goal := clampf((need * (1.0 + 0.7 * wear.spark_plugs) - 1.12) * 1.1, 0.0, 0.45) if on and not e.diesel else 0.0
+	if e.diesel and on: goal = 0.30 * _late(wear.injectors, 0.6)          # bico gasto falha
 	goal = maxf(goal, 0.33 * _late(wear.pistons, 0.75))
 	if on:                                   # vela no fim da vida e junta vazando entre cilindros falham mesmo sem muita pressão
 		goal = maxf(goal, maxf(0.28 * _late(wear.spark_plugs, 0.7), 0.22 * _late(wear.head_gasket, 0.65)))
@@ -149,7 +151,7 @@ func _apply(e: EngineModel, s: VehicleSim, h: float, on: bool) -> void:
 	var tc := e.coolant - 273.15
 	smoke.white = clampf(_late(wear.head_gasket, 0.4), 0.0, 1.0) if on else 0.0
 	smoke.blue = clampf(maxf(_late(wear.turbo, 0.5), _late(wear.pistons, 0.5)), 0.0, 1.0) if on else 0.0
-	smoke.black = clampf((0.90 - e.lambda) * 5.0, 0.0, 0.8) if on else 0.0
+	smoke.black = clampf(((1.12 if e.diesel else 0.90) - e.lambda) * 5.0, 0.0, 0.8) if on else 0.0
 	smoke.engine = clampf(maxf((tc - 116.0) / 14.0, fire * 1.5), 0.0, 1.0)
 	lights = {
 		"check": _mis > 0.04 or wear.turbo > 0.55 or wear.fuel_pump > 0.6 or wear.injectors > 0.6 or e.knock > 0.05 or wear.intercooler > 0.7,
@@ -199,7 +201,7 @@ func diagnose(e: EngineModel) -> Array:
 		if l != Level.OK:
 			out.append({"part": k, "level": l, "msg": "%s com %d%% de desgaste" % [LABELS[k], roundi(wear[k] * 100.0)]})
 	if _mis > 0.04:
-		out.append({"part": "spark_plugs", "level": Level.ATENCAO, "msg": "Falhas de ignição em %d%% dos ciclos" % roundi(_mis * 100.0)})
+		out.append({"part": "injectors" if e.diesel else "spark_plugs", "level": Level.ATENCAO, "msg": "Falhas de ignição em %d%% dos ciclos" % roundi(_mis * 100.0)})
 	if coolant_l < 0.85:
 		out.append({"part": "radiator", "level": Level.CRITICO, "msg": "Líquido de arrefecimento em %d%%" % roundi(coolant_l * 100.0)})
 	if oil_l < 0.85:

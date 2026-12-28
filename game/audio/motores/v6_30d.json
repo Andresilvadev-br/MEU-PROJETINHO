@@ -1,0 +1,97 @@
+{
+ "schema": "projetinho.motor_som/1",
+ "nome": "3.0 V6 turbodiesel",
+ "_nota": "Medidas do motor para a bancada de som. Milímetros, litros e cm². Depois de mudar, rode tools/som/gera.py.",
+ "bancada": {
+  "cil": 6,
+  "diam": 83,
+  "curso": 91.4,
+  "biela": 160,
+  "taxa": 17,
+  "graus": [
+   0,
+   120,
+   240,
+   360,
+   480,
+   600
+  ],
+  "prim": [
+   170,
+   190,
+   150,
+   210,
+   190,
+   230
+  ],
+  "d_prim": 33,
+  "v_col": 0.55,
+  "l_mid": 620,
+  "d_mid": 70,
+  "turbo": 1,
+  "a_turb": 5.2,
+  "run": [
+   190,
+   190,
+   190,
+   190,
+   190,
+   190
+  ],
+  "d_run": 40,
+  "v_pleno": 6.5,
+  "a_borb": 34,
+  "inercia": 0.29,
+  "dv_a": 29,
+  "dv_e": 26,
+  "lev_a": 9.0,
+  "lev_e": 9.0,
+  "ivo": -8,
+  "ivc": 212,
+  "evo": -222,
+  "evc": 8,
+  "desigual": 0.05,
+  "giro": [
+   560,
+   4900
+  ],
+  "map": [
+   -0.32,
+   0.12,
+   0.25,
+   0.45,
+   0.7,
+   1.0,
+   1.5,
+   2.0,
+   2.6
+  ],
+  "diesel": 1
+ },
+ "variantes": {
+  "g": {
+   "a_turb": 7.6,
+   "v_col": 0.7
+  }
+ },
+ "carater": {
+  "inj": 1.0,
+  "valv": 0.45,
+  "corrente": 0.7,
+  "bomba": 1.1,
+  "assobio": 0.45,
+  "sopro": 0.2,
+  "acess": 0.45,
+  "adm": 0.8,
+  "bloco": 1.35,
+  "jato": 0.45,
+  "palhetas": 11,
+  "furo": 83
+ },
+ "bloco": {
+  "semente": 3006,
+  "comprimento": 0.52,
+  "aluminio": 0.05,
+  "ganho": 1.05
+ }
+}
