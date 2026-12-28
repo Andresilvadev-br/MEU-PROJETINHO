@@ -13,7 +13,7 @@ TELHA = (1, 1, 1); LAJE = (.72, .71, .68)
 
 class Obra:
     """Uma construção: malha de perto, volumes de longe, obstáculos, peças soltas e chão do lote."""
-    def __init__(s, w, d, r): s.m, s.lo, s.ob, s.pe, s.w, s.d, s.r = Malha(), Malha(), [], [], w, d, r; s.patio = None; s.entrada = None
+    def __init__(s, w, d, r): s.m, s.lo, s.ob, s.pe, s.w, s.d, s.r = Malha(), Malha(), [], [], w, d, r; s.patio = None; s.entrada = None; s.saida = None
 
     def cor(s, l): return l[int(s.r.random() * len(l))]
 
@@ -257,9 +257,119 @@ def escola(o, k):
     o.vol(1, w - 1, 9, 18, 7.4, C["predio_a"], c, C["telha"], TELHA); o.bloco(1, w - 1, 9, 18, 7); o.bloco(0, w * .4, 0, .2, 2.2); o.bloco(w * .4 + 4, w, 0, .2, 2.2)
 
 
+def hotel(o, n, k):
+    """Hotel da orla: base larga com recepção de vidro, varanda em todo andar e o nome no alto."""
+    w, d, r = o.w, o.d, o.r; m = o.m; c = o.cor([(.93, .93, .90), (.90, .84, .72), (.74, .86, .88), (.94, .80, .68)]); y0 = 7.5; y1 = min(d - 1.5, y0 + 16); q = (.18, .30, .38); o.chao(0, w, 0, d, "calcada")
+    m.caixa(1, w - 1, y0 - 2, y1, -.6, 4.4, C["reboco"], (.95, .94, .91), "ted", .5); m.caixa(1, w - 1, y0 - 2, y0 - 1.98, -.6, 4.4, C["predio_vidro"], (.75, .85, .88), "f", .3); m.caixa(.4, w - .4, y0 - 5.5, y1, 4.4, 4.8, C["pintado"], (.96, .96, .95), "ftedcb"); [m.tubo([(x, y0 - 5.0, 0), (x, y0 - 5.0, 4.4)], .18, 8, C["pintado"], (.94, .94, .94)) for x in np.linspace(1.4, w - 1.4, 4)]
+    x0, x1 = 2.5, w - 2.5; z = torre(o, x0, x1, y0, y1, 4.8, n, "predio_b", c, False); k_ = max(round((x1 - x0) / 3.3), 1); lw = (x1 - x0) / k_
+    for a in range(n):
+        zz = 4.8 + a * 3.0; m.caixa(x0, x1, y0 - 1.5, y0, zz - .14, zz + .04, C["concreto"], (.95, .95, .93), "fedcb"); m.caixa(x0 + .05, x1 - .05, y0 - 1.46, y0 - 1.42, zz + .04, zz + 1.0, C["predio_vidro"], (.75, .92, .95), "ft", .3); o.lo.caixa(x0, x1, y0 - 1.5, y0, zz - .14, zz + .9, C["pintado"], (.84, .90, .91), "fed")
+        for i in range(0, k_ + 1, 2): m.caixa(x0 + i * lw - .07, x0 + i * lw + .07, y0 - 1.5, y0, zz, zz + 2.9, C["reboco"], c, "fed")
+    h = 1.6; o.letreiro(w / 2 - 2 * h, z + .2, 4 * h, k, y0 - .1, .2, h); o.letreiro(w / 2 - 2.4, 4.75, 4.8, k, y0 - 5.45, .1, 1.1); o.lo.caixa(1, w - 1, y0 - 2, y1, -.5, 4.6, C["reboco"], (.92, .92, .9)); o.bloco(1, w - 1, y0 - 2, y1, 60)
+    for x in (1.0, w - 1.0): o.pe.append(("coqueiro", x, 2.2, 0, r.random() * 6, 1.0))
+
+
+def restaurante(o, k):
+    """Restaurante de beira de praia: varanda de madeira coberta de telha, mesas e salão atrás."""
+    w, d, r = o.w, o.d, o.r; m = o.m; c = o.cor([(.95, .90, .78), (.36, .62, .68), (.93, .62, .40), (.92, .92, .88)]); y0 = 7.0; y1 = d - 1.0; o.chao(0, w, 0, d, "madeira", (.82, .66, .48)); o.paredes(.4, w - .4, y0, y1, -.6, 3.6, c, c, "reboco"); o.telhado2(.4, w - .4, y0, y1, 3.6, 1.8, .6, c); q = max(int(w / 3.2), 2)
+    for i in range(q): o.face(.8 + i * (w - 1.6) / q, 0, (w - 1.6) / q - .4, 2.6, C["vitrine"], (1, 1, 1), y0)
+    m.quad((0, 1.2, 2.75), (w, 1.2, 2.75), (w, y0 + .1, 3.7), (0, y0 + .1, 3.7), C["telha"], TELHA, None, 0, .5); m.quad((0, y0, 3.62), (w, y0, 3.62), (w, 1.2, 2.67), (0, 1.2, 2.67), C["madeira"], (.62, .45, .3), None, 0, .5)
+    for x in np.linspace(.3, w - .3, q + 1): m.caixa(x - .09, x + .09, 1.3, 1.48, 0, 2.8, C["madeira"], (.55, .38, .24), "fted")
+    for i in range(q):
+        for y in (2.8, 5.0): x = (i + .5) * w / q; m.tubo([(x, y, 0), (x, y, .72)], .05, 5, C["pintado"], (.3, .3, .3)); m.tubo([(x, y, .70), (x, y, .76)], np.array([.48, .48]), 10, C["madeira"], (.7, .5, .32), 1, True); [m.caixa(x + a - .2, x + a + .2, y - .2, y + .2, 0, .45, C["pintado"], (.93, .93, .9), "ftedc") for a in (-.85, .85)]
+    o.letreiro(w / 2 - 2.6, 3.0, 5.2, k, 1.2, .1, 1.25); o.vol(.4, w - .4, 1.2, y1, 4.2, C["reboco"], c, C["telha"], TELHA); o.bloco(.4, w - .4, y0, y1, 4.5); o.bloco(0, w, 1.2, 1.5, 2.8)
+    o.luz = [(w / 2, 4.0, 2.7)]
+
+
+def chale(o):
+    """Chalé de serra: telhado que desce quase até o chão, madeira aparente, varanda no alto e chaminé."""
+    w, d, r = o.w, o.d, o.r; m = o.m; c = o.cor([(.95, .93, .87), (.90, .80, .62), (.80, .62, .46), (.72, .80, .74)]); md = o.cor([(.36, .22, .14), (.46, .30, .18), (.25, .20, .17)]); y0 = 5.0; y1 = min(d - 1.5, y0 + 9.5); x0, x1 = 1.1, w - 1.1; xm = w / 2; h = 2.7; alt = (x1 - x0) * .62
+    o.chao(xm - 1.2, xm + 1.2, 0, y0, "laje", (.8, .78, .74)); o.paredes(x0, x1, y0, y1, -.8, h, c, c, "reboco"); m.caixa(x0 - .03, x1 + .03, y0 - .04, y1 + .04, -.8, .75, C["rocha"], (.80, .76, .70), "fted", .5); o.telhado2(x0, x1, y0 - .9, y1 + .3, h, alt, .75, md, "telha", "y"); m.tris([(x0, y0, h), (x1, y0, h), (xm, y0, h + alt)], [(0, 1, 2)], [(x0 * .5, 0), (x1 * .5, 0), (xm * .5, -alt * .5)], None, C["madeira"], md)
+    for s in (-1, 1): m.quad(*((lambda q: q if s < 0 else q[::-1])([(xm + s * ((x1 - x0) / 2 + .75), y0 - 1.72, h - .93), (xm, y0 - 1.72, h + alt - .03), (xm, y0 - 1.72, h + alt + .28), (xm + s * ((x1 - x0) / 2 + .75), y0 - 1.72, h - .62)][::-1])), C["madeira"], tuple(v * .8 for v in md))
+    m.caixa(x0 + .6, x1 - .6, y0 - 1.3, y0, h - .02, h + .14, C["madeira"], md, "fedcb"); [m.caixa(x - .05, x + .05, y0 - 1.28, y0 - 1.18, h + .1, h + 1.05, C["madeira"], md, "fted") for x in np.arange(x0 + .7, x1 - .6, .42)]; m.caixa(x0 + .6, x1 - .6, y0 - 1.32, y0 - 1.16, h + 1.0, h + 1.1, C["madeira"], md, "ftedcb")
+    [m.caixa(x - .08, x + .08, y0 - 1.25, y0 - 1.09, 0, h, C["madeira"], md, "fted") for x in (x0 + .7, x1 - .7)]; o.face(xm - .5, 0, 1.0, 2.15, C["porta"], md, y0); [o.face(x - .6, .95, 1.2, 1.15, C["aluminio"], (.62, .44, .30), y0) for x in (x0 + 1.25, x1 - 1.25)]; o.face(xm - .8, h + .15, 1.6, 1.95, C["aluminio"], (.62, .44, .30), y0)
+    cx = xm + (x1 - x0) * .24; m.caixa(cx - .35, cx + .35, y1 - 3, y1 - 2.3, h, h + alt + .5, C["tijolo"], (.85, .75, .7), "ftedc"); L_ = o.lo; k = alt / ((x1 - x0) / 2); q = h - .75 * k; L_.caixa(x0, x1, y0, y1, -.5, h, C["reboco"], c, "fted"); L_.quad((x0 - .75, y1, q), (x0 - .75, y0 - 1.6, q), (xm, y0 - 1.6, h + alt), (xm, y1, h + alt), C["telha"], TELHA); L_.quad((x1 + .75, y0 - 1.6, q), (x1 + .75, y1, q), (xm, y1, h + alt), (xm, y0 - 1.6, h + alt), C["telha"], TELHA); L_.tris([(x0, y0, h), (x1, y0, h), (xm, y0, h + alt)], [(0, 1, 2)], [(0, 0), (1, 0), (.5, 1)], None, C["madeira"], md)
+    o.bloco(x0, x1, y0, y1, h + alt); [o.pe.append(("arbusto", x, y0 - 2.2, 0, r.random() * 6, .55)) for x in (x0 + .6, x1 - .6)]
+    if r.random() < .5: o.pe.append(("pinheiro", (1.4, w - 1.4)[int(r.random() * 2)], 1.8, 0, r.random() * 6, .6 + .3 * r.random()))
+    if d - y1 > 2 and r.random() < .5: o.pe.append(("pinheiro", w / 2, d - .8, 0, r.random() * 6, .8 + .3 * r.random()))
+
+
+def pousada(o, k):
+    """Pousada de dois pavimentos com varanda corrida, telha de barro e jardim na frente."""
+    w, d, r = o.w, o.d, o.r; m = o.m; c = o.cor(CASA); f = (.96, .95, .91); y0 = 5.5; y1 = d - 1.2; h = 3.0; o.muro(0, w * .5 - 2, 0, 1.1, f, "reboco"); o.muro(w * .5 + 2, w, 0, 1.1, f, "reboco"); o.chao(0, w, 0, y0, "laje"); o.paredes(.5, w - .5, y0, y1, -.6, 2 * h, c, c, "reboco"); o.telhado2(.5, w - .5, y0 - 1.6, y1, 2 * h, 1.9, .5, c); m.caixa(.4, w - .4, y0 - 1.6, y0, h - .12, h + .05, C["madeira"], (.7, .52, .36), "fedcb"); m.caixa(.45, w - .45, y0 - 1.55, y0 - 1.48, h, h + 1.0, C["cobogo"], (.95, .95, .92), "ft"); q = max(int(w / 3.0), 2)
+    for i in range(q):
+        x = .5 + (w - 1) * (i + .5) / q; m.caixa(x - (w - 1) / q / 2, x - (w - 1) / q / 2 + .16, y0 - 1.6, y0 - 1.44, 0, 2 * h, C["madeira"], (.6, .42, .28), "fted")
+        for a in range(2): o.face(x - .5, a * h + .06, 1.0, 2.15, C["porta"] if (i + a) % 2 else C["veneziana"], o.cor(MADEIRA), y0)
+    o.letreiro(w / 2 - 1.9, 1.5, 3.8, k, .1, .1, .95); [m.caixa(w / 2 + s * 1.9 - .06, w / 2 + s * 1.9 + .06, .02, .14, 0, 2.5, C["madeira"], (.5, .36, .24), "fted") for s in (-1, 1)]; o.vol(.5, w - .5, y0 - 1.5, y1, 2 * h + .8, C["reboco"], c, C["telha"], TELHA); o.bloco(.5, w - .5, y0 - 1.6, y1, 7); o.bloco(0, w * .5 - 2, 0, .2, 1.2); o.bloco(w * .5 + 2, w, 0, .2, 1.2)
+    for x in (w * .15, w * .85): o.pe.append((["coqueiro", "flamboyant", "arbusto"][int(r.random() * 3)], x, 2.4, 0, r.random() * 6, .7))
+
+
+def mirante(o, k):
+    """Recuo asfaltado na beira do vale: vagas, guarda-corpo de madeira, bancos, luneta e placa."""
+    w, d, r = o.w, o.d, o.r; m = o.m; o.chao(0, w, 0, d - 3, "concreto", (.46, .46, .47)); o.chao(0, w, d - 3, d, "calcada", (.95, .92, .85), .06)
+    for i in range(9): x = 10 + i * 3.1; m.quad((x, d - 8.4, .13), (x + .12, d - 8.4, .13), (x + .12, d - 3.4, .13), (x, d - 3.4, .13), C["pintado"], (.9, .9, .88))
+    for x in np.arange(.3, w, 2.4): m.caixa(x - .09, x + .09, d - .35, d - .17, -1, 1.12, C["madeira"], (.58, .40, .26), "ftedc")
+    for z in (.5, .98): m.caixa(.2, w - .2, d - .32, d - .22, z, z + .13, C["madeira"], (.66, .47, .30), "ftedcb")
+    o.bloco(0, w, d - .5, d, 1.15); [o.pe.append(("banco", x, d - 1.6, .17, np.pi, 1.0)) for x in (w * .3, w * .7)]
+    m.tubo([(w / 2, d - 1.3, 0), (w / 2, d - 1.3, 1.15)], .07, 8, C["pintado"], (.12, .28, .42)); m.tubo([(w / 2, d - 1.65, 1.28), (w / 2, d - .95, 1.34)], .11, 8, C["pintado"], (.14, .32, .48), 1, True); o.letreiro(3.2, 1.7, 4.8, k, d - 3.4, .12, 1.2); [m.caixa(x - .08, x + .08, d - 3.36, d - 3.2, 0, 2.9, C["madeira"], (.5, .34, .22), "fted") for x in (3.5, 7.7)]; o.bloco(3.3, 7.9, d - 3.5, d - 3.2, 3)
+    for x in (1.6, w - 1.6): o.pe.append(("arbusto", x, d - 1.4, 0, r.random() * 6, .8))
+    o.entrada = (w / 2, d * .5); o.luz = [(w * .3, d - 2, 4.2), (w * .7, d - 2, 4.2)]; [m.tubo([(w * a, d - 2, 0), (w * a, d - 2, 4.3)], .05, 6, C["galvanizado"], (.5, .5, .5)) for a in (.3, .7)]
+
+
+def patio_encontro(o, k):
+    """Pátio dos encontros de carro: asfalto liso, vagas em espinha, palco pequeno, varal de luzes e trailer de lanche."""
+    w, d, r = o.w, o.d, o.r; m = o.m; o.chao(0, w, 0, d, "concreto", (.40, .40, .41))
+    for i in range(15):
+        x = 4 + i * 3.4
+        for y in (d - 7, d - 19): m.quad((x, y, .13), (x + .12, y, .13), (x + 1.62, y + 5, .13), (x + 1.5, y + 5, .13), C["pintado"], (.92, .78, .12))
+    for x in np.arange(4, w, 13.0):
+        for y in (d - 13.5, d - .8): m.tubo([(x, y, 0), (x, y, 5.2)], .07, 6, C["galvanizado"], (.45, .46, .48)); o.bloco(x - .12, x + .12, y - .12, y + .12, 5); o.luz = (getattr(o, "luz", None) or []) + [(x, y, 5.0)]
+        if x + 13 < w: [m.caixa(x + a * 13 / 8 - .06, x + a * 13 / 8 + .06, d - 13.56, d - 13.44, 4.75 - .5 * np.sin(np.pi * a / 8), 4.9 - .5 * np.sin(np.pi * a / 8), C["pintado"], (1, .8, .45), "ftedcb", 1, -1.0) for a in range(1, 8)]
+    m.caixa(2, 8, 5, 7.6, .4, 2.9, C["pintado"], (.86, .22, .12), "ftedcb"); m.quad((2.6, 4.97, 1.3), (6.6, 4.97, 1.3), (6.6, 4.97, 2.4), (2.6, 4.97, 2.4), C["vitrine"], (1, 1, 1), ((0, 1), (1, 1), (1, 0), (0, 0))); m.quad((2.4, 3.4, 2.5), (6.8, 3.4, 2.5), (6.8, 5, 2.85), (2.4, 5, 2.85), C["ondulada"], (.95, .75, .2)); o.bloco(2, 8, 5, 7.6, 3); [m.tubo([(x, 5.1, .35), (x, 5.35, .35)], .34, 10, C["pintado"], (.05, .05, .05), 1, True) for x in (3.4, 6.6)]
+    o.letreiro(w - 12, 3.6, 8.4, k, 1.2, .14, 2.1); [m.caixa(x - .1, x + .1, 1.24, 1.44, 0, 5.6, C["galvanizado"], (.5, .5, .52), "fted") for x in (w - 11.6, w - 4)]; o.bloco(w - 12, w - 3.6, 1.0, 1.5, 6); o.entrada = (w / 2, d * .45)
+
+
+def fazenda(o, k):
+    """Sede de sítio: casa de alpendre, curral, galpão e caixa d'água, com porteira na estrada."""
+    w, d, r = o.w, o.d, o.r; m = o.m; c = o.cor([(.95, .94, .90), (.93, .82, .58), (.72, .84, .86), (.92, .70, .56)]); hx = 5 + r.random() * 4; y0, y1 = 16, 26; o.chao(w / 2 - 3, w / 2 + 3, 0, 14, "terra", (1, 1, 1)); o.chao(hx - 2, w - 3, 11, 15.5, "terra", (1, 1, 1))
+    o.paredes(hx, hx + 13, y0, y1, -.8, 3.1, c, c, "reboco"); o.telhado2(hx - 1.6, hx + 14.6, y0 - 2.6, y1 + .4, 3.0, 2.7, .3, c); m.caixa(hx, hx + 13, y0 - .03, y0, -.6, .8, C["reboco"], tuple(v * .55 for v in c), "f", .5)
+    for x in np.linspace(hx - 1.2, hx + 14.2, 6): m.caixa(x - .1, x + .1, y0 - 2.4, y0 - 2.2, -.2, 3.0, C["madeira"], (.55, .40, .27), "fted")
+    md = o.cor(MADEIRA); [o.face(hx + 1.1 + i * 3.1, .9 if i != 1 else 0, 1.2, 1.2 if i != 1 else 2.15, C["veneziana"] if i != 1 else C["porta"], md, y0) for i in range(4)]; o.vol(hx - 1, hx + 14, y0 - 2, y1, 4.2, C["reboco"], c, C["telha"], TELHA); o.bloco(hx, hx + 13, y0, y1, 5)
+    gx = min(hx + 19, w - 13); m.caixa(gx, gx + 11, 24, 35, -.5, 3.8, C["madeira"], (.52, .38, .27), "fted", .5); o.telhado2(gx, gx + 11, 24, 35, 3.8, 2.0, .5, (.6, .45, .32), "ondulada"); o.vol(gx, gx + 11, 24, 35, 4.8, C["madeira"], (.5, .37, .27), C["ondulada"], (.75, .74, .72)); o.bloco(gx, gx + 11, 24, 35, 5); o.face(gx + 3.5, 0, 4, 3.2, C["portao"], (.4, .28, .2), 24)
+    o.caixa_dagua(hx + 16, 21, 2.4); [m.caixa(hx + 16 + a - .1, hx + 16 + a + .1, 21 + b - .1, 21 + b + .1, 0, 2.5, C["madeira"], (.5, .37, .26), "fted") for a in (-.5, .5) for b in (-.5, .5)]
+    for a, b in ((0, w / 2 - 2.4), (w / 2 + 2.4, w)):                          # cerca da frente e mourões da porteira
+        for x in np.arange(a + .1, b, 2.2): m.caixa(x - .07, x + .07, .5, .64, -.6, 1.25, C["madeira"], (.5, .38, .28), "ftedc")
+        for z in (.45, .8, 1.12): m.caixa(a, b, .55, .59, z, z + .05, C["madeira"], (.62, .5, .38), "ftcb")
+        o.bloco(a, b, .4, .7, 1.2)
+    for x in (w / 2 - 2.5, w / 2 + 2.5): m.caixa(x - .16, x + .16, .4, .72, -.6, 3.5, C["madeira"], (.45, .32, .22), "ftedc")
+    m.caixa(w / 2 - 2.9, w / 2 + 2.9, .46, .66, 3.2, 3.45, C["madeira"], (.45, .32, .22), "ftedcb"); [o.pe.append((["mangueira", "coqueiro", "oiti", "algaroba"][int(r.random() * 4)], x, y, 0, r.random() * 6, .8 + .5 * r.random())) for x, y in ((3, 10), (w - 4, 12), (hx + 3, 32), (w - 6, 21))]
+
+
+def sitio(o, k=None):
+    """Casa de sítio: porta e janela, puxada de telha atrás, cisterna branca de placa, terreiro de barro, galinheiro e varal."""
+    w, d, r = o.w, o.d, o.r; m = o.m; c = o.cor([(.94, .92, .86), (.90, .74, .50), (.66, .82, .86), (.88, .62, .54), (.74, .84, .62)]); hx = 4 + r.random() * max(w - 20, 1); y0, y1 = 13, 20; x1 = hx + 8.5; o.chao(hx - 3, x1 + 5, 4, 13, "terra", (1, 1, 1)); o.chao(w / 2 - 1.6, w / 2 + 1.6, 0, 4, "terra", (1, 1, 1))
+    o.paredes(hx, x1, y0, y1, -.8, 2.9, c, (.86, .82, .74), "reboco"); o.telhado2(hx, x1, y0, y1, 2.9, 1.7, .5, c); m.caixa(hx, x1, y0 - .03, y0, -.6, .7, C["reboco"], tuple(v * .5 for v in c), "f", .5); md = o.cor(MADEIRA); o.face(hx + 3.7, 0, 1.0, 2.1, C["porta"], md, y0); [o.face(hx + e, .95, 1.1, 1.1, C["veneziana"], md, y0) for e in (1.2, 6.1)]
+    for x in np.linspace(hx + .1, x1 - .1, 4): m.caixa(x - .08, x + .08, y0 - 2.1, y0 - 1.94, -.2, 2.4, C["madeira"], (.52, .38, .26), "fted")
+    m.quad((hx - .3, y0 - 2.4, 2.35), (x1 + .3, y0 - 2.4, 2.35), (x1 + .3, y0, 2.95), (hx - .3, y0, 2.95), C["telha"], TELHA, None, 0, .5); m.quad((hx - .3, y0, 2.9), (x1 + .3, y0, 2.9), (x1 + .3, y0 - 2.4, 2.3), (hx - .3, y0 - 2.4, 2.3), C["madeira"], (.5, .38, .27), None, 0, .5); o.luz = getattr(o, "luz", []) + [(hx + 4.2, y0 - .4, 2.5)]
+    cx, cy = (x1 + 3.4, y1 - 1); t = np.array([0, .9, 1.3, 1.55]); m.tubo([(cx, cy, z) for z in (-.3, 1.5, 1.62, 2.05)], np.array([1.75, 1.75, 1.6, .15]), 16, C["reboco"], (.95, .95, .93), .5); o.bloco(cx - 1.6, cx + 1.6, cy - 1.6, cy + 1.6, 2)
+    o.vol(hx, x1, y0, y1, 3.9, C["reboco"], c, C["telha"], TELHA); o.bloco(hx, x1, y0, y1, 4)
+    for a, b in ((0, w / 2 - 2), (w / 2 + 2, w)):
+        for x in np.arange(a + .1, b, 1.1): m.caixa(x - .04, x + .04, .5, .58, -.5, 1.05 + .2 * r.random(), C["madeira"], (.50, .40, .31), "ftedc")
+        for z in (.35, .85): m.caixa(a, b, .52, .56, z, z + .04, C["madeira"], (.58, .47, .36), "ftc")
+        o.bloco(a, b, .4, .7, 1.1)
+    for x in (hx - 2.2, x1 + 1.2): m.caixa(x - .05, x + .05, 25, 25.1, -.3, 1.9, C["madeira"], (.5, .38, .28), "ftedc")
+    o.pe += [("mangueira", w - 4, 7, 0, r.random() * 6, .8 + .3 * r.random()), ("bananeira", 2.5, y1 + 4, 0, r.random() * 6, 1.0), ("bananeira", 4.6, y1 + 6, 0, r.random() * 6, .85), ("bananeira", 3.0, y1 + 8, 0, 1, 1.1), (("coqueiro", "juazeiro", "oiti")[int(r.random() * 3)], w - 5, d - 5, 0, r.random() * 6, .9)]
+
+
 def terreno_baldio(o):
     w, d, r = o.w, o.d, o.r; o.muro(0, w, 0, 1.8, (.85, .82, .76), "chapisco" if r.random() < .5 else "tijolo"); o.bloco(0, w, 0, .2, 1.8)
     for i in range(3): o.pe.append((["arbusto", "capim", "mangueira"][i], w * (.2 + .6 * r.random()), d * (.2 + .6 * r.random()), 0, r.random() * 6, .8 + .4 * r.random()))
+
+
+ABERTOS = ("oficina", "posto", "concessionaria", "lava_jato", "garagem", "usados", "estetica", "preparadora", "rodas_pneus", "autodromo", "mirante", "encontro", "pedagio")
+I_ = lambda *t: [indice(x) for x in t]
+COMERCIO = {"serrano": I_("CAFÉ DA SERRA", "CHOCOLATES", "PADARIA", "MERCEARIA", "TECIDOS", "FARMÁCIA", "ÓTICA", "PIZZARIA"), "interior": I_("MERCEARIA", "BODEGA", "ARMAZÉM", "PADARIA", "FARMÁCIA", "BAR DO", "AÇOUGUE", "TECIDOS", "MERCADINHO", "SORVETERIA", "CASA DAS", "FERRAGENS"), "litoral": I_("SURF", "SORVETERIA", "PEIXARIA", "BAR DO", "LANCHONETE", "FARMÁCIA", "LOJA DA MODA", "ÓTICA", "PADARIA", "MERCADINHO"), "motores": I_("AUTOPE", "AUTO EL", "RODAS", "FERRAGENS", "LANCHONETE", "BAR DO", "PADARIA", "CASA DAS", "BANCO", "CELULAR", "FARMÁCIA")}
+HOTEL = I_("HOTEL CORAL", "GRANDE HOTEL", "POUSADA MAR", "POUSADA JAN"); REST = I_("MARÉ ALTA", "PEIXARIA", "LANCHONETE", "SORVETERIA", "CHURRASCARIA"); AUTO = I_("AUTOPE", "FUNILARIA", "RETÍFICA", "AUTO CENTER", "GALPÃO 7", "NORDESTE", "DEPÓSITO", "AUTO EL")
 
 
 def especiais():
@@ -272,8 +382,13 @@ def especiais():
             dict(id="estacionamento", f="galpao", k=I("ESTACION"), w=16, d=24, tipo="garagem", kw=dict(frente=5.0))]
 
 
+CID = {}                                                                 # cidade que está sendo construída
+ARVORES = {"serrano": ["pinheiro", "pinheiro", "ipe", "pinheiro", "oiti"], "capital": ["mangueira", "ipe", "oiti", "oiti", "flamboyant"], "interior": ["oiti", "oiti", "algaroba", "ipe", "algaroba"], "litoral": ["coqueiro", "coqueiro", "coqueiro", "oiti", "flamboyant"], "motores": ["oiti", "oiti", "ipe", "mangueira", "oiti"]}
+
+
 def zona(cid, p, centro, rua):
-    if rua["tipo"] in ("avenida", "avenida_simples"): return "avenida_centro" if np.linalg.norm(p - centro) < 620 else ("orla" if rua["nome"].endswith("Beira-Rio") else "avenida")
+    if "zona" in rua: return rua["zona"]
+    if rua["tipo"] in ("avenida", "avenida_simples"): return "avenida_centro" if np.linalg.norm(p - centro) < cid.get("nucleo", 620) else ("orla" if rua["nome"].endswith("Beira-Rio") else "avenida")
     b = min(cid["bairros"], key=lambda b: np.linalg.norm(p - b["ponto"])) if "zona" not in rua else rua; return b["zona"]
 
 
@@ -281,31 +396,43 @@ def escolhe(z, rua, resta, r, esp, p, usados, centro):
     q = r.random(); com = 12 + int(r.random() * 32)
     if com in (32, 34): com = 17
     grande = rua["tipo"] in ("avenida", "avenida_simples", "coletora")
-    if esp and grande and resta > esp[0]["w"] and all(np.linalg.norm(p - u) > 105 for u in usados) and (len(usados) > 0 or np.linalg.norm(p - centro) < 900): e = esp.pop(0); usados.append(p.copy()); return dict(e, esp=True)
+    if esp and grande and resta > esp[0]["w"] and all(np.linalg.norm(p - u) > CID.get("vao", 105 if "lugares" not in CID else 62) for u in usados) and (len(usados) > 0 or np.linalg.norm(p - centro) < 900): e = esp.pop(0); usados.append(p.copy()); return dict(e, esp=True)
     if z == "centro": t = [("loja", .46), ("predio_centro", .24 if np.linalg.norm(p - centro) < 480 else .05), ("casa_platibanda", .24), ("sobrado", 1)]
     elif z == "avenida_centro": t = [("predio_centro", .55), ("loja", .35), ("casa_platibanda", .10)]
     elif z == "orla": t = [("predio", .62), ("casa_muro", .22), ("predio_centro", .16)]
     elif z == "avenida": t = [("loja", .46), ("galpao", .16), ("predio_centro", .14), ("casa_muro", .14), ("predio", .10)]
+    elif z == "interior_centro": t = [("casa_platibanda", .50), ("loja", .42), ("sobrado", .06), ("terreno_baldio", .02)]
+    elif z == "interior": t = [("casa_platibanda", .70), ("casa_muro", .10), ("loja", .06), ("sobrado", .05), ("terreno_baldio", .09)]
+    elif z == "serra_centro": t = [("chale", .40), ("loja", .32), ("pousada", .18), ("casa_platibanda", .10)]
+    elif z == "serra": t = [("chale", .66), ("casa_muro", .14), ("pousada", .10), ("terreno_baldio", .10)]
+    elif z == "motores": t = [("galpao", .40), ("loja", .26), ("sobrado", .14), ("casa_platibanda", .12), ("terreno_baldio", .08)]
+    elif z == "orla_mar": t = [("hotel", .34), ("predio", .26), ("restaurante", .22), ("casa_muro", .10), ("loja", .08)]
+    elif z == "litoral": t = [("casa_muro", .30), ("casa_platibanda", .24), ("pousada", .16), ("sobrado", .16), ("loja", .10), ("terreno_baldio", .04)]
     elif z == "misto": t = [("casa_platibanda", .30), ("sobrado", .24), ("loja", .16), ("galpao", .12), ("casa_muro", .14), ("terreno_baldio", .04)]
     elif z == "popular": t = [("casa_platibanda", .42), ("sobrado", .40), ("loja", .08), ("casa_muro", .06), ("terreno_baldio", .04)]
     else: t = [("casa_muro", .64), ("sobrado", .16), ("casa_platibanda", .10), ("predio", .02), ("loja", .05), ("terreno_baldio", .03)]
     for f, k in t:
         q -= k
         if q <= 0: break
-    u = r.random(); w, d = {"loja": (6 + 6 * u, 16), "predio_centro": (11 + 7 * u, 22), "casa_platibanda": (5.2 + 2.6 * u, 17), "sobrado": (5.5 + 2.5 * u, 15), "predio": (22 + 6 * u, 27), "casa_muro": (8 + 4 * u, 19), "galpao": (14 + 8 * u, 24), "terreno_baldio": (9 + 4 * u, 18)}[f]
+    u = r.random(); w, d = {"loja": (6 + 6 * u, 16), "predio_centro": (11 + 7 * u, 22), "casa_platibanda": (5.2 + 2.6 * u, 17), "sobrado": (5.5 + 2.5 * u, 15), "predio": (22 + 6 * u, 27), "casa_muro": (8 + 4 * u, 19), "galpao": (14 + 8 * u, 24), "terreno_baldio": (9 + 4 * u, 18), "hotel": (24 + 10 * u, 27), "restaurante": (13 + 6 * u, 19), "pousada": (14 + 5 * u, 20), "chale": (9 + 4 * u, 18)}[f]
     kw = {}
-    if f == "predio": kw = dict(n=int((9 if z == "orla" else 5) + 10 * r.random()))
-    if f == "predio_centro": kw = dict(n=int(2 + (10 if np.linalg.norm(p - centro) < 480 else 4) * r.random() ** 1.5), k=com)
+    an = CID.get("andares", 1.0); per = CID.get("perfil", "capital"); com = COMERCIO[per][int(r.random() * len(COMERCIO[per]))] if per in COMERCIO else com
+    if f == "predio": kw = dict(n=int(((9 if z in ("orla", "orla_mar") else 5) + 10 * r.random()) * max(an, .5)))
+    if f == "hotel": kw = dict(n=int(5 + 9 * r.random()), k=HOTEL[int(r.random() * len(HOTEL))])
+    if f == "restaurante": kw = dict(k=REST[int(r.random() * len(REST))])
+    if f == "pousada": kw = dict(k=HOTEL[2 + int(r.random() * 2)])
+    if f == "galpao" and per == "motores": kw = dict(k=AUTO[int(r.random() * len(AUTO))])
+    if f == "predio_centro": kw = dict(n=int(2 + (10 if np.linalg.norm(p - centro) < 480 else 4) * r.random() ** 1.5 * an), k=com)
     if f == "loja": kw = dict(k=com)
     return dict(f=f, w=w, d=d, kw=kw)
 
 
 def ergue(T, S, dados, esc, orig, d, w, prof, r, z):
     f = esc["f"]
-    if f in ("predio", "posto", "concessionaria", "escola", "ferro_velho", "galpao") and (prof < esc["d"] * .7 or w < esc["w"] * .8): esc = dict(f="loja", kw=dict(k=17), d=prof)if not esc.get("esp") else esc; f = esc["f"]
+    if f in ("predio", "hotel", "restaurante", "pousada", "posto", "concessionaria", "escola", "ferro_velho", "galpao") and (prof < esc["d"] * .7 or w < esc["w"] * .8): esc = dict(f="loja", kw=dict(k=17 if CID.get("perfil", "capital") not in COMERCIO else COMERCIO[CID["perfil"]][0]), d=prof)if not esc.get("esp") else esc; f = esc["f"]
     if esc.get("esp") and prof < esc["d"] * .7: dados["sem_lugar"].append(esc["id"])
     o = Obra(w, prof, r); kw = dict(esc.get("kw", {}))
-    if "k" in esc: kw["k"] = esc["k"]
+    if "k" in esc and "k" in globals()[f].__code__.co_varnames[:globals()[f].__code__.co_argcount]: kw["k"] = esc["k"]
     globals()[f](o, **kw); poe(T, S, dados, o, orig, d, esc)
 
 
@@ -326,12 +453,15 @@ def poe(T, S, dados, o, orig, d, esc=None):
         for e0, e1 in zip(b, b[1:] + b[:1]): m.quad((e0[0], e0[1], e0[2] - .7), (e1[0], e1[1], e1[2] - .7), tuple(e1), tuple(e0), C["concreto"], (.78, .77, .73), None, 0, .5)
         S.malha("cidade", m.arrays(), c); T.pol2.append((np.array([W(x0, y0), W(x1, y0), W(x1, y1), W(x0, y1)]), 4 if cam == C["terra"] else 7))
     if esc and esc.get("esp"):
-        e = W(*(o.entrada or (o.w / 2, 3))); dados["lugares"].append(dict(id=esc["id"], tipo=esc["tipo"], nome=LETREIROS[esc["k"]][0], x=round(float(e[0]), 2), y=round(float(e[1]), 2), z=round(float(T.z1(*e)), 2), ang=round(float(np.arctan2(-n[1], -n[0])), 4), w=round(float(o.w), 1), aberto=esc["tipo"] in ("oficina", "posto")))
+        e = W(*(o.entrada or (o.w / 2, 3))); dados["lugares"].append(dict(id=esc["id"], tipo=esc["tipo"], nome=LETREIROS[esc["k"]][0], x=round(float(e[0]), 2), y=round(float(e[1]), 2), z=round(float(T.z1(*e)), 2), ang=round(float(np.arctan2(-n[1], -n[0])), 4), w=round(float(o.w), 1), aberto=esc["tipo"] in ABERTOS, sai=[round(float(v), 2) for v in W(*(o.saida or (o.w / 2, -6)))], larg=round(float(o.w), 1), fundo=round(float(o.d), 1), cidade=CID.get("id", "")))
 
 
 def praca(T, S, dados, I, matriz, r):
     """Praça com piso, canteiros, bancos, coreto e, na principal, a igreja matriz."""
-    c = I.mean(0); e = [(np.linalg.norm(I[(i + 1) % len(I)] - I[i]), i) for i in range(len(I))]; i = max(e)[1]; d = I[(i + 1) % len(I)] - I[i]; d /= np.linalg.norm(d); n = np.array([-d[1], d[0]]); Q = np.stack([(I - c) @ d, (I - c) @ n], 1); x0, y0 = Q.min(0); x1, y1 = Q.max(0); W = lambda x, y: c + d * x + n * y; p = 4.0; m = Malha(); usado = []
+    c = I.mean(0)
+    if not dentro(I, c + 11 * np.stack([np.cos(np.arange(8) * np.pi / 4), np.sin(np.arange(8) * np.pi / 4)], 1)).all():      # quadra torta: usa o ponto mais longe das ruas
+        g = np.stack(np.meshgrid(*[np.arange(I[:, k].min(), I[:, k].max(), 3.0) for k in (0, 1)]), -1).reshape(-1, 2); g = g[dentro(I, g)]; B = np.roll(I, -1, 0) - I; t = np.clip(((g[:, None] - I) * B).sum(-1) / ((B * B).sum(-1) + 1e-9), 0, 1); c = g[np.linalg.norm(g[:, None] - I - t[..., None] * B, axis=-1).min(1).argmax()]
+    e = [(np.linalg.norm(I[(i + 1) % len(I)] - I[i]), i) for i in range(len(I))]; i = max(e)[1]; d = I[(i + 1) % len(I)] - I[i]; d /= np.linalg.norm(d); n = np.array([-d[1], d[0]]); Q = np.stack([(I - c) @ d, (I - c) @ n], 1); x0, y0 = Q.min(0); x1, y1 = Q.max(0); W = lambda x, y: c + d * x + n * y; p = 4.0; m = Malha(); usado = []
     if matriz: o = Obra(17, 26, r); igreja(o); L = o.w; a = W(-L / 2, y1 - 28); poe(T, S, dados, o, a, d); usado.append((-L / 2 - 2, L / 2 + 2, y1 - 30, y1))
     canteiro = lambda x, y: (abs(x) > 6 and abs(y) > 6 and int(np.floor((abs(x) - 6) / 15)) * 15 + 6 + 11.5 > abs(x) and int(np.floor((abs(y) - 6) / 15)) * 15 + 6 + 11.5 > abs(y))
     for a in np.arange(x0, x1, p):

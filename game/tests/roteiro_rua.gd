@@ -19,6 +19,8 @@ func _ready() -> void:
 	print("entrada em %d ms, %s" % [rua.tempo_ms, App.vehicle_id])
 	if o_que == "rua_fps":
 		await _fps()
+	elif o_que == "rua_curva":
+		await _curva()
 	elif o_que == "rua_controle":
 		await _controle()
 	elif o_que == "rua_musica":
@@ -112,6 +114,12 @@ func _controle() -> void:
 	_eixo(2, -0.8); _eixo(3, 0.6); await _tempo(0.6); _eixo(2, 0.0); _eixo(3, 0.0); await _tempo(2.0); _vale(m.cam.olhar.x > 30.0 and m.cam.olhar.y < -8.0, "parado, a câmera fica onde foi deixada (%.0f°, %.0f°)" % [m.cam.olhar.x, m.cam.olhar.y]); _tela("dentro")
 	await _toca(8); _vale(m.cam.olhar == Vector2.ZERO, "apertar o analógico direito centraliza")
 	var l: bool = m.s.lights.low; await _toca(11); _vale(m.s.lights.low != l, "direcional para cima liga o farol")
+	var cm := m.hud.comandos; l = m.s.lights.low; _bot(11, true); await _tempo(0.6); _bot(11, false); await _qd(3); _vale(cm.visible and m.s.lights.low == l, "segurar o direcional para cima abre os comandos e não mexe no farol"); _tela("comandos")
+	await _toca(12); hb = sim.handbrake; var alto: bool = m.s.lights.high; await _toca(0); _vale(m.s.lights.high != alto and sim.handbrake == hb, "A aciona o escolhido e não puxa o freio de mão")
+	var ma := sim.gearbox.selector; await _toca(1); _vale(not cm.visible and not m.parado and sim.gearbox.selector == ma, "B fecha os comandos e não troca marcha"); m.s.lights.high = false
+	await _toca(11); _vale(m.s.lights.low != l or alto != m.s.lights.high, "fechado, o toque rápido volta a ser farol")
+	for k in ["alerta", "limpador", "luz_teto"]:
+		var campo: String = {"alerta": "hazard", "limpador": "wiper", "luz_teto": "dome"}[k]; var era: bool = m.s.lights[campo]; m.aciona(k); _vale(m.s.lights[campo] != era, "comando %s liga" % k); m.aciona(k)
 	await _toca(6); await _qd(4); var f := get_viewport().gui_get_focus_owner(); _vale(m.parado and f is Button and f.text == "Continuar", "Menu abre a pausa com Continuar escolhido"); _tela("pausa")
 	await _toca(0); await _qd(3); _vale(not m.parado and not sim.handbrake or not m.parado, "A continua o jogo")
 	await _toca(4); await _qd(4); _vale(m.parado, "View abre o mapa"); _eixo(2, 1.0); await _tempo(0.4); _eixo(2, 0.0); _tela("mapa"); await _toca(1); await _qd(3); _vale(not m.parado, "B fecha o mapa")
@@ -123,6 +131,34 @@ func _controle() -> void:
 	await _qd(4); _tela("botoes")
 	var g := c.exporta(); c.padrao(); _vale(c.exporta().is_empty() and c.texto("camera") == "RB", "volta ao padrão"); c.importa(JSON.parse_string(JSON.stringify(g))); _vale(c.texto("camera") == "X", "a escolha é guardada no salvamento"); c.padrao()
 	m.hud._fecha(); _eixo(5, 1.0); await _qd(5); c.id = 0; c._conexao(0, false); await _qd(4); _vale(m.parado and not Input.is_action_pressed("acelerar"), "controle desligado no meio: solta o acelerador e pausa"); _tela("caiu"); m.hud._fecha()
+
+
+## Curva de verdade no jogo, com o controle simulado: chega na velocidade, vira o analógico até o fim e mede o que a física e a tela fazem.
+func _curva() -> void:
+	var m: Mundo = rua; var sim := m.s.sim; m.ceu.muda = false; m.ceu.salta(10.0, "limpo"); m.cam.poe("perseguicao")
+	# movimento liso: o avanço desenhado em cada quadro tem de ser velocidade x tempo, mesmo com a física em passos fixos de 2 ms
+	var r := m.mapa.na_faixa(Vector2(5146, 5130), 0.0); await m.viaja(r[0], r[1], r[2]); m.s.select(Gearbox.Sel.D); sim.handbrake = false; sim.set_speed(100 / 3.6); await _qd(20)
+	var q0 := sim.onde(); var p0 := Vector2(sim.mx, sim.my); var com := 0.0; var sem_ele := 0.0; var dt := 0.0
+	for i in 120:
+		await get_tree().process_frame
+		var q1 := sim.onde(); var p1 := Vector2(sim.mx, sim.my); var d := Vector2(sim.vx, sim.vy).length() * dt
+		if i < 3: q0 = q1; p0 = p1; dt = minf(get_process_delta_time(), 0.1); continue
+		com = maxf(com, absf(q1.distance_to(q0) - d)); sem_ele = maxf(sem_ele, absf(p1.distance_to(p0) - d)); q0 = q1; p0 = p1; dt = minf(get_process_delta_time(), 0.1)        # o sinal sai antes do quadro: este tempo só anda no próximo
+	_vale(com < 0.012, "tremor do carro a 100 km/h: %.1f mm por quadro (sem alisar seria %.1f mm)" % [com * 1000, sem_ele * 1000])
+	m.hud.tele.visible = true; print(m.hud.tele.grava())
+	for q in [[60, 1.0], [80, .25], [80, .5], [80, .75], [80, 1.0], [100, 1.0]]:
+		var v := m.mapa.na_faixa(Vector2(5146, 5130), 0.0); await m.viaja(v[0], v[1], v[2]); m.s.select(Gearbox.Sel.D); sim.handbrake = false
+		sim.set_speed(float(q[0]) / 3.6); _eixo(5, .4); await _qd(5); var y0 := sim.yaw; var t := 0.0; var pico := 0.0; var mostra := 0.0; var rola := 0.0; var esc := 0; var n := 0; var t50 := -1.0
+		_eixo(0, float(q[1]))
+		while t < 1.6:
+			await _qd(1); t += get_process_delta_time(); n += 1; esc += int(sim.esc_active); pico = maxf(pico, absf(sim.ay) / 9.81); rola = maxf(rola, absf(rad_to_deg(sim.roll - sim.apoio()[2])))
+			mostra = maxf(mostra, absf(rad_to_deg(wrapf(sim.yaw - m.cam._rumo, -PI, PI))))
+			if t50 < 0.0 and absf(sim.ay) > 5.0: t50 = t
+		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("res://tests/out/curva_%d_%d.png" % [q[0], q[1] * 100])
+		_eixo(0, 0.0); _eixo(5, 0.0)
+		_vale(absf(wrapf(sim.yaw - y0, -PI, PI)) > .12, "%d km/h, analógico %.0f%%: virou %.0f° em 1,6 s, %.2f g, 0,5 g em %.2f s, carroceria %.1f°, carro aparece girado %.1f° na câmera, ESC %d%%, piso %d, pega %.2f, %d quadros" % [q[0], q[1] * 100, rad_to_deg(absf(wrapf(sim.yaw - y0, -PI, PI))), pico, t50, rola, mostra, 100 * esc / n, sim.piso[0], sim.pega, n])
+	print(m.hud.tele.grava()); var f := FileAccess.open(m.hud.tele.nome_csv, FileAccess.READ); var cab := f.get_csv_line(); var l1 := f.get_csv_line()
+	_vale(cab.size() == l1.size() and m.hud.tele._linhas > 200, "CSV da telemetria: %d colunas, %d linhas" % [cab.size(), m.hud.tele._linhas])
 
 
 ## A central com o que toca no notebook. Precisa do tocador de teste aberto (native/src/tocador.cpp); com outro programa tocando, não mexe em nada.
@@ -181,14 +217,33 @@ func _fotos() -> void:
 		var v := m.mapa.na_faixa(Vector2(float(q[1]), float(q[2])), float(q[7]) if q.size() > 7 else 0.0)
 		await m.viaja(v[0], v[1], v[2]); m.cam.poe(q[5]); m.s.sim.set_speed(float(q[6]) / 3.6)
 		if q.size() > 8 and q[8] == "alto": m.s.lights.high = true
-		for i in 110:
+		if q.size() > 8 and q[8].begins_with("sujo"):          # sujo1 poeira, sujo2 barro seco, sujo3 barro molhado
+			var st: Dictionary = m.s.state; st.sujeira = .75; st.barro = [.35, .35, .35, .35] if q[8] == "sujo1" else [.9, .9, 1.0, 1.0]; st.barro_cor = [.200, .092, .048]; st.umido = 1.0 if q[8] == "sujo3" else 0.0; m._lataria()
+		if q.size() > 8 and q[8] == "capo": m.usa()          # o mesmo caminho do botão Y
+		var mano := q.size() > 8 and q[8] in ["freia", "derrapa", "patina", "reto", "atola", "enterra"]; var n := (900 if q[8] == "enterra" else 330) if mano else 110
+		for i in n:
 			var sim := m.s.sim
 			var a := m.mapa.na_faixa(Vector2(sim.mx, sim.my) + Vector2.from_angle(sim.yaw) * (8.0 + absf(sim.vx) * 0.5), sim.yaw)
 			m.piloto = [clampf((float(q[6]) / 3.6 - sim.vx) * .3, 0.0, 1.0), 1.0 if float(q[6]) == 0.0 else 0.0, clampf(wrapf((Vector2(a[0], a[1]) - Vector2(sim.mx, sim.my)).angle() - sim.yaw, -PI, PI) * 0.9, -0.5, 0.5) if absf(sim.vx) > 1.0 else 0.0]
+			if mano and i > 200:                       # manobras, para ver rastro e partícula
+				if q[8] == "freia": m.piloto = [0.0, 1.0, 0.0]; sim.handbrake = true
+				elif q[8] == "derrapa": m.piloto = [.7, 0.0, .8]; sim.handbrake = i < 250
+				elif q[8] == "atola":
+					if i < 215: sim.set_speed(0.0)
+					m.piloto = [1.0, 0.0, 0.0]
+				elif q[8] == "enterra":
+					m.piloto = [1.0, 0.0, 0.0]; sim.tcs_on = false
+				elif q[8] == "patina": m.piloto = [1.0, .35, 0.0]
 			if q.size() > 10: m.cam.olhar = Vector2(float(q[9]), float(q[10]))
 			await get_tree().process_frame
 		m.s.lights.high = false
 		get_viewport().get_texture().get_image().save_png("res://tests/out/rua_%s.png" % q[0]); print("foto ", q[0])
+		if OS.get_cmdline_user_args().has("mede"):
+			var z := m.s.sim
+			for i in 4:
+				var w: Node3D = m.car.wheels[i][0]; var am := z.chao.amostra(m.do_jogo(w.global_position).x, m.do_jogo(w.global_position).y, z.heave)
+				print("roda %d piso %d chao %.3f gz %.3f afunda %.3f heave %.3f fundo_do_pneu %.3f raio %.3f" % [i, z.piso[i], am.x, z.gz[i], z.afunda[i], z.heave, w.global_position.y - m.car._raio, m.car._raio])
+		if q.size() > 8 and q[8] == "capo": m.car.toggle("hood")
 
 
 ## Mede de verdade, com janela: o carro anda sozinho pelo mesmo trecho em cada qualidade e situação. Sem placa de vídeo os números não valem, e o teste avisa.
@@ -297,12 +352,12 @@ func _tempo_vira(p: PistaTeste) -> void:
 func _estragos(p: PistaTeste) -> void:
 	var sim := p.s.sim
 	sim.poe(200.0, -2.4, 0.0)
-	sim.set_speed(22.0); var n0 := p.marcas.multimesh.visible_instance_count
+	sim.set_speed(22.0); var n0: int = p.marcas._fila[0][0].multimesh.visible_instance_count
 	for i in 200:
 		await get_tree().process_frame
 		sim.handbrake = i < 90
 		_quadro(0.0, 0.0, 0.5 if i < 90 else 0.0)
-	ok("freio de mão deixa marca", p.marcas.multimesh.visible_instance_count > n0 + 8, "%d riscos" % (p.marcas.multimesh.visible_instance_count - n0))
+	ok("freio de mão deixa marca", p.marcas._fila[0][0].multimesh.visible_instance_count > n0 + 8, "%d riscos" % (p.marcas._fila[0][0].multimesh.visible_instance_count - n0))
 	sim.batida = 7.0; sim.batida_em = Vector2(1.9, 0.5); sim.batida_dir = Vector2(-1, 0); p.s.state.sujeira = 0.6
 	_quadro(0.0, 0.0, 0.0)
 	var m: ShaderMaterial = p.car.mats.paint
@@ -333,6 +388,12 @@ func _mundo(m: Mundo) -> void:
 		await _vai(m, alvo)
 	if m.lugar.get("tipo", "") == "posto":
 		m.s.sim.fuel_l = 5.0; m.usa(); ok("posto enche o tanque", m.s.sim.fuel_l > 30.0, "%.0f L" % m.s.sim.fuel_l)
+	for l in m.mapa.lugares:
+		if l.tipo == "lava_jato":
+			await m.vai_para(l); rua.set_process(false); m.s.sim.set_speed(0.0); m.lugar = l
+			m.s.state.sujeira = .8; m.s.state.barro = [.9, .9, .9, .9]; m._lataria()
+			var mt: ShaderMaterial = m.car.mats.paint; var sujo: Vector4 = mt.get_shader_parameter("barro"); m.usa(); m._lava(3.0); var meio: float = m.s.state.barro[0]; m._lava(3.1)
+			ok("lava-jato limpa o carro aos poucos", sujo.x > .8 and meio < .3 and meio > .01 and m.s.state.barro.max() == 0.0 and m.s.state.sujeira == 0.0 and mt.get_shader_parameter("barro") == Vector4.ZERO, "%.2f no meio" % meio); break
 	var antes := [m.s.sim.mx, m.s.sim.my]
 	await m.vai_para(m.mapa.lugares[2]); rua.set_process(false)
 	ok("ida direta pelo mapa", m.fluxo.pronto_em(Vector2(m.s.sim.mx, m.s.sim.my), 60.0) and Vector2(m.s.sim.mx - antes[0], m.s.sim.my - antes[1]).length() > 100.0, "%.0f, %.0f" % [m.s.sim.mx, m.s.sim.my])

@@ -12,7 +12,7 @@ vec2 onda(vec2 p, float t) {
 }
 
 void fragment() {
-	float mar = smoothstep(9150.0, 9450.0, mundo.x);
+	float mar = mix(1.0, smoothstep(9150.0, 9450.0, mundo.x), step(0.5, UV2.x));      // UV2 = 1 no rio, 0 no mar
 	float d = -VERTEX.z; float perto = smoothstep(420.0, 20.0, d);
 	vec2 g = onda(mundo.xz * 0.9, TIME * 0.55) * 0.10 * perto + onda(mundo.xz * 0.19, -TIME * 0.22) * mix(0.10, 0.22, mar) * smoothstep(2200.0, 100.0, d);
 	NORMAL = normalize((VIEW_MATRIX * vec4(-g.x, 1.0, -g.y, 0.0)).xyz);

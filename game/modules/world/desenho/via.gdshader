@@ -4,7 +4,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // UV2 = metros até o cruzamento de trás e o da frente. COLOR = meia largura / 32, tipo / 16, uso.
 #include "comum.gdshaderinc"
 uniform sampler2DArray cor : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2DArray relevo : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2DArray solo_cor : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2DArray solo_relevo : repeat_enable, filter_linear_mipmap_anisotropic;
 varying flat float meia;
 varying flat float tipo;
 varying flat float uso;
@@ -26,18 +27,20 @@ float traco(float s, float cheio, float total, float px) {
 }
 
 void fragment() {
-	float cam = tipo == 4.0 ? 21.0 : tipo == 5.0 ? 24.0 : 22.0;
-	vec2 p = (tipo == 6.0 ? mundo.xz : UV) / (tipo == 4.0 ? 2.0 : tipo == 5.0 ? 4.0 : 2.56);
-	vec4 c = texture(cor, vec3(p, cam));
-	vec4 r = texture(relevo, vec3(p, cam));
+	bool asfalto = tipo != 4.0 && tipo != 5.0;
+	float cam = tipo == 4.0 ? 10.0 : tipo == 5.0 ? 4.0 : 0.0;
+	vec2 p = (tipo == 6.0 ? mundo.xz : UV) / (tipo == 4.0 ? 2.0 : tipo == 5.0 ? 2.7 : 2.2);
+	vec4 c = texture(solo_cor, vec3(p, cam));
+	vec4 r = texture(solo_relevo, vec3(p, cam));
 	vec2 w = mundo.xz + mundo_origem.xz;
 	float g = ruido(w * 0.045); float g2 = ruido(w * 0.6);
 	vec3 a = c.rgb * (0.86 + 0.30 * g);
 	float asp = r.b;
 	float lat = UV.x; float s = UV.y; float al = abs(lat);
 	float px = fwidth(lat) + 1e-5; float ps = fwidth(s) + 1e-5;
-	bool asfalto = cam == 22.0;
 	if (asfalto) {
+		float ve = smoothstep(0.35, 0.8, uso * 0.8 + (g - 0.5) * 0.9); vec2 pv = p * 0.73;      // asfalto velho, trincado, onde a pista é mais usada
+		if (ve > 0.01) { a = mix(a, texture(solo_cor, vec3(pv, 1.0)).rgb * (0.86 + 0.30 * g), ve); r = mix(r, texture(solo_relevo, vec3(pv, 1.0)), ve); asp = r.b; }
 		a = mix(a, a * 1.35 + 0.02, 0.5 * uso);                                             // o uso clareia
 		float rem = smoothstep(0.70, 0.72, ruido(floor(w / vec2(3.4, 5.2)) * 7.7)) * uso;     // remendos
 		a = mix(a, a * 0.66, rem * 0.6);
@@ -59,6 +62,9 @@ void fragment() {
 		float b = meia > 6.0 ? meia - 0.45 : meia - 1.45;
 		br = faixa(al - b, 0.14, px);
 		am = mix(faixa(lat, 0.13, px) * traco(s, 4.0, 12.0, ps), faixa(al - 0.13, 0.12, px), cont);
+	} else if (tipo == 9.0) {          // autódromo
+		br = faixa(al - meia + 0.3, 0.16, px);
+		a *= 0.80 - 0.16 * smoothstep(3.6, 1.0, al) * ruido(vec2(s * 0.02, 3.0));
 	} else if (tipo == 7.0) {
 		br = faixa(lat, 0.12, px) * traco(s, 2.0, 5.0, ps) + faixa(al - meia + 0.35, 0.14, px);
 	} else if (tipo == 8.0) {
@@ -93,11 +99,12 @@ void fragment() {
 	vec3 qx = cross(dy, n); vec3 qy = cross(n, dx); vec3 t = qx * ux.x + qy * uy.x; vec3 b = qx * ux.y + qy * uy.y;
 	NORMAL = normalize(n + (t * m.x - b * m.y) * inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-12)));
 	ALBEDO = a; ROUGHNESS = asp; SPECULAR = mix(0.4, 0.6, mundo_molhado);
-	EMISSION = a * postes(mundo, 1.0);
+	float ct = contato(mundo); AO = ct; ALBEDO *= encosta(mundo);
+	EMISSION = a * postes(mundo, 1.0) * ct;
 	if (mundo_molhado > 0.05 && mundo_noite > 0.02) {          // no molhado a luz dos postes escorre pelo asfalto na direção de quem olha
 		vec3 rf = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, normalize(mix(n, NORMAL, 0.5))), 0.0)).xyz;
 		vec3 l = postes(mundo + vec3(rf.x, 0.0, rf.z) * min(7.6 / max(rf.y, 0.04), 90.0), 1.0);
 		float fr = 0.04 + 0.6 * pow(1.0 - clamp(dot(VIEW, n), 0.0, 1.0), 4.0);
-		EMISSION += l * l * fr * mundo_molhado * mix(0.35, 1.0, poca);
+		EMISSION += l * l * fr * mundo_molhado * mix(0.35, 1.0, poca) * ct;
 	}
 }

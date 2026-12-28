@@ -96,7 +96,7 @@ func accumulate(s: VehicleSim, dt: float, gain := 1.0) -> void:
 	_add("transmission", h * _fat(tm / ratings.trans_torque, 11.0, 1.8e-5))
 	for i in 4:
 		_add("brakes", h * s.brake * absf(s.w[i]) * 2.0e-7 * (1.0 + maxf(s.brake_c[i] - 673.0, 0.0) * 0.01))
-		_add("tires", h * absf(s.kappa[i] * s.fx[i]) * absf(s.speed_ms()) * 3.0e-9)
+		_add("tires", h * (absf(s.kappa[i] * s.fx[i]) + absf(sin(s.alpha[i]) * s.fy[i])) * absf(s.speed_ms()) * 3.0e-9 * (1.0 + maxf(s.pneu_c[i] - 105.0, 0.0) * 0.02))
 
 	# fluidos: vazam por junta e radiador gastos e fervem quando passam da pressão da tampa
 	var leak: float = maxf(wear.radiator - 0.5, 0.0) * 0.004 + maxf(wear.head_gasket - 0.45, 0.0) * 0.006

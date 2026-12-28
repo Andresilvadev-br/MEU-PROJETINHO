@@ -5,8 +5,10 @@ extends Node3D
 ## Nada aqui trava o jogo: abrir o banco e calcular o escapamento acontece fora da thread principal.
 
 const RODAS := ["roda_fl", "roda_fr", "roda_rl", "roda_rr"]
-## liso, bloco, terra, cascalho, água, áspero de cada tipo de piso (ver Chao.PISOS)
-const PISO := {0: [0.05, 0.0, 0.75, 0.05, 0.0, 0.0], 1: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0], 2: [1.0, 0.0, 0.0, 0.04, 0.0, 1.0], 3: [0.35, 1.0, 0.0, 0.05, 0.0, 0.5], 4: [0.1, 0.0, 0.6, 0.7, 0.0, 0.0], 5: [0.9, 0.15, 0.0, 0.0, 0.0, 0.6], 6: [0.0, 0.0, 1.0, 0.25, 0.0, 0.0], 7: [1.0, 0.05, 0.0, 0.0, 0.0, 0.5], 8: [0.1, 0.0, 0.2, 0.1, 1.0, 0.0], 9: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+## liso, bloco, terra, cascalho, água, áspero, lama, areia, mato de cada tipo de piso (ver Chao.PISOS). Medido por tests/som_pisos.gd: nenhum pode soar como o outro.
+const PISO := {0: [0.05, 0.0, 0.35, 0.02, 0.0, 0.0, 0.0, 0.0, 1.0], 1: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 2: [1.0, 0.0, 0.0, 0.04, 0.0, 1.0, 0.0, 0.0, 0.0], 3: [0.35, 1.0, 0.0, 0.05, 0.0, 0.5, 0.0, 0.0, 0.0], 4: [0.1, 0.0, 1.0, 0.16, 0.0, 0.0, 0.0, 0.0, 0.0],
+	5: [0.9, 0.15, 0.0, 0.0, 0.0, 0.6, 0.0, 0.0, 0.0], 6: [0.0, 0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], 7: [1.0, 0.05, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0], 8: [0.1, 0.0, 0.1, 0.0, 1.0, 0.0, 0.1, 0.0, 0.0], 9: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+	10: [0.0, 0.0, 0.12, 0.0, 0.10, 0.0, 1.0, 0.0, 0.0], 11: [0.05, 0.0, 0.2, 1.2, 0.0, 0.0, 0.0, 0.0, 0.0]}
 const CAMADAS := {"escape": ["escape", 0], "admissao": ["cofre", 1], "combustao": ["cofre", 2], "mecanica": ["cofre", 3], "turbo": ["cofre", 4], "alivio": ["cofre", 5], "partida": ["cofre", 6], "ventoinha": ["cofre", 7], "cambio": ["cambio", 0],
 	"rolagem": ["rodas", 0], "deslize": ["rodas", 1], "piso_solto": ["rodas", 2], "freio": ["rodas", 3], "suspensao": ["rodas", 4], "vento": ["vento", 5], "vibracao": ["vento", 6], "chuva": ["vento", 7]}
 
@@ -225,6 +227,9 @@ func _rodas(sim: VehicleSim, dt: float, nivel: float) -> void:
 		var r := {}; var t: TireModel = sim.tires[i]; var peso := clampf(sim.fz[i] / t.fz_ref, 0.0, 2.0); var p: Array = PISO[1] if sim.on_dyno or not sim.chao else PISO.get(sim.piso[i], PISO[1])
 		if sim.on_dyno and i >= 2: v = 0.0
 		r.vel = v; r.carga = peso; r.liso = p[0]; r.bloco = p[1]; r.terra = p[2]; r.cascalho = p[3]; r.aspero = p[5]; r.agua = maxf(p[4], (sim.chao.agua if sim.chao and not sim.on_dyno else 0.0) * (1.0 if p[0] > 0.3 else 0.25))
+		# chuva em chão de terra vira barro também no ouvido
+		var enc: float = sim.chao.agua if sim.chao and not sim.on_dyno else 0.0
+		r.lama = maxf(p[6], p[2] * enc * 0.8); r.terra = p[2] * (1.0 - 0.6 * enc); r.areia = p[7]; r.mato = p[8]
 		if peso < 0.05:
 			r.vel = 0.0                                          # roda no ar não faz barulho no chão
 		# pneu: arrastando raspa, de lado canta; cada roda conta pelo peso que leva
@@ -240,12 +245,13 @@ func _rodas(sim: VehicleSim, dt: float, nivel: float) -> void:
 		r.dentro = cabin; r.janela = janela; r.rolo = 1.0 if sim.on_dyno else 0.0; r.nivel = nivel
 		q.append(r)
 		for k in 4: _soma[k] += p[k] * 0.25
+		_soma[2] += (p[6] + p[7] + p[8]) * 0.12
 	var n := 4 if streams.has("roda_rr") else 2 if streams.has("roda_fr") else 1
 	for i in n:
 		var r: Dictionary = q[i]
 		if n < 4:                                                # menos fontes: cada uma fica com a roda que mais fala
 			for j in (range(i * 2, i * 2 + 2) if n == 2 else range(4)):
-				for k in ["desliza", "lado", "bate", "terra", "cascalho", "agua", "freio", "vel"]: r[k] = maxf(r[k], q[j][k])
+				for k in ["desliza", "lado", "bate", "terra", "cascalho", "agua", "lama", "areia", "mato", "freio", "vel"]: r[k] = maxf(r[k], q[j][k])
 			r.nivel = nivel * (1.35 if n == 2 else 1.8)
 		streams[RODAS[i]].call("parametros", r)
 

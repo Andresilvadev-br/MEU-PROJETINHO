@@ -84,11 +84,22 @@ var esc_active := false
 var _tcs_cut := 0.0
 var _acc := 0.0
 var _front_share := 1.0
+var tracao := 0               ## caminhonete 4x4: 0 só atrás, 1 nas quatro com os eixos travados juntos, 2 reduzida
+var _elo := 0.0               ## torque que a caixa de transferência passa de um eixo para o outro
 
 # rua: sem chão definido vale a pista plana de sempre
 var chao: Chao
 var gz: PackedFloat64Array = [0, 0, 0, 0]          ## altura do chão em cada roda
 var piso: PackedInt32Array = [1, 1, 1, 1]
+var afunda: PackedFloat64Array = [0, 0, 0, 0]      ## quanto cada roda está dentro do chão mole, m
+var pneu_c: PackedFloat64Array = [45, 45, 45, 45]      ## temperatura da banda, graus C
+var pneu_gas: PackedFloat64Array = [35, 35, 35, 35]    ## temperatura do ar dentro do pneu
+var _pneu_j := 5200.0         ## calor para esquentar a banda 1 grau
+var barriga := 0.0            ## 0 livre, 1 assoalho deitado no chão: as rodas perdem o peso e o carro atola
+var atolado := false          ## acelera, patina e não sai do lugar
+var _preso := 0.0
+var _solo := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+var _lento_solo := 0
 var batida := 0.0             ## força da última batida em m/s; quem lê zera
 var batida_em := Vector2.ZERO ## onde bateu, no carro: x para a frente, y para a esquerda
 var batida_dir := Vector2.ZERO ## para onde a chapa foi empurrada, no carro
@@ -134,7 +145,8 @@ func configure(resolved: Dictionary) -> void:
 		var fc := Coupling.FrictionClutch.new()
 		fc.capacity = resolved.converter.lockup_capacity_nm
 		coupling = fc
-	_front_share = {"fwd": 1.0, "rwd": 0.0, "awd": 0.55}.get(g.drive, 1.0)
+	tracao = 0
+	_front_share = {"fwd": 1.0, "rwd": 0.0, "awd": 0.55, "4x4": 0.0}.get(g.drive, 1.0)
 	var c: Dictionary = resolved.chassis
 	var a: float = c.wheelbase * (1.0 - c.front_fraction)
 	var b: float = c.wheelbase * c.front_fraction
@@ -147,7 +159,21 @@ func configure(resolved: Dictionary) -> void:
 		t.configure(resolved.tire, c.mass * G * (c.front_fraction if i < 2 else 1.0 - c.front_fraction) * 0.5)
 		tires.append(t)
 		fz[i] = t.fz_ref
+		_pneu_j = 1900.0 * maxf(TireMesh.massas(resolved.tire.width_mm, resolved.tire.aspect, resolved.tire.rim_in)[0], 1.5)
 	set_mode(mode)
+
+
+func tem_4x4() -> bool:
+	return cfg.gearbox.drive == "4x4"
+
+
+## Troca de tração da caminhonete. 4x4 entra andando; a reduzida, como na real, só quase parado. Devolve false quando não deu.
+func poe_tracao(t: int) -> bool:
+	if not tem_4x4() or t == tracao: return tem_4x4()
+	if (t == 2 or tracao == 2) and speed_ms() > 1.4: return false
+	tracao = clampi(t, 0, 2); _front_share = 0.5 if tracao > 0 else 0.0
+	gearbox.final_drive = float(cfg.gearbox.final_drive) * (float(cfg.gearbox.get("low_ratio", 2.5)) if tracao == 2 else 1.0)
+	return true
 
 
 func set_mode(m: String) -> void:
@@ -246,10 +272,13 @@ func step(dt: float) -> void:
 		comp[i] = -h
 		var o := i ^ 1
 		var other := -(heave + pitch * px[o] + roll * py[o] - gz[o])
-		var f: float = ax_s.spring_n_m * comp[i] + ax_s.arb_n_m * (comp[i] - other)
+		var f: float = ax_s.spring_n_m * comp[i] + ax_s.arb_n_m * (comp[i] - other) * 0.5          # a barra torce metade para cada lado; inteiro, contava duas vezes e o carro quase não inclinava
 		f -= (ax_s.damper_bump if hv < 0.0 else ax_s.damper_rebound) * hv
-		if absf(comp[i]) > ax_s.travel_m * 0.5:
-			f += 160000.0 * (comp[i] - signf(comp[i]) * ax_s.travel_m * 0.5) - 5200.0 * minf(hv, 0.0)
+		var bate: float = comp[i] - ax_s.travel_m * 0.35          # batente de borracha: encosta a 70% do curso e endurece aos poucos
+		if bate > 0.0:
+			f += 24000.0 * bate + 1.9e6 * bate * bate - 26000.0 * bate * minf(hv, 0.0)
+		elif comp[i] < -ax_s.travel_m * 0.5:                      # fim do curso para baixo: o amortecedor segura a roda
+			f += 160000.0 * (comp[i] + ax_s.travel_m * 0.5) - 5200.0 * minf(hv, 0.0)
 		# parte da transferência de peso passa pelos braços da suspensão, sem comprimir a mola
 		if fz[i] > 0.0:
 			f += _geo_x * (-1.0 if i < 2 else 1.0)
@@ -281,6 +310,7 @@ func step(dt: float) -> void:
 		esterco[0] -= cede; esterco[1] -= cede
 	var relax: float = _dir.get("relax_m", 0.4)
 	volta_nm = 0.0
+	_elo = clampf(((w[2] + w[3]) - (w[0] + w[1])) * 60.0, -3000.0, 3000.0) if tracao > 0 else 0.0
 	var tot_x := 0.0
 	var tot_y := 0.0
 	var m_yaw := 0.0
@@ -299,6 +329,7 @@ func step(dt: float) -> void:
 		var drive := t_axle * share * 0.5
 		if share > 0.0:
 			drive += _diff_lock(i) * share
+		drive += _elo * (0.5 if front else -0.5)
 		var vlx := roller_v
 		var vly := 0.0
 		var d: float = esterco[i] if front else toe_t
@@ -315,12 +346,14 @@ func step(dt: float) -> void:
 		var arrasto := 1.0
 		if chao and not on_dyno:
 			grip *= chao.aderencia(piso[i]) * lerpf(1.0, _pneu_agua, chao.agua)
-			if piso[i] in [0, 4, 6]: grip *= _pneu_terra
-			arrasto = Chao.PISOS[piso[i]][2]
+			if piso[i] in [0, 4, 6, 10, 11]: grip *= _pneu_terra
+			arrasto = Chao.PISOS[piso[i]][2] if not piso[i] in [6, 10] else 2.0          # nestes, quem segura é o afundamento
 			if chao.agua > 0.6 and absf(vx) > 18.0 and piso[i] in [1, 2, 7, 9]:       # lâmina d'água: pneu largo e rápido sobe nela
 				var sobe := smoothstep(20.0, 46.0, absf(vx) * sqrt(float(cfg.tire.width_mm) / 205.0)) * smoothstep(0.6, 1.0, chao.agua)
 				grip *= 1.0 - clampf(0.42 - (_pneu_agua - 1.0) * 1.1, 0.12, 0.72) * sobe
 				arrasto *= 1.0 + 1.2 * sobe
+		grip *= quente(pneu_c[i])
+		if barriga > 0.0: grip *= 1.0 - .88 * barriga          # assoalho apoiado: sobra pouco peso no pneu
 		var f := t.force(kappa[i], alpha[i], fz[i], grip)
 		f.y *= pega
 		if front:
@@ -362,6 +395,11 @@ func step(dt: float) -> void:
 		ang[i] = fposmod(ang[i] + w[i] * dt, TAU)
 		brake_c[i] += dt * (tb * absf(w[i]) - (6.0 + 1.6 * absf(vlx)) * (brake_c[i] - 298.0)) / ((cfg.brakes.heat_kj_k_front if front else cfg.brakes.heat_kj_k_rear) * 1000.0)
 		p_wheels += f.x * vlx
+		if not on_dyno:
+			# a borracha que escorrega vira calor: metade fica no pneu, metade no chão; a que só rola esquenta por dentro; o vento e o piso esfriam
+			var desliza := absf(f.x * (w[i] * t.radius - vlx)) + absf(f.y * vly)
+			pneu_c[i] += dt * (0.5 * desliza + 0.7 * rr * absf(w[i]) - (6.0 + 2.6 * absf(vlx)) * (pneu_c[i] - engine.t_amb + 273.15) * (1.0 + (2.0 * chao.agua if chao else 0.0))) / _pneu_j
+			pneu_gas[i] += dt * (pneu_c[i] - pneu_gas[i]) / 140.0
 		var bx := f.x * cos(d) - f.y * sin(d)
 		var by := f.x * sin(d) + f.y * cos(d)
 		tot_x += bx
@@ -386,6 +424,11 @@ func step(dt: float) -> void:
 		tot_y = 0.0
 	else:
 		var drag: float = 0.5 * RHO * c.cd * c.area * vx * absf(vx)
+		var segura := 0.0
+		for i in 4: segura += _solo[i].y          # a roda empurra o monte de terra que se forma na frente dela
+		if barriga > 0.0: segura += m * G * .45 * barriga
+		if segura > 0.0:
+			drag += segura * clampf(vx * 25.0, -1.0, 1.0); tot_y -= segura * .8 * clampf(vy * 25.0, -1.0, 1.0)
 		ax = (tot_x - drag) / m
 		ay = tot_y / m - 0.9 * RHO * c.area * vy * absf(vy) / m
 		if chao:                    # o peso puxa ladeira abaixo; no ar não há apoio que o desvie
@@ -415,6 +458,16 @@ func step(dt: float) -> void:
 	roll += roll_v * dt
 	if damage:
 		damage.accumulate(self, dt)
+
+
+## Aderência pela temperatura: borracha de rua trabalha bem de 40 a 105 graus; fria endurece um pouco, quente demais amolece e escorrega.
+static func quente(c: float) -> float:
+	return 1.0 - 0.0022 * maxf(40.0 - c, 0.0) - minf(0.0030 * maxf(c - 105.0, 0.0), 0.25)
+
+
+## Pressão do pneu agora, em kPa: 230 a 25 graus, e sobe com o ar quente (gás em volume fixo).
+func pressao(i: int) -> float:
+	return (230.0 + 101.3) * (pneu_gas[i] + 273.15) / 298.15 - 101.3
 
 
 ## Embreagem de disco, no manual e nos câmbios de dupla embreagem. Arranca patinando pelo giro do motor, abre antes de o motor morrer
@@ -459,6 +512,7 @@ func _pisa(dt: float, gv: PackedFloat64Array) -> void:
 		var z := a.x + float(p[3]) * Chao.ruido(x, y, p[4]) / sqrt(1.0 + bate * bate)
 		# o pneu é redondo: sobe degrau como rampa, não como parede
 		var passo := andou * 0.9 + 0.0004
+		z -= _cava(i, x, y, dt)
 		var nz := clampf(z, gz[i] - 0.05 - passo * 3.0, gz[i] + passo) if absf(z - gz[i]) < 0.6 else z
 		gv[i] = clampf((nz - gz[i]) / dt, -12.0, 12.0)
 		gz[i] = nz
@@ -467,6 +521,33 @@ func _pisa(dt: float, gv: PackedFloat64Array) -> void:
 	no_ar = no_ar + dt if ar else 0.0
 	var l: float = px[0] - px[2]
 	_rampa = Vector2((gz[0] + gz[1] - gz[2] - gz[3]) * 0.5 / l, ((gz[0] - gz[1]) / (py[0] - py[1]) + (gz[2] - gz[3]) / (py[2] - py[3])) * 0.5)
+
+
+## Afundamento da roda. Andando, ela procura a fundura que aquele chão aguenta; patinando, joga terra para trás e cava; o assoalho é o fim da linha.
+func _cava(i: int, x: float, y: float, dt: float) -> float:
+	if not Solo.TIPO.has(piso[i]):
+		if afunda[i] > 0.0: afunda[i] = maxf(afunda[i] - (absf(vx) * .25 + .02) * dt, 0.0)
+		_solo[i] = Vector2.ZERO
+	else:
+		var larg: float = cfg.tire.width_mm * .001; var raio: float = tires[i].radius
+		if (_lento_solo + i * 5) % 20 == 0:
+			var t: Array = Solo.TIPO[piso[i]]; var r := Solo.roda(piso[i], chao.agua, fz[i], larg, raio * 2.0, Solo.mancha(x, y, float(t[6]) * (chao.agua if piso[i] in [0, 4] else 1.0)))
+			# a roda de trás passa no trilho já apertado; enterrada além do ponto, cada centímetro custa mais
+			var trilho := .55 if (i >= 2) == (vx > 0.0) and absf(steer) < .5 else 1.0
+			var fundo := maxf(afunda[i] / maxf(r.x, .004), .3)
+			_solo[i] = Vector2(r.x * lerpf(1.0, .75, 1.0 - trilho), minf(r.y * trilho * pow(fundo, 1.5), fz[i] * .75))
+		var alvo: float = _solo[i].x; var v := absf(vx) + absf(vy); var gira := absf(w[i]) * raio - v
+		afunda[i] += (alvo - afunda[i]) * (1.0 - exp(-v * dt / .45))
+		if v < .3: afunda[i] = maxf(afunda[i], minf(alvo, afunda[i] + .03 * dt))          # parado também assenta, devagar
+		if gira > .6 and alvo > .012: afunda[i] += minf(gira, 14.0) * minf(alvo, .12) * .045 * dt
+		afunda[i] = minf(afunda[i], raio * 1.05)
+	if i == 3:
+		_lento_solo += 1; var vao: float = float(cfg.chassis.get("vao", .15)) - float(cfg.chassis.get("ride_drop", 0.0)); var meio := maxf(afunda[0] + afunda[1], afunda[2] + afunda[3]) * .5 - .02
+		barriga = smoothstep(vao - .02, vao + .05, meio)
+		var fundo_ := maxf(maxf(afunda[0], afunda[1]), maxf(afunda[2], afunda[3])); var lento := absf(vx) + absf(vy)
+		if fundo_ < .04 or lento > 1.4: _preso = 0.0; atolado = false
+		elif pedal > .2 and lento < .35 and gearbox.gear != 0: _preso += dt; atolado = atolado or _preso > 2.5
+	return afunda[i]
 
 
 ## Plano em que as rodas se apoiam, para quem desenha: [altura sob o centro, subida, inclinação lateral, sobra de cada roda].
@@ -490,11 +571,13 @@ func apoio() -> PackedFloat64Array:
 ## Coloca o carro parado num ponto do mundo, já assentado no chão.
 func poe(x: float, y: float, rumo: float, perto_z := 1.0e6) -> void:
 	mx = x; my = y; yaw = rumo
-	vx = 0.0; vy = 0.0; yaw_rate = 0.0; heave_v = 0.0; pitch_v = 0.0; roll_v = 0.0
-	heave = perto_z
+	vx = 0.0; vy = 0.0; yaw_rate = 0.0; heave_v = 0.0; pitch_v = 0.0; roll_v = 0.0; steer = 0.0; ax = 0.0; ay = 0.0
+	_preso = 0.0; atolado = false; barriga = 0.0
+	heave = chao.nivel(x, y) if perto_z >= 1.0e6 and chao else perto_z
 	var gv: PackedFloat64Array = [0, 0, 0, 0]
 	for i in 4:
 		gz[i] = -1.0e6
+		afunda[i] = 0.0; _solo[i] = Vector2.ZERO
 		w[i] = 0.0
 		_des[i] = 0.0
 	_pisa(DT, gv)
@@ -606,13 +689,14 @@ func _esc(delta: float) -> PackedFloat64Array:
 		return out
 	var l: float = cfg.chassis.wheelbase
 	var ref := vx * delta / (l + 0.0028 * vx * vx)
-	var lim: float = 0.92 * cfg.tire.mu * pega * G / vx
+	# o que o carro pode girar de verdade neste chão e com este pneu; pedir mais que isso fazia o sistema frear em toda curva forte
+	var lim: float = 0.85 * float(cfg.tire.mu) * float(cfg.tire.get("lateral", 1.0)) * float(cfg.tire_grip) * pega * (chao.aderencia(piso[0]) if chao else 1.0) * G / vx
 	ref = clampf(ref, -lim, lim)
 	# O pneu traseiro rende o máximo perto de "bom". Até ali é curva forte, não rodada, e o sistema fica quieto:
 	# se agir antes, freia a roda de fora e o carro parece não querer virar.
 	var bom: float = 1.15 / float(cfg.tire.b_lat)
 	var tras := atan2(vy + yaw_rate * px[2], vx)
-	var solta := absf(tras) - bom * (1.35 if esc_nivel > 1 else 2.3)
+	var solta := absf(tras) - bom * (1.75 if esc_nivel > 1 else 2.4)
 	if handbrake:
 		return out
 	if solta > 0.0:                     # a traseira saiu: freia a dianteira externa e alivia o motor

@@ -144,7 +144,7 @@ func segue(dt: float) -> void:
 		# mola sem quique: suaviza sem ficar para trás em curva longa
 		var w: float = lerpf(13.0, 6.5, float(S.macia)) * lerpf(0.75, 1.15, rapido)
 		var erro := wrapf(rumo - _rumo, -PI, PI)
-		_rumo_v += (erro * w * w - (_rumo_v - sim.yaw_rate * 0.75) * 2.0 * w) * minf(dt, 0.03)
+		_rumo_v += (erro * w * w - (_rumo_v - sim.yaw_rate * lerpf(0.55, 0.12, float(S.macia))) * 2.0 * w) * minf(dt, 0.03)
 		_rumo = wrapf(_rumo + _rumo_v * minf(dt, 0.03), -PI, PI)
 		if absf(erro) > 1.2 or v < 0.5:
 			_rumo = lerp_angle(_rumo, rumo, 1.0 - exp(-dt * 5.0)); _rumo_v = 0.0

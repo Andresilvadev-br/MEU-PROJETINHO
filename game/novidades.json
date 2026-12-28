@@ -1,5 +1,20 @@
 [
  {
+  "versao": "0.2.7",
+  "data": "2026-12-28",
+  "itens": [
+   "Direção refeita: a força da curva acompanha o analógico aos poucos, e o controle de estabilidade não freia mais em curva comum",
+   "O carro não treme mais na tela em velocidade, e a carroceria inclina de verdade nas curvas, cada carro do seu jeito",
+   "Região nova: seis cidades, serra, litoral, túneis, viadutos, autódromo, trilhas, açudes e povoados",
+   "Terra, areia e lama de verdade: a roda afunda, o carro suja, pode atolar, e a lama muda a cada chuva",
+   "Cada piso tem o próprio som: asfalto, paralelepípedo, terra, cascalho, lama, areia, mato e água",
+   "Carro e cenário recebem a mesma luz: reflexo do lugar, sombra no chão e faróis próprios de cada carro",
+   "Menu de comandos do carro: segure o direcional para cima (ou F2) para farol, buzina, setas e mais. Capô no botão Y ou na tecla C",
+   "Telemetria: F4 mostra o que cada pneu está fazendo e F5 grava. Pneus com temperatura e pressão",
+   "Lava-jato limpa o carro aos poucos"
+  ]
+ },
+ {
   "versao": "0.2.6",
   "data": "2026-12-28",
   "itens": [

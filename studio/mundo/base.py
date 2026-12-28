@@ -46,7 +46,14 @@ def fbm(x, y, onda, oitavas, s, ganho=0.5):
     return out
 
 
+@njit(parallel=True, cache=True)
+def _suave(a, b, x, o):
+    k = 1.0 / (b - a)
+    for i in prange(x.size): t = min(max((x[i] - a) * k, 0.0), 1.0); o[i] = t * t * (3 - 2 * t)
+
+
 def suave(a, b, x):
+    if isinstance(x, np.ndarray) and x.size > 200000 and np.isscalar(a) and np.isscalar(b) and x.dtype in (np.float32, np.float64): x = np.ascontiguousarray(x); o = np.empty(x.shape, x.dtype); _suave(float(a), float(b), x.ravel(), o.ravel()); return o
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
@@ -56,14 +63,29 @@ def rng(*k):
 
 
 # ---------- pintura nas grades globais
-@njit(cache=True)
 def fita(best, zz, seg, alcance, passo):
+    (_fita if best.size > 400000 and seg.shape[0] * (alcance / passo) ** 2 > 20000 else _fita1)(best, zz, np.ascontiguousarray(seg), float(alcance), float(passo))
+
+
+@njit(parallel=True, cache=True)
+def _fita(best, zz, seg, alcance, passo):
+    """A mesma conta em faixas de linhas, uma por núcleo."""
+    ny = best.shape[0]; n = 48
+    for f in prange(n): _faixa(best, zz, seg, alcance, passo, ny * f // n, ny * (f + 1) // n)
+
+
+@njit(cache=True)
+def _fita1(best, zz, seg, alcance, passo): _faixa(best, zz, seg, alcance, passo, 0, best.shape[0])
+
+
+@njit(cache=True)
+def _faixa(best, zz, seg, alcance, passo, l0, l1):
     """Para cada ponto perto da linha: menor distância e cota da linha ali. seg = [ax, ay, az, bx, by, bz]."""
     ny, nx = best.shape
     for k in range(seg.shape[0]):
         ax, ay, az, bx, by, bz = seg[k]; dx = bx - ax; dy = by - ay; l2 = dx * dx + dy * dy + 1e-9
         i0 = max(int((min(ax, bx) - alcance) / passo), 0); i1 = min(int((max(ax, bx) + alcance) / passo) + 2, nx)
-        j0 = max(int((min(ay, by) - alcance) / passo), 0); j1 = min(int((max(ay, by) + alcance) / passo) + 2, ny)
+        j0 = max(int((min(ay, by) - alcance) / passo), 0, l0); j1 = min(int((max(ay, by) + alcance) / passo) + 2, ny, l1)
         for j in range(j0, j1):
             for i in range(i0, i1):
                 px = i * passo - ax; py = j * passo - ay; t = min(max((px * dx + py * dy) / l2, 0.0), 1.0)
@@ -91,13 +113,19 @@ def poligono(grade, px, py, v, passo, meio, so=-1):
                     grade[j, i] = v
 
 
+@njit(cache=True)
+def _dentro(a, p, r):
+    n = len(a)
+    for k in range(len(p)):
+        x = p[k, 0]; y = p[k, 1]; q = False; j = n - 1
+        for i in range(n):
+            if (a[j, 1] > y) != (a[i, 1] > y) and x < a[j, 0] + (y - a[j, 1]) / (a[i, 1] - a[j, 1]) * (a[i, 0] - a[j, 0]): q = not q
+            j = i
+        r[k] = q
+
+
 def dentro(poly, pts):
-    x, y = pts[:, 0], pts[:, 1]; r = np.zeros(len(pts), bool); a = np.asarray(poly); b = np.roll(a, -1, 0)
-    for (x0, y0), (x1, y1) in zip(a, b):
-        c = (y0 > y) != (y1 > y)
-        if c.any():
-            r[c] ^= x[c] < x0 + (y[c] - y0) / (y1 - y0) * (x1 - x0)
-    return r
+    p = np.asarray(pts, np.float64); r = np.zeros(len(p), bool); _dentro(np.ascontiguousarray(poly, np.float64), np.ascontiguousarray(p), r); return r
 
 
 # ---------- malhas

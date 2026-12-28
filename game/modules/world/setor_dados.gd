@@ -7,6 +7,7 @@ static var mats := {}               ## material compartilhado por grupo
 static var pecas := {}              ## tipo -> {v: [perto, longe, sombra], lod: {0: Mesh, 1: Mesh}}
 static var grades := []             ## malhas de terreno por nível, com saia nas bordas
 static var ter_shader: Shader
+static var solo := []               ## superfícies do chão em 1024: cor e relevo
 
 
 static func le(caminho: String) -> Dictionary:
@@ -44,12 +45,14 @@ static func prepara() -> void:
 		return
 	var cor: Texture = load(PASTA + "texturas/cor.png")
 	var rel: Texture = load(PASTA + "texturas/relevo.png")
-	for g in ["cidade", "via", "fios", "agua", "folhas"]:
+	solo = [load(PASTA + "texturas/solo_cor.png"), load(PASTA + "texturas/solo_relevo.png")]
+	for g in ["cidade", "via", "tunel", "fios", "agua", "folhas"]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://modules/world/desenho/%s.gdshader" % g)
 		m.set_shader_parameter("cor", cor)
 		m.set_shader_parameter("relevo", rel)
 		mats[g] = m
+	mats.via.set_shader_parameter("solo_cor", solo[0]); mats.via.set_shader_parameter("solo_relevo", solo[1])
 	mats.longe = mats.cidade
 	mats.folhas.set_shader_parameter("atlas", load(PASTA + "texturas/folhas.png"))
 	ter_shader = load("res://modules/world/desenho/terreno.gdshader")
@@ -137,7 +140,7 @@ static func perto(s: Vector2i) -> Dictionary:
 	for i in nq:
 		var z := h0 + bruto.decode_u16(i * 2) * he
 		h[i] = z
-		hv[i] = z - af[i] * 0.01
+		hv[i] = z - af[i] * 0.01 if af[i] < 255 else z - 1000.0       # boca de túnel: o desenho abre um furo
 		lo = minf(lo, z); hi = maxf(hi, z)
 	var ob: PackedFloat32Array = b.ob.to_float32_array() if b.has("ob") else PackedFloat32Array()
 	var out := {"h": h, "p": b.piso, "d": b.d.to_float32_array() if b.has("d") else PackedFloat32Array(), "o": ob, "grade": Chao.grade_de(ob),
@@ -146,16 +149,18 @@ static func perto(s: Vector2i) -> Dictionary:
 	var tm := ShaderMaterial.new()
 	tm.shader = ter_shader
 	tm.set_shader_parameter("altura", ImageTexture.create_from_image(Image.create_from_data(Chao.N, Chao.N, false, Image.FORMAT_RF, hv.to_byte_array())))
+	if b.piso.has(10): tm.set_shader_parameter("mole", ImageTexture.create_from_image(_brejo(b.piso)))
 	tm.set_shader_parameter("cobertura", ImageTexture.create_from_image(Image.create_from_data(Chao.N, Chao.N, false, Image.FORMAT_RGBA8, b.cob)))
-	tm.set_shader_parameter("cor", mats.cidade.get_shader_parameter("cor"))
-	tm.set_shader_parameter("relevo", mats.cidade.get_shader_parameter("relevo"))
+	tm.set_shader_parameter("solo_cor", solo[0])
+	tm.set_shader_parameter("solo_relevo", solo[1])
 	var t := _no(grades[0], tm, false)
 	t.custom_aabb = AABB(Vector3(0, lo - 4.0, -256), Vector3(256, hi - lo + 5.0, 256))
 	raiz.add_child(t)
 	out.terreno = t
-	for g in ["cidade", "via", "fios", "agua"]:
+	out.piso_tx = ImageTexture.create_from_image(Image.create_from_data(256, 256, false, Image.FORMAT_R8, b.piso))
+	for g in ["cidade", "via", "tunel", "fios", "agua"]:
 		if c.m.has(g):
-			var i := _no(malha(b, g), mats[g], g == "cidade")
+			var i := _no(malha(b, g), mats[g], g == "cidade" or g == "tunel")
 			if g == "fios":
 				i.visibility_range_end = 330.0
 			raiz.add_child(i)
@@ -222,3 +227,12 @@ static func longe(s: Vector2i) -> Dictionary:
 	for k in c.i:
 		raiz.add_child(_multi(k.get_slice("@", 0), 1, c.b["i." + k].to_float32_array(), int(c.i[k])))
 	return {"no": raiz}
+
+
+## Onde o piso é lama, na mesma grade da cobertura.
+static func _brejo(p: PackedByteArray) -> Image:
+	var o := PackedByteArray(); o.resize(Chao.N * Chao.N); var k := float(Chao.NS) / (Chao.N - 1)
+	for y in Chao.N:
+		for x in Chao.N:
+			if p[mini(int(y * k), Chao.NS - 1) * Chao.NS + mini(int(x * k), Chao.NS - 1)] == 10: o[y * Chao.N + x] = 255
+	return Image.create_from_data(Chao.N, Chao.N, false, Image.FORMAT_R8, o)

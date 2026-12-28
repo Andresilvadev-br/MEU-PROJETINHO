@@ -25,10 +25,11 @@ var _macro := []
 var _mascara: Image
 var _mascara_tx: ImageTexture
 var _macro_mat: ShaderMaterial
-var _mar: MeshInstance3D
+var _mar := []
 var _t := 0.0
 var _saindo := false
 var _luzes := []
+var campo := Campo.new()
 
 
 func prepara(q := "alto") -> void:
@@ -41,11 +42,15 @@ func prepara(q := "alto") -> void:
 	chao.macro_passo = m.passo
 	qualidade(q)
 	_terreno_longe(m)
+	add_child(campo)
+	campo.prepara(self, q)
 
 
 func qualidade(q: String) -> void:
 	raio_perto = RAIOS[q][0]
 	raio_longe = RAIOS[q][1]
+	if campo.fluxo:
+		campo.qualidade(q)
 
 
 func para_jogo(x: float, y: float, z: float) -> Vector3:
@@ -74,13 +79,14 @@ func _terreno_longe(m: Dictionary) -> void:
 			i.set_meta("canto", Vector2(tx, ty) * 2048.0)
 			add_child(i)
 			_macro.append(i)
-	_mar = MeshInstance3D.new()
-	var p := PlaneMesh.new(); p.size = Vector2(9000, 24000)
-	_mar.mesh = p
-	_mar.material_override = SetorDados.mats.agua
-	_mar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_mar.set_meta("canto", Vector2(9000 + 4500, 5120))
-	add_child(_mar)
+	for q: Rect2 in [Rect2(9000, -9000, 9000, 24000), Rect2(3400, -9000, 5600, 11200)]:      # mar a leste e a enseada do sul
+		var i := MeshInstance3D.new()
+		var p := PlaneMesh.new(); p.size = q.size
+		i.mesh = p
+		i.material_override = SetorDados.mats.agua
+		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		i.set_meta("canto", q.get_center())
+		add_child(i); _mar.append(i)
 	_monta_luzes()
 	_reposiciona()
 
@@ -110,7 +116,7 @@ func _reposiciona() -> void:
 	RenderingServer.global_shader_parameter_set("mundo_origem", desloc)
 	if _brilho:
 		_brilho.position = -desloc
-	for i in _macro + [_mar]:
+	for i in _macro + _mar:
 		var c: Vector2 = i.get_meta("canto")
 		i.position = para_jogo(c.x, c.y, 0.0)
 	for s in perto:
@@ -118,6 +124,7 @@ func _reposiciona() -> void:
 	for s in longe:
 		if longe[s]:
 			longe[s].position = _lugar(s)
+	campo.reposiciona()
 
 
 func _lugar(s: Vector2i) -> Vector3:
@@ -146,6 +153,7 @@ func atualiza(dt: float, p: Vector2, vel: Vector2) -> void:
 	if _t <= 0.0:
 		_t = 0.12
 		_planeja(p, vel)
+		campo.atualiza(p)
 	medidas.pior_us = maxi(medidas.pior_us, Time.get_ticks_usec() - t0)
 
 

@@ -22,6 +22,8 @@ var _avisos := VBoxContainer.new()
 var _painel: Control
 var _tela: TelaMenu
 var _da_pausa := false
+var comandos := ComandosRua.new()
+var tele := Telemetria.new()
 var _cortina: ColorRect
 var _t := 0.0
 
@@ -49,6 +51,8 @@ func setup(rua: Rua) -> void:
 		var bo := Panel.new(); var bs := Style.box(Color.TRANSPARENT, 16, 2, Color("ffffff30")); bs.draw_center = false; bo.add_theme_stylebox_override("panel", bs); bo.mouse_filter = Control.MOUSE_FILTER_IGNORE; bo.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); bo.offset_left = 28; bo.offset_right = 338; bo.offset_top = -268; bo.offset_bottom = -28; root.add_child(bo)
 	_dica = Style.label("", 21, Style.TXT, 600); _dica.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); _dica.grow_horizontal = Control.GROW_DIRECTION_BOTH; _dica.offset_top = -104; _dica.offset_bottom = -52; _dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; var ds := Style.margem(Style.box(Color("0a0d10d8"), 12, 0, Style.GREEN), 24, 10); ds.border_width_bottom = 3; _dica.add_theme_stylebox_override("normal", ds); _dica.visible = false; root.add_child(_dica)
 	_avisos.set_anchors_preset(Control.PRESET_CENTER_TOP); _avisos.grow_horizontal = Control.GROW_DIRECTION_BOTH; _avisos.offset_top = 36; _avisos.custom_minimum_size.x = 460; _avisos.add_theme_constant_override("separation", 8); _avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(_avisos)
+	root.add_child(tele); tele.setup(r)
+	root.add_child(comandos); comandos.setup(r)
 	_cortina = ColorRect.new(); _cortina.color = Style.BG; _cortina.set_anchors_preset(Control.PRESET_FULL_RECT); _cortina.visible = false; root.add_child(_cortina)
 
 
@@ -80,6 +84,8 @@ func atualiza(dt: float) -> void:
 	_rel.vel = App.num(t.speed); _rel.marcha = t.gear; _rel.rpm = t.rpm; _rel.faixa = r.s.resolved.engine.redline_rpm; _rel.corte = r.s.resolved.engine.cut_rpm
 	_rel.tanque = clampf(t.fuel / float(r.s.pkg.value("fuel.tank_l", 50.0)), 0.0, 1.0); _rel.agua = t.coolant; _rel.modo = {"eco": "ECO", "normal": "", "sport": "SPORT"}[r.s.sim.mode]; _rel.queue_redraw()
 	var l := []
+	if r.s.sim.atolado: l.append(["ATOLADO", Style.RED])
+	if r.s.sim.tracao > 0: l.append([["", "4x4", "4x4 REDUZIDA"][r.s.sim.tracao], Style.GREEN])
 	if r.s.sim.handbrake: l.append(["FREIO DE MÃO", Style.RED])
 	if not r.s.sim.engine.running: l.append(["MOTOR DESLIGADO", Style.YELLOW])
 	if t.fuel < 5.0: l.append(["RESERVA", Style.YELLOW])
@@ -196,7 +202,7 @@ func abre_mapa() -> void:
 	var ir := func(d: Dictionary) -> void: w.marca(d); m.queue_redraw()
 	var lista := func(eu: Callable, tipo: String) -> void:
 		var c := p.novo("Mapa", "Escolha um lugar ou clique num ponto. Em cinza, os que ainda vão abrir.", p.corpo != null); c.cartao()
-		c.escolha([["", "Todos"], ["oficina", "Oficina"], ["posto", "Postos"]], tipo, func(v): eu.call_deferred(eu, v))
+		c.escolha([["", "Todos"], ["oficina", "Oficina"], ["posto", "Postos"], ["lava_jato", "Lava-jato"]], tipo, func(v): eu.call_deferred(eu, v))
 		for l in w.mapa.lugares:
 			if tipo != "" and l.tipo != tipo: continue
 			var b := Style.discreto(l.nome, func(): ir.call(l); m.vai(Vector2(l.x, l.y))); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.clip_text = true; b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; b.icon = Style.icone({"oficina": "pecas", "posto": "tanque"}.get(l.tipo, "mundo"), 20); c.poe(b)

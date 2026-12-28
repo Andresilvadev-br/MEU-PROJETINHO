@@ -41,7 +41,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	App.cortina.some()
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--roteiro="):
+		if a.begins_with("--roteiro=rua") and a != "--roteiro=rua_oficina":          # no executável final não dá para abrir a cena direto
+			_mundo()
+		elif a.begins_with("--roteiro="):
 			var r: Node = load("res://tests/playthrough.gd").new(); r.set("main", self); r.set("what", a.get_slice("=", 1)); add_child(r)
 
 

@@ -16,7 +16,7 @@ void vertex() {
 	float fora = max(max(-pos.x, -pos.y), max(pos.y - tamanho, 0.0));
 	float h = hh(pos);
 	NORMAL = normalize(vec3(hh(pos - vec2(16.0, 0.0)) - hh(pos + vec2(16.0, 0.0)), 32.0, hh(pos + vec2(0.0, 16.0)) - hh(pos - vec2(0.0, 16.0))));
-	h += smoothstep(0.0, 1500.0, fora) * 40.0 * sin(pos.x * 0.0021 + 1.0) * cos(pos.y * 0.0017);
+	h += step(0.0, h) * smoothstep(0.0, 1500.0, fora) * 40.0 * sin(pos.x * 0.0021 + 1.0) * cos(pos.y * 0.0017);
 	h = pos.x > tamanho ? -20.0 : h;
 	VERTEX = vec3(VERTEX.x * 16.0, h - 0.35 + VERTEX.y * 40.0, -VERTEX.z * 16.0);
 }

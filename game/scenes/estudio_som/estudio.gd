@@ -128,8 +128,8 @@ func _process(dt: float) -> void:
 	r.streams.cambio.call("parametros", {"vel": vel, "eng_hz": ent * float(tr.entrada), "dif_hz": vel / 2.0 * float(tr.final), "cvt_hz": ent * TAU * .045 / (float(tr.correia_mm) * .001) if float(tr.correia_mm) > 0.0 else 0.0, "eng_carga": p.carga, "cabine": dentro, "janela": est.janela, "nivel": float(nv.get("cambio", 1.0))})
 	var s: Array = SoundRig.PISO[est.piso]
 	for i in 4:
-		if r.streams.has(SoundRig.RODAS[i]): r.streams[SoundRig.RODAS[i]].call("parametros", {"vel": vel, "carga": 1.0, "liso": s[0], "bloco": s[1], "terra": s[2], "cascalho": s[3], "agua": maxf(s[4], minf(est.chuva * 1.5, 1.0)), "aspero": s[5], "desliza": est.desliza, "lado": est.lado, "dentro": dentro, "janela": est.janela, "nivel": float(nv.get("rodas", 1.0))})
-	r.streams.vento.call("parametros", {"vel": vel, "dentro": dentro, "janela": est.janela, "chuva": est.chuva, "liso": s[0], "bloco": s[1], "terra": s[2], "cascalho": s[3], "nivel": float(nv.get("vento", 1.0))})
+		if r.streams.has(SoundRig.RODAS[i]): r.streams[SoundRig.RODAS[i]].call("parametros", {"vel": vel, "carga": 1.0, "liso": s[0], "bloco": s[1], "terra": s[2], "lama": s[6], "areia": s[7], "mato": s[8], "cascalho": s[3], "agua": maxf(s[4], minf(est.chuva * 1.5, 1.0)), "aspero": s[5], "desliza": est.desliza, "lado": est.lado, "dentro": dentro, "janela": est.janela, "nivel": float(nv.get("rodas", 1.0))})
+	r.streams.vento.call("parametros", {"vel": vel, "dentro": dentro, "janela": est.janela, "chuva": est.chuva, "liso": s[0], "bloco": s[1], "terra": s[2], "lama": s[6], "areia": s[7], "mato": s[8], "cascalho": s[3], "nivel": float(nv.get("vento", 1.0))})
 	_cam.position = OUVIDOS[ouvido][1]; _cam.look_at(Vector3(0, .7, 0) if ouvido != "dentro" else Vector3(-.35, 1.1, -3))
 	if sala == "aberto": r.paredes([]); ambiente._aplica(AmbienteSom.SALAS.aberto, dt)
 	else:

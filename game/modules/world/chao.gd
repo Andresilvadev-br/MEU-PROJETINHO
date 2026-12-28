@@ -21,8 +21,10 @@ const PISOS := [
 	[0.90, 0.60, 1.0, 0.0005, 0.9],    # 7 concreto
 	[0.50, 0.40, 14.0, 0.0, 1.0],      # 8 água rasa
 	[0.95, 0.68, 1.1, 0.003, 0.7],     # 9 lombada
+	[0.42, 0.30, 11.0, 0.018, 1.6],    # 10 lama
+	[0.62, 0.52, 2.9, 0.010, 0.35],    # 11 cascalho
 ]
-const NOMES := ["mato", "asfalto", "asfalto gasto", "paralelepípedo", "terra", "calçada", "areia", "concreto", "água", "lombada"]
+const NOMES := ["mato", "asfalto", "asfalto gasto", "paralelepípedo", "terra", "calçada", "areia", "concreto", "água", "lombada", "lama", "cascalho"]
 var setores := {}               ## Vector2i -> dados do setor (ver SetorDados)
 var macro_h := PackedFloat32Array()
 var macro_n := 0
@@ -33,6 +35,22 @@ var agua := 0.0                 ## 0 seco, 1 encharcado
 
 func setor_de(x: float, y: float) -> Vector2i:
 	return Vector2i(floori((x - origem.x) / LADO), floori((y - origem.y) / LADO))
+
+
+## Altura da pista onde há dois andares, tabuleiro de ponte ou piso de túnel. Fora deles, um número alto: vale o que estiver por cima.
+func nivel(x: float, y: float) -> float:
+	var s: Variant = setores.get(Vector2i(floori((x - origem.x) / LADO), floori((y - origem.y) / LADO)))
+	if s == null or (s.d as PackedFloat32Array).is_empty():
+		return 1.0e6
+	var fx := fposmod(x - origem.x, LADO) / LADO * (N - 1); var fy := fposmod(y - origem.y, LADO) / LADO * (N - 1)
+	var z: float = s.d[mini(roundi(fy), N - 1) * N + mini(roundi(fx), N - 1)]
+	return z if z > -500.0 else 1.0e6
+
+
+## Verdadeiro dentro de um túnel: existe piso de baixo e o morro está por cima do carro.
+func em_tunel(x: float, y: float, z: float) -> bool:
+	var n := nivel(x, y)
+	return n < 1.0e5 and absf(n - z) < 3.0 and amostra(x, y, 1.0e6).x > z + 4.0
 
 
 ## Devolve altura, piso. perto_z escolhe entre o tabuleiro da ponte e o que passa embaixo.
@@ -63,8 +81,8 @@ func amostra(x: float, y: float, perto_z: float) -> Vector2:
 		var a := d[k]; var b := d[k + 1]; var c := d[k + N]; var e := d[k + N + 1]
 		if a > -500.0 and b > -500.0 and c > -500.0 and e > -500.0:
 			var zd := (a * (1.0 - tx) + b * tx) * (1.0 - ty) + (c * (1.0 - tx) + e * tx) * ty
-			# dos dois andares vale o mais alto que ainda está ao alcance da roda; assim serve para ponte, viaduto e túnel
-			if (zd < perto_z + 1.2) and (z >= perto_z + 1.2 or zd > z):
+			# dos dois andares vale o mais perto de onde a roda está: serve para ponte, viaduto, túnel e para quem passa por cima do morro
+			if absf(zd - perto_z) < absf(z - perto_z) + 0.3:
 				return Vector2(zd, 1.0)
 	return Vector2(z, piso)
 

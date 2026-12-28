@@ -9,6 +9,7 @@ Requisitos testados: Windows 11, placa de vídeo com Vulkan (RTX 3060 Laptop). O
 
 CRÉDITOS
 Carros, oficina, peças, sons e músicas: criados para o projeto, por programas próprios.
+Superfícies do chão e das paredes: feitas a partir de fotos do Poly Haven (polyhaven.com), licença CC0.
 Motor do jogo: Godot Engine 4.8, licença MIT. Textos completos em LICENCAS_TERCEIROS.txt.
 
 MARCAS

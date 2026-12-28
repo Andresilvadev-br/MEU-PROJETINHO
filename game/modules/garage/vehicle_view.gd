@@ -18,6 +18,12 @@ var goal := {}                 ## nó -> 0..1 pedido
 var wheels := []               ## [direção, giro, pinça, lado]
 const CAMADA_LUZ := 8           ## camada do carro na rua: separa as luzes que são só dele das que não podem entrar nele
 var lamps := []
+var dois_fachos := true        ## Ultra: uma luz por farol; abaixo dele os dois desenhos viram um, no meio
+var sombra_farol := false      ## facho desenhado e sombra; o Baixo fica no cone simples
+var escuro := 1.0              ## 0 sol a pino, 1 noite ou túnel: a luz das lanternas só aparece no chão quando está escuro
+var _farol := {}
+var caixa := AABB()             ## carroceria, no referencial do modelo
+var _rebate: OmniLight3D
 var _atras: OmniLight3D         ## clarão da lanterna, do freio e da ré no chão
 var na_rua := false             ## na rua o farol alcança longe; na oficina não pode estourar a parede
 var lights := {"low": false, "high": false, "drl": false, "tail": false, "brake": false, "reverse": false, "left": false, "right": false, "dome": false, "ambient": 0.0}
@@ -60,6 +66,7 @@ func setup(p: VehiclePackage) -> bool:
 	wheels_root.transform = _root_xf
 	add_child(wheels_root)
 	_build_wheels()
+	_mede()
 	_build_lights()
 	_build_pickers()
 	for h in anim.hinges:
@@ -72,6 +79,49 @@ func setup(p: VehiclePackage) -> bool:
 		if not CASTERS.any(func(c): return String(m.name).begins_with(c)):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return true
+
+
+## Comprimento e largura da carroceria, tirados da malha: a sombra de contato e o clarão de trás valem para qualquer carro.
+func _mede() -> void:
+	var c := AABB(); var tem := false
+	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var xf := m.transform; var q := m.get_parent()
+		while q != model and q is Node3D:
+			xf = q.transform * xf; q = q.get_parent()
+		if String(m.name).begins_with("mirror"): continue
+		var a := xf * m.get_aabb(); c = c.merge(a) if tem else a; tem = true
+	caixa = c
+
+
+var _esm: PackedFloat64Array = [0, 0, 0, 0]
+var _kz := 0.0
+var _pneus := [[], [], [], []]
+
+
+## Quanto o pneu cede com a carga. Rigidez vertical pela fórmula de Rhyne, com largura, perfil, diâmetro e 230 kPa de pressão.
+func _esmaga(i: int, sim: VehicleSim, dt: float) -> float:
+	var alvo := clampf(sim.fz[i] / _kz, 0.0, .05) if _kz > 0.0 else 0.0
+	_esm[i] = lerpf(_esm[i], alvo, 1.0 - exp(-dt * 30.0))
+	for m: MeshInstance3D in _pneus[i]: m.set_instance_shader_parameter("amassa", _esm[i])
+	return _esm[i]
+
+
+## Inclinação e altura que a carroceria ganha por causa dos pneus: [bico, lado, altura], em relação ao carro parado.
+func _esm_corpo(sim: VehicleSim) -> Vector3:
+	if sim.chao == null or sim.on_dyno or _kz <= 0.0: return Vector3.ZERO
+	var d := [0.0, 0.0, 0.0, 0.0]
+	for i in 4: d[i] = _esm[i] - sim.tires[i].fz_ref / _kz
+	return Vector3(-(d[0] + d[1] - d[2] - d[3]) * .5 / (sim.px[0] - sim.px[2]), -(d[0] + d[2] - d[1] - d[3]) * .5 / (sim.py[0] - sim.py[1]), -(d[0] + d[1] + d[2] + d[3]) * .25)
+
+
+## Diz ao chão onde o carro está, para a sombra de contato embaixo dele e nos pneus.
+func pisa(no_ar: float) -> void:
+	var w: Dictionary = anim.wheels; var meio := caixa.get_center()
+	var o := global_transform * (_root_xf * Vector3(meio.x, 0.0, 0.0)); var f := -(global_transform.basis * (_root_xf.basis * Vector3.RIGHT)); var h := Vector2(f.x, f.z).normalized()
+	RenderingServer.global_shader_parameter_set("carro_pos", Vector4(o.x, o.y, o.z, clampf(1.0 - no_ar * 6.0, 0.0, 1.0)))
+	RenderingServer.global_shader_parameter_set("carro_cima", global_transform.basis.y.normalized())
+	RenderingServer.global_shader_parameter_set("carro_eixo", Vector4(h.x, h.y, caixa.size.x * .5, minf(caixa.size.z * .5, float(w.half_track) + .16)))
+	RenderingServer.global_shader_parameter_set("carro_rodas", Vector4(meio.x - float(w.front_x), meio.x - float(w.rear_x), w.half_track, .20))
 
 
 func to_model(p: Array) -> Vector3:
@@ -209,6 +259,9 @@ func set_build(build: Dictionary, resolved: Dictionary) -> void:
 		for n: Node3D in [_tire(t, wp.width), _rim(design, wp)]:
 			n.position.z = -resolved.chassis.get("wheel_shift", 0.0)      # a roda encosta no cubo; o offset diz quanto ela sai
 			wheels[i][1].add_child(n)
+			if n.has_meta("pneu"):
+				_pneus[i] = n.get_children()
+				for m: MeshInstance3D in _pneus[i]: m.set_instance_shader_parameter("alto", float(resolved.tire.rim_in) * .0127 + float(resolved.tire.width_mm) * float(resolved.tire.aspect) * 1e-5)
 		wheels[i][1].add_child(_wheel_part("disc_" + (br if i < 2 else "rear")))
 		wheels[i][2].add_child(_wheel_part("caliper_" + (br if i < 2 else "rear")))
 	_rim_main = design.get("main", "rim_face")
@@ -216,6 +269,7 @@ func set_build(build: Dictionary, resolved: Dictionary) -> void:
 	_rim_drop = resolved.chassis.get("ride_drop", 0.0)
 	var r: float = resolved.tire.rim_in * 0.0127 + resolved.tire.width_mm * resolved.tire.aspect * 1e-5
 	_raio = r
+	var tw: float = resolved.tire.width_mm; _kz = (.00028 * 230.0 * sqrt((1.03 - .004 * float(resolved.tire.aspect)) * tw * r * 2000.0) + 3.45) * 9810.0
 	_cg = to_model([anim.wheels.front_x, 0, 0]).z + resolved.chassis.wheelbase * (1.0 - resolved.chassis.front_fraction)
 	for i in 4:
 		wheels[i][0].position.y = r
@@ -224,6 +278,9 @@ func set_build(build: Dictionary, resolved: Dictionary) -> void:
 
 
 ## "De fábrica" mantém o acabamento do desenho; qualquer outra cor pinta a parte principal da roda.
+	_suja_rodas()
+
+
 func _rim_color() -> void:
 	if custom.is_empty():
 		return
@@ -283,10 +340,12 @@ func set_custom(c: Dictionary) -> void:
 	_mat("caliper").albedo_color = opt_color("caliper")
 	var a: float = pkg.customization.options.tint.values[custom.tint][1]
 	_mat("glass_side").albedo_color.a = a
-	for k in ["light_low", "light_high", "light_drl"]:
-		mats[k].emission = opt_color("headlight")
+	var fabrica: bool = custom.headlight == pkg.customization.defaults.headlight          # de fábrica, a cor é a da lâmpada daquela versão
+	var lampada := Farois.cor(_farol.k) if fabrica else opt_color("headlight")
+	mats.light_low.emission = lampada; mats.light_high.emission = lampada
+	mats.light_drl.emission = Farois.cor(5800.0) if fabrica else lampada
 	for l in lamps:
-		l.light_color = opt_color("headlight")
+		l.light_color = lampada
 	_mat("lens_red").albedo_color = {"original": Color(.13, .006, .010, .78), "fume": Color(.03, .008, .01, .84), "clara": Color(.75, .55, .55, .22)}[custom.taillight]
 	nodes.opt_subwoofer.visible = int(custom.subwoofer) == 1
 	_mat("rail").albedo_color.a = 1.0
@@ -313,8 +372,51 @@ func _paint(m: ShaderMaterial, base: Color, pearl: Color, finish: String) -> voi
 	m.set_shader_parameter("pearl", pearl)
 
 
-## Lataria: amassados [[x, y, z, dx, dy, dz, fundo]...] em coordenadas do carro, e sujeira de 0 a 1.
-func set_lataria(lista: Array, sujeira: float) -> void:
+## O que se suja além da pintura. A camada só é desenhada enquanto houver sujeira.
+const SUJA := ["chrome", "trim_silver", "clad", "black", "gloss_black", "jamb", "skid", "roof_paint", "glass_side", "lens_clear", "lens_red", "lamp_dark", "plate", "rim_face", "rim_pocket", "rim_satin", "rim_barrel", "rim_cap", "rim_silver", "rim_chrome", "rim_matte", "rim_black"]
+const JATO := preload("res://modules/render/sujeira/jato.png")
+const CASCA := preload("res://modules/render/sujeira/casca.png")
+const FORA := ["body", "bumper", "hood", "tailgate", "door", "window", "mirror", "kit", "wing"]
+var _camada: ShaderMaterial
+var _camada_vidro: ShaderMaterial
+var _barro := [0.0, 0.0, 0.0, 0.0]
+
+
+func _suja(sujeira: float, e: Dictionary) -> void:
+	var b: Array = e.get("barro", [0.0, 0.0, 0.0, 0.0]); var c: Array = e.get("barro_cor", [.16, .08, .045])
+	_barro = b
+	if _camada == null:
+		_camada = ShaderMaterial.new(); _camada.shader = preload("res://modules/render/sujeira.gdshader"); _camada_vidro = _camada.duplicate(); _camada_vidro.set_shader_parameter("forca", .55); _camada_vidro.set_shader_parameter("vidro", true)
+		for n: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			var o := Vector3.ZERO; var q: Node = n
+			while q != model and q is Node3D:
+				o += _base.get(String(q.name), Transform3D.IDENTITY).origin; q = q.get_parent()
+			n.set_instance_shader_parameter("origem", o)
+			if FORA.any(func(c): return String(n.name).begins_with(c)): n.set_instance_shader_parameter("roda", 0.0)
+			elif String(n.name) == "structure": n.set_instance_shader_parameter("roda", -.5)          # só a caixa de roda; o resto da estrutura é cabine
+	var w: Dictionary = anim.wheels
+	var alvo := [_camada, _camada_vidro, _mat("rubber")]
+	for k in mats:
+		if mats[k] is ShaderMaterial and (k == "paint" or k == "roof_carbon" or String(k).begins_with("paint@")): alvo.append(mats[k])
+	for m: ShaderMaterial in alvo:
+		m.set_shader_parameter("jato", JATO); m.set_shader_parameter("casca", CASCA); m.set_shader_parameter("dirt", sujeira); m.set_shader_parameter("barro", Vector4(b[0], b[1], b[2], b[3])); m.set_shader_parameter("barro_cor", Vector3(c[0], c[1], c[2]))
+		m.set_shader_parameter("sorte", float(e.get("barro_sorte", 0.0))); m.set_shader_parameter("umido", float(e.get("umido", 0.0))); m.set_shader_parameter("eixos", Vector4(w.front_x, w.rear_x, w.height, w.half_track))
+	_tem_sujeira = sujeira > .03 or float(b.max()) > .03
+	_suja_rodas()
+
+
+var _tem_sujeira := false
+func _suja_rodas() -> void:
+	for k in SUJA:
+		if mats.has(k): mats[k].next_pass = (_camada_vidro if String(k).begins_with("glass") else _camada) if _tem_sujeira else null
+	for i in wheels.size():
+		for m: MeshInstance3D in wheels[i][1].find_children("*", "MeshInstance3D", true, false):
+			m.set_instance_shader_parameter("eh_roda", 1.0); m.set_instance_shader_parameter("roda", float(_barro[i]))
+
+
+## Lataria: amassados [[x, y, z, dx, dy, dz, fundo]...] em coordenadas do carro; sujeira de 0 a 1; e o barro de cada roda (estado do carro).
+func set_lataria(lista: Array, sujeira: float, estado := {}) -> void:
+	_suja(sujeira, estado)
 	var inv := model.transform.affine_inverse()
 	var a := []; var e := []
 	for d in lista.slice(-6):
@@ -322,7 +424,6 @@ func set_lataria(lista: Array, sujeira: float) -> void:
 	for k in mats:
 		var m: Variant = mats[k]
 		if m is ShaderMaterial and (k == "paint" or k == "roof_carbon" or String(k).begins_with("paint@")):
-			m.set_shader_parameter("dirt", sujeira)
 			m.set_shader_parameter("amassos", a.size())
 			if not a.is_empty():
 				m.set_shader_parameter("amasso", a); m.set_shader_parameter("empurra", e)
@@ -337,7 +438,7 @@ func _paint_pieces(p: ShaderMaterial) -> void:
 		if not mats.has(key):
 			mats[key] = p.duplicate()
 		var q: ShaderMaterial = mats[key]
-		for u in ["base", "pearl", "metal", "rough", "coat", "flake", "pearl_amt", "wrap_tex", "stripe", "stripe_col", "dirt", "amassos", "amasso", "empurra"]:
+		for u in ["base", "pearl", "metal", "rough", "coat", "flake", "pearl_amt", "wrap_tex", "stripe", "stripe_col", "dirt", "barro", "barro_cor", "umido", "eixos", "sorte", "amassos", "amasso", "empurra"]:
 			q.set_shader_parameter(u, p.get_shader_parameter(u))
 		var o: Vector3 = _base[String(n.name)].origin
 		var par := n.get_parent()
@@ -364,6 +465,7 @@ func _hide_surface(node: String, mat_name: String, hide: bool) -> void:
 
 
 func _build_lights() -> void:
+	_farol = Farois.ficha(pkg.id)
 	var at: Array = anim.lamps
 	for s in [1.0, -1.0]:
 		var l := SpotLight3D.new()
@@ -375,12 +477,20 @@ func _build_lights() -> void:
 		l.light_energy = 0.0
 		l.visible = false
 		l.shadow_enabled = false
+		l.shadow_caster_mask = 1                        # a própria lataria não tapa o farol
+		l.light_cull_mask = 1; l.light_size = 0.0; l.shadow_bias = .05; l.shadow_normal_bias = 1.0; l.shadow_blur = .6
+		l.distance_fade_enabled = false
+		l.light_color = Farois.cor(_farol.k)
 		model.add_child(l)
 		lamps.append(l)
 	_atras = OmniLight3D.new()
-	_atras.position = Vector3(-float(at[0]) - 0.35, 0.62, 0.0)
+	_atras.position = Vector3(caixa.end.x + 0.30, 0.62, 0.0)          # no modelo a frente é x = 0 e a traseira é o fim da caixa
 	_atras.omni_range = 7.0; _atras.omni_attenuation = 1.4; _atras.visible = false; _atras.light_cull_mask = 1          # clareia o chão, não vaza para dentro da cabine
 	model.add_child(_atras)
+	_rebate = OmniLight3D.new()                       # luz do farol que bate no asfalto e volta na frente do carro
+	_rebate.position = Vector3(-1.1, 0.12, 0.0)
+	_rebate.omni_range = 3.4; _rebate.omni_attenuation = 1.0; _rebate.light_specular = 0.25; _rebate.visible = false; _rebate.light_cull_mask = CAMADA_LUZ
+	model.add_child(_rebate)
 	_dome = OmniLight3D.new()
 	_dome.position = Vector3(anim.dome[0], anim.dome[1], anim.dome[2])
 	_dome.omni_range = 1.9
@@ -397,8 +507,8 @@ func _build_lights() -> void:
 
 
 func apply_lights() -> void:
-	_mat("light_low").emission_energy_multiplier = 9.0 if lights.low else 0.0
-	_mat("light_high").emission_energy_multiplier = 9.0 if lights.high else 0.0
+	_mat("light_low").emission_energy_multiplier = float(_farol.lente) if lights.low else 0.0
+	_mat("light_high").emission_energy_multiplier = float(_farol.lente) if lights.high else 0.0
 	_mat("light_drl").emission_energy_multiplier = 6.0 if lights.drl or lights.low else 0.0
 	_mat("light_tail").emission_energy_multiplier = 3.2 if lights.tail or lights.low else 0.0
 	_mat("light_brake").emission_energy_multiplier = 9.0 if lights.brake else 0.0
@@ -411,20 +521,32 @@ func apply_lights() -> void:
 		mats[k].set_shader_parameter("left", 1.0 if lights.left else 0.0)
 		mats[k].set_shader_parameter("right", 1.0 if lights.right else 0.0)
 	for l in lamps:
-		l.visible = lights.low or lights.high
+		var unico := sombra_farol and not dois_fachos and na_rua
+		l.visible = (lights.low or lights.high) and (not unico or l == lamps[0])
+		l.position.z = 0.0 if unico else float(anim.lamps[2]) * (1.0 if l == lamps[0] else -1.0)
 		if na_rua:
-			l.spot_range = 130.0 if lights.high else 62.0
-			l.spot_angle = 26.0 if lights.high else 36.0
-			l.spot_attenuation = 0.7
-			l.rotation.x = deg_to_rad(-1.2 if lights.high else -4.2)
-			l.light_energy = 44.0 if lights.high else 32.0
+			if sombra_farol:                                   # o desenho do facho só sai com a sombra ligada: exigência da engine
+				l.spot_range = 230.0 if lights.high else 95.0
+				l.spot_angle = Farois.ABERTURA; l.spot_angle_attenuation = .35; l.spot_attenuation = .55
+				l.rotation.x = 0.0
+				l.light_projector = Farois.desenho(_farol, lights.high)
+				l.light_energy = (62.0 if dois_fachos else 118.0) * float(_farol.forca) * (float(_farol.alto) * 1.5 if lights.high else 1.0)
+			else:
+				l.spot_range = 130.0 if lights.high else 62.0
+				l.spot_angle = 26.0 if lights.high else 36.0; l.spot_angle_attenuation = 1.6; l.spot_attenuation = 0.7
+				l.rotation.x = deg_to_rad(-1.2 if lights.high else -4.2)
+				l.light_projector = null
+				l.light_energy = (44.0 if lights.high else 32.0) * float(_farol.forca) * .75
+			l.shadow_enabled = sombra_farol
 		else:
 			l.light_energy = 14.0 if lights.high else 7.0
+	_rebate.visible = na_rua and (lights.low or lights.high) and escuro > .05
+	_rebate.light_color = lamps[0].light_color; _rebate.light_energy = .55 * float(_farol.forca) * escuro
 	_dome.visible = lights.dome
 	var tras: bool = lights.tail or lights.low
 	_atras.visible = na_rua and (tras or lights.brake or lights.reverse)
 	_atras.light_color = Color(1.0, .82, .74) if lights.reverse else Color(1.0, .06, .03)
-	_atras.light_energy = 1.6 if lights.reverse else 2.2 if lights.brake else 0.9
+	_atras.light_energy = (1.6 if lights.reverse else 1.3 if lights.brake else 0.3) * lerpf(.10, 1.0, escuro)
 
 
 # ---------- aberturas e interação
@@ -603,7 +725,7 @@ func sync(sim: VehicleSim, dt: float, vib: float) -> void:
 		_rot(w[0], 1, (steer * ratio * 0.35 if sim.on_dyno else sim.esterco[i]) if i < 2 else 0.0)
 		_rot(w[1], 2, fmod(sim.ang[i], TAU) * w[3])
 		if sim.chao:
-			w[0].position.y = _raio + ap[3 + i]
+			w[0].position.y = _raio + ap[3 + i] - _esmaga(i, sim, dt)
 	var st: Node3D = nodes.steering
 	var ex: Array = nodes.steering.get_meta("extras").axis
 	_put(st, _base.steering * Transform3D(Basis(Vector3(ex[0], ex[2], -ex[1]).normalized(), steer * ratio * sim.cfg.steering.ratio * 0.6), Vector3.ZERO))
@@ -620,7 +742,8 @@ func sync(sim: VehicleSim, dt: float, vib: float) -> void:
 	var amp := vib * 0.0016 + (0.00022 if sim.engine.running else 0.0) * clampf(1.6 - sim.engine.rpm() / 2500.0, 0.25, 1.0)
 	var lift := sin(ph * 0.5) * amp
 	var drop := _rim_drop - float(custom.get("ride_m", 0.0))
-	_put(body, Transform3D(Basis.from_euler(Vector3(sim.pitch - ap[1], 0, -(sim.roll - ap[2]) + sin(ph * 0.5 + 0.7) * amp * 0.9)), Vector3(0, sim.heave - ap[0] - drop + lift, 0)))
+	var ex_ := _esm_corpo(sim)          # o pneu que carrega mais abaixa mais: a carroceria acompanha
+	_put(body, Transform3D(Basis.from_euler(Vector3(sim.pitch - ap[1] + ex_.x, 0, -(sim.roll - ap[2] + ex_.y) + sin(ph * 0.5 + 0.7) * amp * 0.9)), Vector3(0, sim.heave - ap[0] - drop + lift + ex_.z, 0)))
 	# as rodas do dinamômetro ficam apoiadas nos rolos; o motor inclina com o torque
 	var tq := clampf(sim.engine.t_out / float(pkg.value("engine.torque_nm")), -1.0, 1.6)
 	var piv := Vector3(anim.mount[0], anim.mount[1], anim.mount[2])

@@ -2,7 +2,7 @@
 
 *Seu carro. Suas regras. Seu projetinho.*
 
-Simulador automotivo brasileiro em 3D. Tem Mundo Aberto, com cidade e rodovias, Pista de Testes e Laboratório Automotivo com dinamômetro, no teclado ou no controle de videogame. São sete carros completos: Wolks Tairus 200TSI, Wolks Golfe GT 350TSI, Wolks Golfe GT 370TSI, Chevrolê Cruzeiro 1.4T, Ronda Cívico 2.0, Jipe Compasso T270 e Fiati Fastbeque T270.
+Simulador automotivo brasileiro em 3D. Tem Mundo Aberto, com seis cidades, serra, litoral, rodovias e trilhas, Pista de Testes e Laboratório Automotivo com dinamômetro, no teclado ou no controle de videogame. São sete carros completos: Wolks Tairus 200TSI, Wolks Golfe GT 350TSI, Wolks Golfe GT 370TSI, Chevrolê Cruzeiro 1.4T, Ronda Cívico 2.0, Jipe Compasso T270 e Fiati Fastbeque T270.
 
 ## Jogar
 Baixe `MeuProjetinho.zip` na [página de versões](https://github.com/Andresilvadev-br/MEU-PROJETINHO/releases/latest), descompacte em Documentos ou na Área de Trabalho e abra `MeuProjetinho.exe`. Precisa de Windows 10 ou 11 e placa de vídeo com Vulkan. Depois disso, o próprio jogo avisa e se atualiza.

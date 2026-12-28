@@ -213,7 +213,11 @@ func amassa(x: float, y: float, z: float, d: Vector3, fundo: float) -> void:
 
 
 func lava_e_desamassa() -> void:
-	state.lataria = []; state.sujeira = 0.0
+	state.lataria = []; lava()
+
+
+func lava() -> void:
+	state.sujeira = 0.0; state.barro = [0.0, 0.0, 0.0, 0.0]; state.umido = 0.0; state.barro_sorte = randf() * 50.0
 	App.mark_dirty()
 
 
@@ -271,19 +275,26 @@ func _on_pull(r: Dictionary) -> void:
 
 
 # ---------- laço
-func _process(dt: float) -> void:
-	if pkg == null or paused:
-		return
-	dt = minf(dt, 0.1)
-	seconds += dt
+## Passos fixos de 2 ms, seja qual for o FPS. O tempo que sobra vai para a simulação, que desenha o carro no instante exato do quadro.
+func passo_fisica(dt: float) -> void:
 	_acc = minf(_acc + dt, 0.08)
-	sim.dyno_fan = 18.0 if fan else 0.0
-	var t0 := Time.get_ticks_usec()
 	while _acc >= VehicleSim.DT:
 		if sim.on_dyno:
 			dyno.step(VehicleSim.DT)
 		sim.step(VehicleSim.DT)
 		_acc -= VehicleSim.DT
+	sim._acc = _acc
+
+
+
+func _process(dt: float) -> void:
+	if pkg == null or paused:
+		return
+	dt = minf(dt, 0.1)
+	seconds += dt
+	sim.dyno_fan = 18.0 if fan else 0.0
+	var t0 := Time.get_ticks_usec()
+	passo_fisica(dt)
 	if sim.chao:
 		sim.colide()
 	fisica_us = Time.get_ticks_usec() - t0

@@ -115,7 +115,7 @@ func _layers() -> void:
 
 func refresh_custom() -> void:
 	car.set_custom(s.state.custom)
-	car.set_lataria(s.state.get("lataria", []), s.state.get("sujeira", 0.0))
+	car.set_lataria(s.state.get("lataria", []), s.state.get("sujeira", 0.0), s.state)
 	var adj: bool = s.build.suspension == "susp_coil"
 	car.custom.ride_m = float(car.custom.ride) / 1000.0 if adj else 0.0
 

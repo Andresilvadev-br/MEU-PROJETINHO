@@ -75,4 +75,44 @@ def pecas():
     p = Peca(80, 0); m = p.m(0, "cidade"); m.caixa(-.9, .9, -.22, .22, .40, .46, C["madeira"], (.8, .6, .42), "ftedcb"); m.quad((-.9, .22, .52), (.9, .22, .52), (.9, .32, .92), (-.9, .32, .92), C["madeira"], (.8, .6, .42)); m.quad((.9, .26, .52), (-.9, .26, .52), (-.9, .36, .92), (.9, .36, .92), C["madeira"], (.7, .5, .36)); [m.caixa(x - .05, x + .05, -.2, .28, 0, .42, k, (.8, .79, .76), "fted") for x in (-.7, .7)]; P["banco"] = p
     p = Peca(80, 0); m = p.m(0, "cidade"); m.tubo([(0, 0, .45), (0, 0, .98)], np.array([.15, .19]), 10, pt, (.95, .45, .08), 1, True); m.caixa(-.03, .03, -.03, .03, 0, .5, g, (.5, .5, .5), "fted"); P["lixeira"] = p
     p = Peca(120, 0); m = p.m(0, "cidade"); m.caixa(-.26, .26, -.42, .42, 0, 1.55, pt, (.95, .95, .95)); m.caixa(-.27, .27, -.43, .43, 1.2, 1.62, pt, (.08, .10, .12), "ftedc"); m.caixa(-.28, .28, -.44, .44, .55, .72, pt, (.05, .45, .28), "fted"); [m.tubo([(s * .27, .3, 1.1), (s * .42, .32, .7), (s * .40, .36, .35), (s * .30, .38, .9)], .02, 5, pt, (.08, .08, .08)) for s in (1, -1)]; P["bomba"] = p
+    p = Peca(170, 1500); q = np.random.default_rng(21)                          # pinheiro da serra: andares de ramos que afinam até a ponta
+    for lod, (an, rm) in enumerate(((9, 7), (4, 4))):
+        p.m(lod, "cidade").tubo([(0, 0, -.2), (0, 0, 9.4)], np.array([.24, .05]), 7 if lod == 0 else 4, C["madeira"], (.50, .40, .32), 1); m = p.m(lod, "folhas")
+        for i in range(an):
+            h = 1.7 + 7.6 * i / an; L_ = 2.75 * (1 - i / an) ** .8 + .45
+            for j in range(rm): a = j * 2 * np.pi / rm + i * .7 + q.random() * .2; di = np.array([np.cos(a), np.sin(a), -.32]); la = np.array([-di[1], di[0], 0]); carta(m, np.array([0, 0, h]) + di * L_ * .52, di * L_ * .55, la * L_ * (.36 if lod == 0 else .62), "ramo", (.42 + .10 * i / an, .62 + .12 * i / an, .46), [di[0] * .4, di[1] * .4, .85])
+    P["pinheiro"] = p; P["juazeiro"] = copada(1.8, 3.4, 3.1, 5, (.60, .84, .42), n=(84, 12), tronco=.24, chata=.95, semente=31); P["embauba"] = copada(8.2, 1.9, 1.7, 5, (.92, 1.06, .80), n=(34, 7), tronco=.13, chata=.7, semente=32)
+    p = Peca(150, 0); m = p.m(0, "folhas"); q = np.random.default_rng(33); p.m(0, "cidade").tubo([(0, 0, -.2), (0, 0, 1.3), (.05, 0, 2.5)], np.array([.17, .14, .09]), 7, C["pintado"], (.52, .60, .34))      # bananeira
+    for i in range(9):
+        a = i * 2.4; ds = np.array([np.cos(a), np.sin(a), 0]); la = np.array([-ds[1], ds[0], 0]); L_ = 1.9 + .5 * q.random(); e = .85 + .3 * q.random(); s_ = np.linspace(0, 1, 5); z = 2.4 + 1.25 * np.sin(s_ * 2.5) * (1.1 - .1 * i) - .55 * s_ * (i / 9); PP, UV, N = [], [], []
+        for k_, (t_, zz_) in enumerate(zip(s_, z)):
+            lw = .36 * np.sin(np.pi * (.10 + .86 * t_)) ** .7
+            for u_ in (-1, 0, 1): PP.append(np.array([0, 0, 0]) + ds * L_ * t_ * .9 + la * lw * u_ + [0, 0, zz_ - .06 * abs(u_)]); UV.append((.56 + .16 * (u_ + 1) * .5 + .05, .16 + .16 * t_)); N.append(ds * .2 + la * u_ * .3 + [0, 0, .93])
+        m.tris(PP, [t3 for j_ in range(4) for u_ in (0, 1) for t3 in ((3 * j_ + u_, 3 * j_ + u_ + 3, 3 * j_ + u_ + 4), (3 * j_ + u_, 3 * j_ + u_ + 4, 3 * j_ + u_ + 1))], UV, np.array(N) / np.linalg.norm(N, axis=1)[:, None], .8, (.78 * e, 1.02 * e, .46 * e))
+    P["bananeira"] = p; p = Peca(80, 0); m = p.m(0, "folhas")                 # macambira: roseta rasteira de folhas duras
+    for i in range(12): a = i * 2.4; ds = np.array([np.cos(a), np.sin(a), 0]); u_ = np.array([-ds[1], ds[0], 0]) * .16; v_2 = ds * .42 + [0, 0, .30]; carta(m, ds * .42 + [0, 0, .28], u_, v_2, "ramo", (.80, .92, .66), [ds[0] * .3, ds[1] * .3, .9], .1)
+    P["macambira"] = p
+    for nome, sub_, rr, ach, v0, v1, sem in (("pedra", 6, .62, .72, 120, 0, 41), ("pedra_g", 9, 2.3, .82, 260, 1600, 42)):      # matacão: esfera amassada
+        p = Peca(v0, v1)
+        for lod in ((0, 1) if v1 else (0,)):
+            a_ = np.linspace(0, 2 * np.pi, (sub_ if lod == 0 else 5) + 1); b_ = np.linspace(-1.1, np.pi / 2, sub_ // 2 + 2 if lod == 0 else 3); A_, B_ = np.meshgrid(a_, b_); V = np.stack([np.cos(A_) * np.cos(B_), np.sin(A_) * np.cos(B_), np.sin(B_) * ach], -1).reshape(-1, 3); f_ = 1 + .30 * np.sin(V @ [2.3, 1.1, 3.1] + sem) * np.sin(V @ [-1.7, 2.9, .7] + 1.3) + .12 * np.sin(V @ [5.1, -4.3, 3.7]); V = V * f_[:, None] * rr; nc = len(a_)
+            T_ = [t3 for j_ in range(len(b_) - 1) for i in range(nc - 1) for t3 in ((j_ * nc + i, j_ * nc + i + 1, (j_ + 1) * nc + i + 1), (j_ * nc + i, (j_ + 1) * nc + i + 1, (j_ + 1) * nc + i))]; N_ = V / np.linalg.norm(V, axis=1)[:, None]; p.m(lod, "cidade").tris(V + [0, 0, rr * .3], T_, np.stack([A_.ravel() * rr * .5, B_.ravel() * rr * .5], 1), N_, C["rocha"], (.92, .88, .82))
+        P[nome] = p
+    p = Peca(700, 3200)                                                       # torre de transmissão em treliça
+    for lod in (0, 1):
+        m = p.m(lod, "cidade"); cc = (.72, .75, .78); e_ = .11 if lod == 0 else .22; hs = (0, 6, 11, 15, 18.5, 22.5, 27.5) if lod == 0 else (0, 15, 27.5); la = lambda h_: 2.6 - 1.95 * min(h_ / 15, 1) if h_ < 15 else .65 - .35 * (h_ - 15) / 12.5
+        for h0, h1 in zip(hs, hs[1:]):
+            for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)): m.tubo([(sx * la(h0), sy * la(h0), h0), (sx * la(h1), sy * la(h1), h1)], e_, 3, g, cc)
+            for (ax, ay), (bx, by) in (((1, 1), (-1, 1)), ((-1, 1), (-1, -1)), ((-1, -1), (1, -1)), ((1, -1), (1, 1))):
+                if lod == 0: m.tubo([(ax * la(h0), ay * la(h0), h0), (bx * la(h1), by * la(h1), h1)], .05, 3, g, cc); m.tubo([(bx * la(h0), by * la(h0), h0), (ax * la(h1), ay * la(h1), h1)], .05, 3, g, cc)
+        for h_, l_ in ((18.5, 4.4), (22.5, 5.2), (26.5, 3.9)):
+            for s_ in (1, -1): m.tubo([(0, s_ * .3, h_ + .9), (0, s_ * l_, h_)], .07 if lod == 0 else .16, 3, g, cc); m.tubo([(0, s_ * .3, h_ - .3), (0, s_ * l_, h_)], .07 if lod == 0 else .12, 3, g, cc); (m.tubo([(0, s_ * l_, h_), (0, s_ * l_, h_ - .9)], .07, 4, pt, (.35, .22, .16)) if lod == 0 else None)
+    P["torre_energia"] = p
+    P["algaroba_"] = None; del P["algaroba_"]; p = None; P["algaroba"] = copada(1.9, 2.9, 2.1, 5, (.98, 1.0, .58), n=(58, 10), tronco=.17, chata=.75, semente=17)
+    p = Peca(120, 900); v_ = (.42, .60, .34)                                  # mandacaru: tronco e braços em candelabro
+    for lod, n in ((0, 7), (1, 3)):
+        m = p.m(lod, "cidade"); m.tubo([(0, 0, -.2), (0, 0, 1.6), (0, 0, 3.6)], np.array([.17, .16, .10]), n, pt, v_, 1, True)
+        for i, (a, h, l) in enumerate(((0, 1.0, 1.9), (2.2, 1.35, 1.7), (4.1, .8, 1.5), (5.3, 1.6, 1.3))[:4 if lod == 0 else 2]): c, s_ = np.cos(a), np.sin(a); m.tubo([(0, 0, h), (.42 * c, .42 * s_, h + .12), (.55 * c, .55 * s_, h + .55), (.56 * c, .56 * s_, h + l)], np.array([.10, .11, .11, .07]), n, pt, v_, 1, True)
+    P["mandacaru"] = p; p = Peca(110, 0); m = p.m(0, "cidade")                 # um vão de cerca: estaca e quatro fios
+    m.caixa(-.055, .055, -.055, .055, -.3, 1.3, C["madeira"], (.52, .42, .33), "ftedc"); [m.quad((0, -.012, z), (4.05, -.012, z), (4.05, .012, z + .022), (0, .012, z + .022), g, (.42, .40, .38)) for z in (.3, .6, .9, 1.17)]; P["cerca"] = p
     return P

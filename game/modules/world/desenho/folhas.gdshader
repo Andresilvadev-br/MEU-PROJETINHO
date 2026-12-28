@@ -15,7 +15,7 @@ void vertex() {
 	float q = UV2.x * mundo_vento;
 	vec3 v = vec3(sin(t) + 0.4 * sin(t * 2.7 + VERTEX.y), 0.3 * sin(t * 3.1 + p.x), 0.5 * cos(t * 0.8 + p.z)) * 0.07 * q * smoothstep(0.0, 2.0, VERTEX.y);
 	VERTEX += (vec4(v, 0.0) * MODEL_MATRIX).xyz;
-	tom = COLOR.rgb * (0.82 + 0.36 * f);
+	vec3 c0 = COLOR.rgb * (0.70 + 0.34 * f); tom = mix(vec3(dot(c0, vec3(0.30, 0.59, 0.11))), c0, 0.80) * mix(vec3(1.05, 0.98, 0.80), vec3(0.92, 1.0, 0.92), fract(f * 7.0));      // cada pé com o seu verde, mais oliva que limão
 	nor = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 

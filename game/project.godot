@@ -4,7 +4,7 @@ config_version=5
 
 config/name="MEU PROJETINHO"
 config/description="Seu carro. Suas regras. Seu projetinho."
-config/version="0.2.6"
+config/version="0.2.7"
 config/icon="res://ui/icone.png"
 config/windows_native_icon="res://ui/icone.ico"
 run/main_scene="res://scenes/main.tscn"
@@ -19,7 +19,7 @@ anti_aliasing/quality/screen_space_aa=0
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
 lights_and_shadows/positional_shadow/atlas_size=8192
-reflections/reflection_atlas/reflection_size=1024
+reflections/reflection_atlas/reflection_size=512
 reflections/reflection_atlas/reflection_count=2
 reflections/sky_reflections/roughness_layers=8
 environment/ssao/quality=2
@@ -53,9 +53,33 @@ mundo_noite={
 "type": "float",
 "value": 0.0
 }
+grama_alcance={
+"type": "float",
+"value": 58.0
+}
+carro_pos={
+"type": "vec4",
+"value": Vector4(0, -9999, 0, 0)
+}
+carro_eixo={
+"type": "vec4",
+"value": Vector4(1, 0, 2, 0.8)
+}
+carro_rodas={
+"type": "vec4",
+"value": Vector4(1.3, -1.3, 0.76, 0.2)
+}
 mundo_vento={
 "type": "float",
 "value": 1.0
+}
+carro_cima={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+mundo_sorte={
+"type": "float",
+"value": 0.0
 }
 mundo_origem={
 "type": "vec3",

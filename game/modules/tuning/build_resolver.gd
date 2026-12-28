@@ -31,7 +31,7 @@ static func base(pkg: VehiclePackage) -> Dictionary:
 	gearbox.merge({
 		"type": pkg.value("transmission.type"), "ratios": pkg.value("transmission.ratios"),
 		"reverse_ratio": pkg.value("transmission.reverse_ratio"), "final_drive": pkg.value("transmission.final_drive"),
-		"drive": pkg.value("transmission.drive"),
+		"drive": pkg.value("transmission.drive"), "low_ratio": pkg.value("transmission.low_ratio", 2.5),
 	})
 	var mass: float = pkg.value("mass.kerb_kg") + 75.0      # motorista
 	return {
@@ -42,7 +42,7 @@ static func base(pkg: VehiclePackage) -> Dictionary:
 			"mass": mass, "front_fraction": pkg.value("mass.front_fraction"), "cg_h": pkg.value("mass.cg_height_m"),
 			"wheelbase": pkg.value("dim.wheelbase_mm") * 0.001, "track_f": pkg.value("dim.track_front_mm") * 0.001,
 			"track_r": pkg.value("dim.track_rear_mm") * 0.001, "cd": pkg.value("aero.cd"), "area": pkg.value("aero.frontal_area_m2"),
-			"i_yaw": p.inertia.yaw, "i_pitch": p.inertia.pitch, "i_roll": p.inertia.roll, "ride_drop": 0.0,
+			"i_yaw": p.inertia.yaw, "i_pitch": p.inertia.pitch, "i_roll": p.inertia.roll, "ride_drop": 0.0, "vao": float(pkg.value("dim.ground_clearance_mm", 150.0)) * .001,
 		},
 		"sound": {"intake": 1.0, "exhaust": 1.0, "bright": 1.0, "pops": 0.0, "spool": 1.0, "spool_pitch": 1.0, "pipe": 1.0, "muffle": 1.0, "mech": 1.0, "cat": 1.0, "dp": 1.0, "reson": 1.0, "caixa": 1.0, "filtro": 1.0, "alivio": 1.0, "folga": 1.0, "forro": 1.0},
 		"visual": {}, "tire_grip": 1.0,

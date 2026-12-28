@@ -2,9 +2,9 @@ class_name MapaRegiao
 extends RefCounted
 ## O que a região sabe de si: ruas, nomes, lugares, rota até um destino e o ponto de pista mais próximo. Não desenha nada.
 
-const LARGURA := {"avenida": 21.6, "avenida_simples": 13.2, "coletora": 10.8, "rua": 8.4, "pedra": 7.4, "simples": 10.0, "terra": 6.6, "br": 25.0, "rotatoria": 13.0}
-const FAIXA := {"avenida": 4.6, "avenida_simples": 2.7, "coletora": 2.4, "rua": 1.9, "pedra": 1.7, "simples": 1.8, "terra": 1.4, "br": 8.9, "rotatoria": 0.0}      ## do eixo até o meio da faixa da direita
-const VEL := {"avenida": 17.0, "avenida_simples": 15.0, "coletora": 13.0, "rua": 9.0, "pedra": 7.0, "simples": 22.0, "terra": 12.0, "br": 30.0, "rotatoria": 8.0}
+const LARGURA := {"avenida": 21.6, "avenida_simples": 13.2, "coletora": 10.8, "rua": 8.4, "pedra": 7.4, "simples": 10.0, "terra": 6.6, "br": 25.0, "rotatoria": 13.0, "pista": 12.0, "trilha": 3.8}
+const FAIXA := {"avenida": 4.6, "avenida_simples": 2.7, "coletora": 2.4, "rua": 1.9, "pedra": 1.7, "simples": 1.8, "terra": 1.4, "br": 8.9, "rotatoria": 0.0, "pista": 0.0, "trilha": 0.0}      ## do eixo até o meio da faixa da direita
+const VEL := {"avenida": 17.0, "avenida_simples": 15.0, "coletora": 13.0, "rua": 9.0, "pedra": 7.0, "simples": 22.0, "terra": 12.0, "br": 30.0, "rotatoria": 8.0, "pista": 10.0, "trilha": 5.0}
 const CEL := 128.0
 var dados := {}
 var vias := []                  ## {n, t, p: PackedVector2Array}
@@ -56,9 +56,9 @@ func _grafo() -> void:
 		for k in range(1, p.size()):
 			var n := _no(p[k])
 			if n != antes:
-				_liga(antes, n, peso, v.t != "rotatoria")
+				_liga(antes, n, peso, not v.t in ["rotatoria", "pista"])
 			antes = n
-		if v.t in ["br", "simples", "terra"]:
+		if v.t in ["br", "simples", "terra", "trilha"]:
 			soltos.append([v, _no(p[0]), _no(p[p.size() - 1])])
 	# estrada encosta na rua pelo meio do cruzamento, sem dividir o mesmo ponto: costura com o nó vizinho de outra via
 	for s in soltos:
@@ -108,7 +108,7 @@ func na_faixa(p: Vector2, rumo: float) -> Array:
 	if q.is_empty():
 		return [p.x, p.y, rumo]
 	var d: Vector2 = q.dir
-	if d.dot(Vector2.from_angle(rumo)) < 0.0 and q.via.t != "rotatoria":
+	if d.dot(Vector2.from_angle(rumo)) < 0.0 and not q.via.t in ["rotatoria", "pista"]:
 		d = -d
 	var o: Vector2 = q.ponto + Vector2(d.y, -d.x) * FAIXA[q.via.t]
 	return [o.x, o.y, d.angle()]

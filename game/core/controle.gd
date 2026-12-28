@@ -12,7 +12,7 @@ const PADRAO := {
 	"camera": ["b", 10], "olhar_tras": ["b", 9], "puxada": ["b", 9], "buzina": ["b", 7], "centrar": ["b", 8], "farol": ["b", 11], "motor": ["b", 12], "seta_e": ["b", 13], "seta_d": ["b", 14], "mapa": ["b", 4],
 }
 const ANALOGICAS := ["acelerar", "frear", "esquerda", "direita"]
-const SO_RUA := ["embreagem", "interagir", "recolocar", "olhar_tras", "buzina", "mapa", "farol_alto", "clima", "hora", "centrar"]
+const SO_RUA := ["embreagem", "interagir", "recolocar", "olhar_tras", "buzina", "mapa", "farol_alto", "clima", "hora", "centrar", "comandos", "telemetria", "grava_tele"]
 const SO_OFICINA := ["puxada", "ventilador", "elevador", "porta"]
 var id := -1                   ## controle em uso; -1 é nenhum
 var em_uso := false            ## o último comando veio dele

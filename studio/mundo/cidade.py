@@ -59,7 +59,7 @@ def ruas(cid):
         p = curva(av["pontos"], 62.0)
         for c in av["pontos"]: p[np.linalg.norm(p - c, axis=1).argmin()] = c
         ids = [G.no(q, 14.0) for q in p]
-        for a, b in zip(ids, ids[1:]): G.liga(a, b, tipo=av["tipo"], nome=nome)
+        for a, b in zip(ids, ids[1:]): G.liga(a, b, tipo=av["tipo"], nome=nome, **{k: av[k] for k in ("zona", "orla") if k in av})
     for x, y, R in cid["rotatorias"]: G.rot[G.no((x, y), 5)] = R
     for f in G.faces():
         P = np.array([G.n[i] for i in f])
@@ -152,7 +152,11 @@ def geometria(G):
             s[i] = max(s[i], .5) + .3; rec[(v, viz[i])] = s[i]; lado[(v, viz[i])] = (p + D[i] * s[i] + Nn[i] * W[i], p + D[i] * s[i] - Nn[i] * W[i])
         for i in range(k):
             j = (i + 1) % k; A, B = lado[(v, viz[i])][0], lado[(v, viz[j])][1]
-            if info[i] is None: esq[(v, viz[i], viz[j])] = np.array([A, B]); continue
+            if info[i] is None:
+                esq[(v, viz[i], viz[j])] = np.array([A, B])
+                if k == 2 and abs(D[i] @ D[j]) < .9:                     # curva fechada de duas ruas: o lado de fora também é redondo, e não cortado
+                    t, _ = np.linalg.solve(np.array([D[i], -D[j]]).T, (-Nn[j] * W[j]) - (Nn[i] * W[i])); X = p + D[i] * t + Nn[i] * W[i]; q = np.linspace(0, 1, 8)[:, None]; esq[(v, viz[i], viz[j])] = A * (1 - q) ** 2 + 2 * X * q * (1 - q) + B * q ** 2
+                continue
             t, u, c = info[i]; X = p + D[i] * t + Nn[i] * W[i]; a, b = X + D[i] * c, X + D[j] * c; q = np.linspace(0, 1, 8)[:, None]; bez = a * (1 - q) ** 2 + 2 * X * q * (1 - q) + b * q ** 2; esq[(v, viz[i], viz[j])] = np.vstack([A, bez, B])
     return g, rec, lado, esq
 
@@ -204,7 +208,9 @@ def cidade(T, S, dados, cid):
         if rec[(v, viz[0])] == 0 or len(borda) < 3 or area(borda) < 1: continue
         P = np.vstack([G.n[v], borda]); n = len(borda); pedra = all(G.e[(min(v, b), max(v, b))]["tipo"] == "pedra" for b in viz); P3 = np.c_[P, T.z(*P.T) + .022]
         S.malha(VIA, [P3, np.tile([0, 0, 1.0], (n + 1, 1)), P - G.n[v], np.full((n + 1, 2), 999.), np.tile([1, (4 if pedra else 6) / 16, .6, 1.0], (n + 1, 1)), np.array([(0, i + 1, (i + 1) % n + 1) for i in range(n)]).ravel()], G.n[v]); T.pol.append((borda, 3 if pedra else 2))
-    dados["vias"] += vias_json
+    dados["vias"] += vias_json; R = cid["raio"] * 1.5; assenta(T, S, tuple(int(np.clip((c + l * R) // PASSO, 0, NH)) for l in (-1, 1) for c in cid["centro"]))
+    for P, v in T.pol:                                                       # as ruas já ficam marcadas: nenhum lote de fora do anel nasce por cima delas
+        if v in (1, 2, 3, 4): poligono(T.piso, P[:, 0], P[:, 1], v, 1.0, .5)
     quadras(T, S, dados, cid, G, lado, esq, r)
     return G
 
@@ -217,16 +223,24 @@ def ilha_tira(S, a, b, T):
     m.quad(B[0] - up * .3, A[0] - up * .3, A[0] + up, B[0] + up, C["meio_fio"], (.92, .92, .88)); m.quad(A[-1] - up * .3, B[-1] - up * .3, B[-1] + up, A[-1] + up, C["meio_fio"], (.92, .92, .88)); S.malha("cidade", m.arrays(), a[n // 2])
 
 
-def sat(a, b):
+@njit(cache=True)
+def _sat(a, b):
     for P in (a, b):
-        for k in (0, 1):
-            e = P[k + 1] - P[k]; e = e / np.linalg.norm(e); u, v = a @ e, b @ e
-            if u.max() <= v.min() + .05 or v.max() <= u.min() + .05: return False
+        for k in range(2):
+            ex = P[k + 1, 0] - P[k, 0]; ey = P[k + 1, 1] - P[k, 1]; l = np.sqrt(ex * ex + ey * ey); ex /= l; ey /= l; a0 = b0 = 1e18; a1 = b1 = -1e18
+            for i in range(4):
+                u = a[i, 0] * ex + a[i, 1] * ey; v = b[i, 0] * ex + b[i, 1] * ey; a0 = min(a0, u); a1 = max(a1, u); b0 = min(b0, v); b1 = max(b1, v)
+            if a1 <= b0 + .05 or b1 <= a0 + .05: return False
     return True
 
 
+def sat(a, b):
+    """Dois lotes se cruzam? O teste de distância descarta quase todos antes da conta."""
+    return abs(a[0, 0] - b[0, 0]) < 90 and abs(a[0, 1] - b[0, 1]) < 90 and _sat(np.ascontiguousarray(a), np.ascontiguousarray(b))
+
+
 def quadras(T, S, dados, cid, G, lado, esq, r):
-    centro = np.array(cid["centro"], float); pracas = [np.array(p, float) for p in cid.get("pracas", [])]; esp = K.especiais(); usados = []; caixas = 0
+    centro = np.array(cid["centro"], float); pracas = [np.array(p, float) for p in cid.get("pracas", [])]; esp = [dict(e, k=indice(e["k"]) if isinstance(e["k"], str) else e["k"]) for e in cid["lugares"]] if "lugares" in cid else K.especiais(); [e.update(id=f'{cid["id"]}_{e["id"]}') for e in esp if "lugares" in cid]; usados = []; K.CID = cid; nuc = cid.get("nucleo", 620); caixas = 0
     for f in sorted(G.faces(), key=lambda f: (min(f), len(f))):
         n = len(f); P = []; seg = []
         for i in range(n):
@@ -237,9 +251,9 @@ def quadras(T, S, dados, cid, G, lado, esq, r):
         for i in range(len(P)):
             a, b = P[i], P[(i + 1) % len(P)]; m = max(int(np.linalg.norm(b - a) / 2), 1); q = a + (b - a) * (np.arange(m) / m)[:, None]; d = (b - a) / (np.linalg.norm(b - a) + 1e-9); w = q + np.array([-d[1], d[0]]) * 1.5; cheio += list(q) if T.rod[w[:, 1].astype(int), w[:, 0].astype(int)].any() else [a]
         P = np.array(cheio)
-        fora = area(P) < 0; calc = 3.0 if np.linalg.norm(P.mean(0) - centro) < 750 else 2.3
+        fora = area(P) < 0; calc = 3.0 if np.linalg.norm(P.mean(0) - centro) < nuc * 1.2 else 2.3
         z = T.z(*P.T); I = desloca(P, calc); Iz = T.z(*I.T); m = []; k = len(P); per = np.r_[0, np.cumsum(np.linalg.norm(np.roll(P, -1, 0) - P, axis=1))]
-        nobre = any(G.e[(min(f[i], f[(i + 1) % n]), max(f[i], f[(i + 1) % n]))]["tipo"] in ("avenida", "avenida_simples") for i in range(n)) and np.linalg.norm(P.mean(0) - centro) < 900; piso_c = "calcada" if nobre else "calcada_lisa"; e_ = .86 + .16 * r.random(); cor_c = (e_, e_, e_ * (.94 + .06 * r.random()))
+        nobre = any(G.e[(min(f[i], f[(i + 1) % n]), max(f[i], f[(i + 1) % n]))]["tipo"] in ("avenida", "avenida_simples") for i in range(n)) and np.linalg.norm(P.mean(0) - centro) < nuc * 1.45; piso_c = "calcada" if nobre else "calcada_lisa"; e_ = .86 + .16 * r.random(); cor_c = (e_, e_, e_ * (.94 + .06 * r.random()))
         for i in range(k):                                              # meio-fio e calçada
             j = (i + 1) % k; c = (P[i] + P[j] + I[i] + I[j]) / 4
             if T.rod[int(c[1]), int(c[0])]: continue
@@ -261,7 +275,9 @@ def quadras(T, S, dados, cid, G, lado, esq, r):
             q = max(q, i + 1); frentes.append((a, I[q % k])); i = q
         frentes = [(a, b) for a, b in frentes if np.linalg.norm(b - a) > 9]; frentes.sort(key=lambda s: -np.linalg.norm(s[1] - s[0]))
         for a, b in frentes:
-            L = np.linalg.norm(b - a); d = (b - a) / L; nn = np.array([-d[1], d[0]]); x = 0.0; meio = (a + b) / 2; rua = perto_rua(G, meio); zona = K.zona(cid, meio, centro, rua)
+            L = np.linalg.norm(b - a); d = (b - a) / L; nn = np.array([-d[1], d[0]]); x = 0.0; meio = (a + b) / 2; rua = perto_rua(G, meio)
+            if fora and rua.get("orla"): continue
+            zona = K.zona(cid, meio, centro, rua)
             while x < L - 6:
                 esc = K.escolhe(zona, rua, L - x, r, esp, a + d * (x + 10), usados, centro); w, dp = esc["w"], esc["d"]
                 if L - x - w < 5: w = min(L - x, w * 1.5)
@@ -272,7 +288,7 @@ def quadras(T, S, dados, cid, G, lado, esq, r):
                     if not fora and not dentro(I, dn).all(): continue
                     if fora and dentro(P[::-1], dn).any(): continue
                     if any(sat(Q, o) for o in lotes): continue
-                    if fora and any(bloqueado(T, q) for q in np.vstack([dn, dn.mean(0)])): continue
+                    if fora and any(bloqueado(T, q) for q in (dn[0] + (dn[1] - dn[0]) * u + (dn[3] - dn[0]) * v for u in np.linspace(0, 1, 5) for v in np.linspace(0, 1, 5))): continue
                     ok = prof; break
                 if esc.get("esp") and (ok is None or w < esc["w"] * .98 or ok < esc["d"] * .98):      # não coube: volta para a fila e tenta em outra frente
                     esp.insert(0, {k: q for k, q in esc.items() if k != "esp"}); usados.pop(); x += 5; continue
@@ -287,7 +303,7 @@ def quadras(T, S, dados, cid, G, lado, esq, r):
 
 
 def bloqueado(T, q):
-    i, j = int(q[0]), int(q[1]); return T.piso[j, i] in (1, 2, 3, 4) or T.rio_d[j // 2, i // 2] < REGIAO["rio"]["largura"] / 2 + 14
+    i, j = int(q[0]), int(q[1]); return T.H[j // 2, i // 2] < 2.6 or T.reserva[j // 2, i // 2] or T.piso[j, i] in (1, 2, 3, 4) or T.rio_d[j // 2, i // 2] < REGIAO["rio"]["largura"] / 2 + 14
 
 
 def perto_rua(G, p):
@@ -302,14 +318,16 @@ def mobiliario(T, S, dados, G, lado, r):
         if L < 14: continue
         d = (D1 - D0) / L; n = np.array([-d[1], d[0]]); an = np.arctan2(d[1], d[0]); av = v["tipo"] == "avenida"; k = max(int(round(L / 33)), 1); ps = []
         for i in range(k + 1):                                        # postes do lado direito, com luminária para a rua
-            q = D0 + d * min(max(L * i / k, 1.5), L - 1.5) - n * .55; z = T.z1(*q) + .15; S.instancia("poste", *q, z, an); S.obstaculo(*q, .16, 0, 0, z + 9); S.lampada(*(q + n * 1.9), z + 7.4, 0); ps.append(np.r_[q, z])
+            q = D0 + d * min(max(L * i / k, 1.5), L - 1.5) - n * .55; z = T.z1(*q) + .15
+            if T.rod[int(q[1]), int(q[0])]: continue
+            S.instancia("poste", *q, z, an); S.obstaculo(*q, .16, 0, 0, z + 9); S.lampada(*(q + n * 1.9), z + 7.4, 0); ps.append(np.r_[q, z])
         for A, B in zip(ps, ps[1:]):
             for h, o in ((8.6, -.7), (8.6, 0), (8.6, .7), (6.7, .12), (6.5, .12)):
                 P0 = A + [*(n * o), h]; P1 = B + [*(n * o), h]; t = np.linspace(0, 1, 7)[:, None]; P = P0 * (1 - t) + P1 * t; P[:, 2] -= (4 * t * (1 - t))[:, 0] * (.35 if h > 8 else .55); fio(S, P)
         if not av:                                                      # árvores do outro lado, onde a calçada permite
             for i in range(int(L // 17)):
                 if r.random() < .5:
-                    q = E0 + d * (8 + i * 17) + n * .6; z = T.z1(*q) + .15; t = ["mangueira", "ipe", "oiti", "oiti", "flamboyant"][int(r.random() * 5)]; S.instancia(t, *q, z - .05, r.random() * 6.28, .62 + .3 * r.random()); S.obstaculo(*q, .18, 0, 0, z + 4)
+                    q = E0 + d * (8 + i * 17) + n * .6; z = T.z1(*q) + .15; t = K.ARVORES[K.CID.get("perfil", "capital")][int(r.random() * 5)]; S.instancia(t, *q, z - .05, r.random() * 6.28, .62 + .3 * r.random()); S.obstaculo(*q, .18, 0, 0, z + 4)
         # carros do lado contrário não existem nesta fase; sobram lixeiras e placas
         if L > 40:
             q = D0 + d * 7 - n * .5; z = T.z1(*q) + .15; S.instancia("lixeira", *q, z, an); lim = {"avenida": 2, "avenida_simples": 2, "coletora": 1}.get(v["tipo"], 23); q = D0 + d * (L * .32) - n * .45; placa(S, q, T.z1(*q) + .15, d, lim)

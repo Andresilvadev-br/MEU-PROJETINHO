@@ -3,8 +3,8 @@ extends Control
 ## Desenha as vias da região: pequeno e girando com o carro, ou grande e com o norte para cima.
 
 signal tocou(p: Vector2)
-const COR := {"br": Color("e8b14a"), "rotatoria": Color("f1f3f2"), "simples": Color("d6cfa8"), "avenida": Color("f1f3f2"), "avenida_simples": Color("dfe3e2"), "coletora": Color("b9c0c3"), "rua": Color("8d969b"), "pedra": Color("8b8378"), "terra": Color("a87b55")}
-const ICONE := {"oficina": ["O", Color("1fbf6b")], "posto": ["P", Color("ff7a3d")]}
+const COR := {"br": Color("e8b14a"), "rotatoria": Color("f1f3f2"), "simples": Color("d6cfa8"), "avenida": Color("f1f3f2"), "avenida_simples": Color("dfe3e2"), "coletora": Color("b9c0c3"), "rua": Color("8d969b"), "pedra": Color("8b8378"), "terra": Color("a87b55"), "pista": Color("e2574c"), "trilha": Color("7d6247")}
+const ICONE := {"oficina": ["O", Color("1fbf6b")], "posto": ["P", Color("ff7a3d")], "lava_jato": ["L", Color("3aa0e8")], "estetica": ["L", Color("3aa0e8")]}
 var mundo: Mundo
 var grande := false
 var centro := Vector2.ZERO

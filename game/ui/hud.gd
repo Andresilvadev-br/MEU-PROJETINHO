@@ -513,7 +513,7 @@ func _tab_saude() -> void:
 	_h("Manutenção")
 	_live.coolant = _kv("Líquido de arrefecimento", ""); _live.oil = _kv("Nível do óleo", ""); _live.charge = _kv("Carga da bateria", "")
 	_row([Style.button("Trocar óleo e completar fluidos", func(): _repair("oil")), Style.button("Carregar bateria", func(): s.damage.charge = 1.0; App.sfx("ui_ok"))])
-	if not s.state.get("lataria", []).is_empty() or s.state.get("sujeira", 0.0) > 0.05:
+	if not s.state.get("lataria", []).is_empty() or s.state.get("sujeira", 0.0) > 0.05 or s.state.get("barro", [0.0]).max() > 0.05:
 		body.poe(Style.button("Lavar e desamassar a lataria", func(): s.lava_e_desamassa(); lab.car.set_lataria([], 0.0); toast("Lataria lisa e limpa.", "ok"); rebuild()))
 	_h("Elevador")
 	_row([Style.button("Levar ao elevador" if not lab.on_lift else "Voltar ao dinamômetro", func(): _lift(not lab.on_lift)), Style.button("Subir", func(): _raise(1.75)), Style.button("Descer", func(): _raise(0.0)), Style.button("Ver por baixo", func(): lab.cam.set_mode("baixo"))])

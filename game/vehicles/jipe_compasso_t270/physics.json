@@ -133,14 +133,14 @@
    "spring_n_m": 29500,
    "damper_bump": 2100,
    "damper_rebound": 3200,
-   "arb_n_m": 14500,
+   "arb_n_m": 18000,
    "travel_m": 0.19
   },
   "rear": {
    "spring_n_m": 28500,
    "damper_bump": 1900,
    "damper_rebound": 2900,
-   "arb_n_m": 9500,
+   "arb_n_m": 8000,
    "travel_m": 0.2
   },
   "ride_height_offset_m": 0.0
@@ -156,7 +156,7 @@
  },
  "steering": {
   "ratio": 15.6,
-  "max_wheel_deg": 35.0
+  "max_wheel_deg": 35.0, "sub_g": 2.56
  },
  "inertia": {
   "yaw": 2620,

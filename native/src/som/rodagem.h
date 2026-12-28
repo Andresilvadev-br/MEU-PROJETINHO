@@ -3,12 +3,12 @@
 #pragma once
 #include "motor.h"
 namespace som {
-enum ParR { P_VEL, P_DESLIZA, P_LADO, P_CARGA, P_LISO, P_BLOCO, P_TERRA, P_CASCALHO, P_AGUA, P_FREIO, P_TEMP, P_SUSP, P_BATE, P_ABS, P_DENTRO, P_JANELA, P_NIVEL, P_LARG, P_VENTO, P_CHUVA, P_CORPO, P_ROLO, P_DUREZA, P_GIRO, P_ASPERO, P_N };
-inline const char *const NOMES_R[P_N] = { "vel", "desliza", "lado", "carga", "liso", "bloco", "terra", "cascalho", "agua", "freio", "temp", "susp", "bate", "abs", "dentro", "janela", "nivel", "largura", "vento", "chuva", "corpo", "rolo", "dureza", "giro", "aspero" };
+enum ParR { P_VEL, P_DESLIZA, P_LADO, P_CARGA, P_LISO, P_BLOCO, P_TERRA, P_CASCALHO, P_AGUA, P_FREIO, P_TEMP, P_SUSP, P_BATE, P_ABS, P_DENTRO, P_JANELA, P_NIVEL, P_LARG, P_VENTO, P_CHUVA, P_CORPO, P_ROLO, P_DUREZA, P_GIRO, P_ASPERO, P_LAMA, P_AREIA, P_MATO, P_N };
+inline const char *const NOMES_R[P_N] = { "vel", "desliza", "lado", "carga", "liso", "bloco", "terra", "cascalho", "agua", "freio", "temp", "susp", "bate", "abs", "dentro", "janela", "nivel", "largura", "vento", "chuva", "corpo", "rolo", "dureza", "giro", "aspero", "lama", "areia", "mato" };
 struct ComumR { std::atomic<float> v[P_N]; std::atomic<int> tipo{ 0 }; std::atomic<float> mudo[8]; ComumR() { for (auto &x : v) x = 0.f; for (auto &x : mudo) x = 1.f; v[P_NIVEL] = 1; v[P_CARGA] = 1; v[P_LISO] = 1; v[P_LARG] = .205f; v[P_DUREZA] = .5f; v[P_CORPO] = 1; } };
 struct Rosa { float a = 0, b = 0, c = 0; float p(float w) { a = .99765f * a + w * .0990460f; b = .96300f * b + w * .2965164f; c = .57000f * c + w * 1.0526913f; return (a + b + c + w * .1848f) * .22f; } };
 class Rodagem {
-	ComumR &q; Sorte r; float s[P_N] = {}; bool pri = true; Rosa ro; Sv b1, b2, b3, b4, b5, b6, b7, b8, l1, l2, m1, m2, m3; Pb p1, p2, p3, p4, p5; float fs = 0, fl = 0, jt = 0, jt2 = 0, jl = 0, raj = 0, raj2 = 0, rajv = 0, pas = 0, abt = 0, sq = 0, env = 0, gr = 0, ped = 0, gota = 0, gd = 0, sus = 0, susv = 0, juncao = 0, fq = 0, ch = 0, am = 0, volta = 0; float gom[8]; int ig = 0;
+	ComumR &q; Sorte r; float s[P_N] = {}; bool pri = true; Rosa ro; Sv b1, b2, b3, b4, b5, b6, b7, b8, l1, l2, m1, m2, m3; Pb p1, p2, p3, p4, p5, p6, p7; Sv z1, z2, z3, z4, z5, z6; float bf = 0, be = 0, ba = 0, bd = 0, bv = 0, fol = 0, onda = 0, ondv = 0; float fs = 0, fl = 0, jt = 0, jt2 = 0, jl = 0, raj = 0, raj2 = 0, rajv = 0, pas = 0, abt = 0, sq = 0, env = 0, gr = 0, ped = 0, gota = 0, gd = 0, sus = 0, susv = 0, juncao = 0, fq = 0, ch = 0, am = 0, volta = 0; float gom[8]; int ig = 0;
 	static float sm(float x, float a, float b) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 	float roda() {
 		float v = std::fabs(s[P_VEL]), vn = std::fmin(v / 33.f, 2.f), n = ro.p(r.bi()), w = r.bi(), y = 0, cg = std::fmin(s[P_CARGA], 2.f), rc = std::sqrt(cg + .02f);
@@ -20,9 +20,21 @@ class Rodagem {
 		if (blo > .01f) { pas += v / .11f / 48000.f; if (pas >= 1.f) { pas -= 1.f; jt2 = (.7f + .6f * r.uni()); } jt2 *= .9945f; m3.r(jt2 * w * .8f + jt2 * .35f, 210.f + 90.f * vn, 1.2f); y += blo * m3.bp * 2.3f * std::fmin(vn * 3.f, 1.f) * rc * K(0); }
 		// solto: grãos que rolam, batem uns nos outros e na caixa de roda
 		float so = s[P_TERRA] + s[P_CASCALHO]; if (so > .01f && v > .3f) {
-			float tx = (90.f + 900.f * vn) * (1.f + 2.5f * (s[P_DESLIZA] + s[P_LADO])); if (r.uni() < tx / 48000.f) { gr = (.25f + r.uni() * r.uni() * 1.4f); gd = .955f + .035f * r.uni(); am = 1500.f + 4200.f * r.uni(); } gr *= gd; b4.r(gr * w, am < 500 ? 2500.f : am, 1.4f); y += s[P_CASCALHO] * b4.bp * .85f * std::fmin(vn * 2.6f, 1.2f) * K(2);
-			b5.r(n, 420.f + 500.f * vn, .6f); y += s[P_TERRA] * b5.bp * .75f * std::fmin(vn * 2.2f, 1.3f) * rc * K(2); y += so * p2.p(w, cf(3800.f)) * .16f * std::pow(std::fmin(vn * 2.f, 1.4f), 1.3f) * K(2);
-			if (r.uni() < s[P_CASCALHO] * vn * 26.f / 48000.f) ped = .5f + r.uni(); ped *= .9972f; m1.r(ped * w, 620.f, 6.f); y += m1.bp * .35f * K(2); } // pedra na lata
+			float tx = (90.f + 900.f * vn) * (1.f + 2.5f * (s[P_DESLIZA] + s[P_LADO])); if (r.uni() < tx / 48000.f) { gr = (.25f + r.uni() * r.uni() * 1.4f); gd = .955f + .035f * r.uni(); am = 700.f + 2900.f * r.uni() * r.uni() + (r.uni() < .3f ? 2600.f : 0.f); } gr *= gd; b4.r(gr * w, am < 500 ? 2500.f : am, 1.4f); y += s[P_CASCALHO] * b4.bp * .85f * std::fmin(vn * 2.6f, 1.2f) * K(2);
+			b5.r(n, 230.f + 330.f * vn, .7f); y += s[P_TERRA] * b5.bp * .95f * std::fmin(vn * 2.2f, 1.3f) * rc * K(2); y += so * p2.p(w, cf(3800.f)) * (.05f * s[P_TERRA] + .16f * s[P_CASCALHO]) / so * std::pow(std::fmin(vn * 2.f, 1.4f), 1.3f) * K(2);
+			if (r.uni() < s[P_CASCALHO] * vn * 26.f / 48000.f) ped = .5f + r.uni(); ped *= .9972f; z6.r(ped * w, 620.f, 6.f); y += z6.bp * .35f * K(2); } // pedra na lata
+		if (s[P_LAMA] + s[P_AREIA] + s[P_MATO] > .01f && v > .3f) {
+			float gira = 1.f + 2.f * (s[P_DESLIZA] + s[P_LADO]); if (r.uni() < 9.f / 48000.f) ondv = r.uni(); onda += (ondv - onda) * .0006f; float anda = std::fmin(vn * 2.6f, 1.25f);
+			// lama: o pneu afunda, a massa fecha atrás dele e puxa o ar: estalos moles que sobem de tom, por cima de um arrasto grave
+			if (s[P_LAMA] > .01f) {
+				if (r.uni() < (11.f + 60.f * vn) * gira / 48000.f) { ba = .35f + .9f * r.uni(); bf = 95.f + 190.f * r.uni(); bd = .99925f - .0007f * r.uni(); bv = 1.00006f + .00012f * r.uni(); }
+				bf *= bv; if (bf > 900.f) bf = 900.f; ba *= bd; be += (ba - be) * .004f; z1.r(be * (n * 1.1f + w * .5f), bf, 4.5f); z2.r(w * be, 900.f + 500.f * onda, .8f); z3.r(n, 125.f + 70.f * onda, .9f);
+				y += .36f * s[P_LAMA] * anda * rc * (z1.bp * 1.5f + z2.bp * .20f + z3.bp * (.35f + .75f * onda)) * K(2); }
+			// areia: fofa, sem batida nenhuma; um sopro contínuo e o carro abafado
+			if (s[P_AREIA] > .01f) { z4.r(w, 5200.f + 1800.f * onda, .5f); y += .62f * s[P_AREIA] * anda * (z4.bp * .11f * (.75f + .5f * onda) + p6.p(n, cf(95.f)) * .55f * rc) * K(2); }
+			// mato: talos que dobram e raspam embaixo do carro, em rajadas curtas
+			if (s[P_MATO] > .01f) { if (r.uni() < (16.f + 150.f * vn) / 48000.f) fol = std::fmin(fol + .3f + .8f * r.uni() * r.uni(), 1.6f); fol *= .99935f; z5.r(w * fol, 2700.f + 1500.f * onda, .7f); y += .62f * s[P_MATO] * anda * (z5.bp * .30f + p7.p(w * fol, cf(420.f)) * .8f) * K(2); }
+		}
 		// água: esguicho largo que cresce com a velocidade
 		if (s[P_AGUA] > .01f) { float a = std::fmin(s[P_AGUA], 1.f); b6.r(w, 3100.f + 1500.f * vn, .55f); y += a * std::pow(std::fmin(vn * 1.5f, 1.8f), 1.5f) * (b6.bp * .30f + p3.p(w, cf(900.f)) * .12f) * K(2); }
 		// deslize: só canta em piso duro e seco; molhado chia, solto arrasta
@@ -41,7 +53,7 @@ class Rodagem {
 		float fr = s[P_FREIO]; if (fr > .02f && v > .15f) { float vz = std::fmin(v / 12.f, 1.f); m2.r(w, 1900.f + 1300.f * vz, .8f); y += fr * m2.bp * .028f * vz * (1.f + .35f * std::sin(6.2831853f * volta)) * K(3); float lento = sm(v, .15f, .6f) * (1.f - sm(v, 1.1f, 2.4f)); fl += 0; if (lento > .01f) { jl += 0; b8.r(std::tanh(3.f * std::sin(6.2831853f * (gota += (118.f + 60.f * v) / 48000.f)) + w), 236.f, 3.f); gota -= std::floor(gota); y += lento * fr * b8.bp * .045f * K(3); } }
 		if (s[P_ABS] > .02f) { abt += 14.f / 48000.f; if (abt >= 1.f) { abt -= 1.f; ch = 1.f; } ch *= .9965f; m1.r(ch * (w * .5f + .8f), 340.f, 1.8f); y += m1.bp * .16f * s[P_ABS] * K(3); }
 		// suspensão: batente e bucha no grave; mola e amortecedor chiando
-		float bt = s[P_BATE]; if (bt > sus + .04f) susv = std::fmin(bt, 1.6f); sus += (bt - sus) * .002f; susv *= .99925f; if (susv > .002f) { b5.r(susv * (n * .7f + .35f * std::sin(6.2831853f * (juncao += 52.f / 48000.f))), 78.f, 1.3f); juncao -= std::floor(juncao); y += (b5.lp * .95f + susv * p4.p(w, cf(420.f)) * .30f) * K(4); }
+		float bt = s[P_BATE]; if (bt > sus + .04f) susv = std::fmin(bt, 1.6f); sus += (bt - sus) * .002f; susv *= .99925f; if (susv > .002f) { b8.r(susv * (n * .7f + .35f * std::sin(6.2831853f * (juncao += 52.f / 48000.f))), 78.f, 1.3f); juncao -= std::floor(juncao); y += (b8.lp * .95f + susv * p4.p(w, cf(420.f)) * .30f) * K(4); }
 		y += p5.p(w, cf(1500.f)) * std::fmin(std::fabs(s[P_SUSP]) * .35f, 1.f) * .035f * K(4);
 		float c = s[P_DENTRO]; if (c > .002f) { float ab = m3.lp; (void)ab; am += 0; float in = pin.p(pin2.p(y, cf(520.f)), cf(900.f)) * .55f + y * .022f; y = y * (1.f - c) + c * (in + (y * .30f) * s[P_JANELA]); } return y;
 	}

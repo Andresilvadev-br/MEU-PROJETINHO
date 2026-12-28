@@ -277,6 +277,12 @@
    "ref": "honda_catalogo",
    "conf": "confirmado"
   },
+  "dim.ground_clearance_mm": {
+   "v": 135,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
   "dim.width_mm": {
    "v": 1799,
    "unit": "mm",

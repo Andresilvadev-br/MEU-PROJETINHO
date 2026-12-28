@@ -31,8 +31,8 @@ func rua(sim: VehicleSim, dt: float) -> void:
 	if _i == 0:
 		_obs = chao.obstaculos(sim.mx, sim.my, LONGE).filter(func(o): return o[3] > 0.0 and maxf(o[2], o[3]) > 1.5 and o[6] > sim.heave + 1.2)
 		if _obs.size() > 60: _obs = _obs.slice(0, 60)
-		var acima := chao.amostra(sim.mx, sim.my, sim.heave + 14.0).x - sim.heave
-		_teto = 1.0 if acima > 3.0 and acima < 14.0 else 0.0
+		var acima := chao.amostra(sim.mx, sim.my, 1.0e6).x - sim.heave
+		_teto = 1.0 if acima > 3.0 and (acima < 14.0 or chao.em_tunel(sim.mx, sim.my, sim.heave)) else 0.0
 	var a := sim.yaw + TAU * _i / RAIOS + 0.2
 	var r := _raio(sim.mx, sim.my, Vector2(cos(a), sin(a)))
 	_d[_i] = r.x; _alt[_i] = r.y

@@ -156,7 +156,7 @@
  },
  "steering": {
   "ratio": 17.2,
-  "max_wheel_deg": 36.5
+  "max_wheel_deg": 36.5, "sub_g": 2.15
  },
  "inertia": {
   "yaw": 2210,

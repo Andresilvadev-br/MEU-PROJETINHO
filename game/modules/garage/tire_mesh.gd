@@ -51,6 +51,7 @@ static func node(largura: float, perfil: float, aro: float, tala: float, linha: 
 		elif i == 3:
 			m.visibility_range_end = 7.0
 		out.add_child(m)
+	out.set_meta("pneu", true)
 	out.rotation.y = PI                       # no jogo o lado de fora da roda é -z
 	return out
 

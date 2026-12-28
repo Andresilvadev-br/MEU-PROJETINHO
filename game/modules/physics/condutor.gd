@@ -6,12 +6,14 @@ extends RefCounted
 const AMORTECE := [0.0, 0.45, 0.60]      ## quanto o volante alivia por giro sobrando (segundos)
 
 var ajuda := 1                 ## 0 nenhuma, 1 equilibrada, 2 completa
+var pedido := 0.0             ## o que a mão pediu, -1 a 1, para a telemetria
 var pressa := 1.0              ## sensibilidade: multiplica a rapidez do volante
 var _v := 0.0                  ## velocidade do volante, para começar e parar macio
 
 
 ## tecla = comando de tudo ou nada; na alavanca o curso já diz quanto se quer virar.
 func vira(dt: float, sim: VehicleSim, quer: float, tecla: bool) -> void:
+	pedido = quer
 	var c: Dictionary = sim.cfg.chassis
 	var vmax := deg_to_rad(sim.cfg.steering.max_wheel_deg)
 	var v := absf(sim.vx)
@@ -28,6 +30,14 @@ func vira(dt: float, sim: VehicleSim, quer: float, tecla: bool) -> void:
 	if not tecla:
 		quer = signf(quer) * pow(absf(quer), lerpf(0.78, 1.0, clampf((v - 8.0) / 16.0, 0.0, 1.0)))
 	var alvo := quer * lim
+	if v > 7.0 and not tecla:
+		# cada pedaço do curso vale um pedaço da curva: a força do pneu não cresce por igual com o ângulo, então a conta é feita ao contrário,
+		# da aceleração de lado pedida para o ângulo que a produz. Só o fim do curso passa do ponto, para quem quer arrastar a frente.
+		var q := absf(quer); var parte := pow(minf(q / 0.9, 1.0), 0.5) * 0.97
+		var us: float = deg_to_rad(float(sim.cfg.steering.get("sub_g", 2.2))) * mu * parte * (0.7 + 0.5 * pow(parte, 4.0))
+		var justo := atan(float(c.wheelbase) * parte * mu * VehicleSim.G / (v * v)) + us
+		var mist := smoothstep(7.0, 13.0, v)
+		alvo = signf(quer) * lerpf(absf(alvo), lerpf(minf(justo, lim), lim, smoothstep(0.9, 1.0, q)), mist)
 	var rapido := false
 	if sim.vx > 6.0:
 		var a: float = c.wheelbase * (1.0 - c.front_fraction)
@@ -47,7 +57,7 @@ func vira(dt: float, sim: VehicleSim, quer: float, tecla: bool) -> void:
 				rapido = true
 		# nunca vira a roda muito além do que o pneu aproveita, contado da direção em que o eixo anda
 		var eixo := atan2(sim.vy + a * sim.yaw_rate, v)
-		var teto: float = bom * [2.6, 1.7, 1.35][ajuda]
+		var teto: float = bom * [2.6, 1.55, 1.35][ajuda]
 		if quer > 0.0:
 			alvo = minf(alvo, maxf(eixo + teto, 0.0))
 		elif quer < 0.0:

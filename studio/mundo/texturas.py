@@ -3,6 +3,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.ndimage import gaussian_filter, sobel
 from .base import *
 from .camadas import *
+from . import fotos as F
 
 T = 512
 FONTE = RAIZ / "studio/mundo/fontes/Inter.woff2"        # Inter, licença OFL ao lado
@@ -101,6 +102,33 @@ def texturas():
     return f
 
 
+def fotografadas(f):
+    """Troca as superfícies desenhadas por fotos CC0, com a mesma cor média e o mesmo papel da tinta (alfa)."""
+    def uma(n, nome, media, contraste=1.0, tinta=0.0, cinza=0.0, rel=1.0, asp=0.0):
+        c, v, s, h = F.foto(nome, T, media, contraste, cinza); f[n] = (np.clip(np.dstack([c, np.full((T, T), tinta)]) * 255, 0, 255).astype("u1"), np.clip(np.dstack([(v - .5) * rel + .5, np.clip(s + asp, .05, 1), np.zeros((T, T))]) * 255, 0, 255).astype("u1"))
+    uma("reboco", "white_plaster_02", (.95, .95, .94), .45, 1.0, .9, .7, .15); uma("reboco_velho", "white_rough_plaster", (.90, .885, .85), .75, .85, .2, .8, .1); uma("tijolo", "brick_wall_006", (.70, .42, .30), .9); uma("telha", "clay_roof_tiles_02", (.60, .31, .20), .85)
+    uma("concreto", "concrete_wall_008", (.70, .69, .66), 1.0, .55, .7); uma("laje", "concrete_wall_008", (.72, .71, .68), 1.2, .6, .5); uma("chapisco", "rough_plaster_03", (.88, .87, .84), .55, 1.0, .85, .9); uma("calcada_lisa", "concrete_pavement_02", (.66, .64, .60), 1.0)
+    uma("asfalto", "asphalt_01", (.25, .25, .255), .9, 0, .8); uma("paralelepipedo", "cobblestone_floor_08", (.44, .425, .41), .9); uma("grama", "leafy_grass", (.29, .33, .14), .9); uma("terra", "red_dirt_mud_01", (.47, .31, .20), .8); uma("areia", "aerial_beach_01", (.80, .72, .57), .8); uma("rocha", "rock_face_03", (.45, .41, .36), .9)
+
+
+SOLO = [("asphalt_01", (.245, .245, .25), .9, .85, 1.0), ("asphalt_02", (.30, .30, .295), .9, .7, 1.0), ("leafy_grass", (.29, .33, .14), .95, 0, 1.0), ("withered_grass", (.45, .39, .24), 1.0, 0, 1.0), ("red_dirt_mud_01", (.47, .31, .20), .85, 0, 1.0), ("brown_mud_02", (.27, .20, .14), .9, 0, 1.0),
+        ("aerial_beach_01", (.80, .72, .57), .9, .3, .9), ("rock_face_03", (.45, .41, .36), .95, .4, 1.0), ("rock_boulder_dry", (.58, .55, .50), .9, 0, 1.0), ("rocky_trail", (.48, .43, .37), .95, 0, 1.0), ("cobblestone_floor_08", (.44, .425, .41), .95, 0, 1.0), None]
+
+
+def solo():
+    """O que fica debaixo do carro, em 1024: cor com a altura no alfa (mistura entre pisos) e relevo com a aspereza."""
+    N = 1024; A = np.zeros((N * 3, N * 4, 4), "u1"); B = np.zeros((N * 3, N * 4, 3), "u1")
+    for i, q in enumerate(SOLO):
+        if q: c, v, s, h = F.foto(q[0], N, q[1], q[2], q[3])
+        else:                                                                # canavial: leiras de terra com a palha verde em cima, 6 por repetição
+            c0, v0, s0, h0 = F.foto("farm_soil", N, (.33, .23, .15), .8); c1, v1, s1, h1 = F.foto("leafy_grass", N, (.36, .42, .15), 1.0); x = np.arange(N) / N; on = np.sin(x * 2 * np.pi * 6)[None].repeat(N, 0); k = np.clip(on * 1.6 + (h1 - .5) * 2.2, 0, 1)[..., None]; c = c0 * (1 - k) + c1 * k; v = v0 * (1 - k) + v1 * k; v = np.dstack([v[..., 0] - .28 * np.cos(x * 2 * np.pi * 6)[None], v[..., 1]]); s = s0 * (1 - k[..., 0]) + s1 * k[..., 0]; h = np.clip(on * .35 + .5 + (h1 - .5) * .3, 0, 1)
+        y, X = i // 4 * N, i % 4 * N; A[y:y + N, X:X + N] = np.clip(np.dstack([c, h]) * 255, 0, 255); B[y:y + N, X:X + N] = np.clip(np.dstack([v, s]) * 255, 0, 255)
+    d = SAIDA / "texturas"; Image.fromarray(A).save(d / "solo_cor.png", compress_level=6); Image.fromarray(B).save(d / "solo_relevo.png", compress_level=6)
+    for n in ("cor", "relevo"):                                              # mesma importação das outras, com outra divisão
+        t = (d / f"{n}.png.import").read_text(encoding="utf8"); o = d / f"solo_{n}.png.import"
+        if not o.exists(): import re; t = re.sub(r"(?s)\[remap\].*?\[deps\]", "[remap]\n\nimporter=\"2d_array_texture\"\ntype=\"CompressedTexture2DArray\"\n\n[deps]", t).replace(f"texturas/{n}.png", f"texturas/solo_{n}.png"); t = re.sub(r"dest_files=.*\n", "", t); o.write_text(t.replace("slices/horizontal=8", "slices/horizontal=4").replace("slices/vertical=11", "slices/vertical=3"), encoding="utf8")
+
+
 _f = {}
 
 
@@ -160,7 +188,7 @@ def placas(k):
     return np.asarray(im)
 
 
-def paineis(k):
+def paineis(k, PAINEIS=PAINEIS):
     im = Image.new("RGB", (T, T), "#0a5f35"); d = ImageDraw.Draw(im)
     for i in range(2):
         L = PAINEIS[k * 2 + i]; y = i * 256; d.rectangle([0, y, T, y + 256], "#0a6238"); d.rounded_rectangle([8, y + 8, T - 9, y + 247], 18, outline="#fff", width=5); n = len(L)
@@ -212,12 +240,14 @@ def folhas():
 
 
 def gera():
-    f = texturas(); A = np.zeros((T * 8, T * 8, 4), "u1"); B = np.zeros_like(A); B[..., :2] = 128; B[..., 2] = 200
+    F.baixa(); f = texturas(); fotografadas(f); A = np.zeros((T * TOTAL // 8, T * 8, 4), "u1"); B = np.zeros_like(A); B[..., :2] = 128; B[..., 2] = 200
     def poe(i, a, b): y, x = i // 8 * T, i % 8 * T; A[y:y + T, x:x + T] = a; B[y:y + T, x:x + T] = b
     for n, (a, b) in f.items(): poe(C[n], a, b)
     liso = np.dstack([np.full((T, T), 128, "u1")] * 2 + [np.full((T, T), 110, "u1")]); z = np.zeros((T, T), "u1")
-    for k in range(len(LETREIROS) // 4): poe(LETREIRO0 + k, np.dstack([letreiros(k), z]), np.dstack([liso, z + 90]))        # brilho .35: letreiro aceso à noite
+    for k in range(len(LETREIROS) // 4): poe(LETREIRO0 + k if k < 16 else 64 + k, np.dstack([letreiros(k), z]), np.dstack([liso, z + 90]))        # brilho .35: letreiro aceso à noite
     for k in range(2): poe(PLACA0 + k, np.dstack([placas(k), z]), np.dstack([liso, z]))
     for k in range(len(PAINEIS) // 2): poe(PAINEL0 + k, np.dstack([paineis(k), z]), np.dstack([liso, z]))
+    L = destinos()[0]; L += [L[-1]] * (len(L) % 2); assert len(L) <= 32, len(L)
+    for k in range(len(L) // 2): poe(PAINEL1 + k, np.dstack([paineis(k, L), z]), np.dstack([liso, z]))
     for k in range(len(OUTDOORS) // 2): poe(OUTDOOR0 + k, np.dstack([outdoors(k), z]), np.dstack([liso, z + 70]))
-    d = SAIDA / "texturas"; d.mkdir(parents=True, exist_ok=True); Image.fromarray(A).save(d / "cor.png", optimize=False, compress_level=6); Image.fromarray(B).save(d / "relevo.png", compress_level=6); folhas().save(d / "folhas.png"); return A, B
+    d = SAIDA / "texturas"; d.mkdir(parents=True, exist_ok=True); Image.fromarray(A).save(d / "cor.png", optimize=False, compress_level=6); Image.fromarray(B).save(d / "relevo.png", compress_level=6); folhas().save(d / "folhas.png"); solo(); return A, B

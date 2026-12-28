@@ -14,6 +14,7 @@ signal trovao(distancia: float)
 const HORA_S := 120.0            ## segundos reais por hora do jogo
 var hora := 9.0
 var clima := "limpo"
+var _sorteou := false
 var corre := true
 var muda := false                ## o tempo vira sozinho de tempos em tempos
 var _vira := 420.0
@@ -22,6 +23,8 @@ var _raio := 0.0
 var _soa := []                   ## trovões a caminho: [segundos que faltam, distância]
 var molhado := 0.0
 var noite := 0.0
+var coberto := false               ## dentro de túnel: não chove e a luz do céu quase não entra
+var _cob := 0.0
 var env := Environment.new()
 var sol := DirectionalLight3D.new()
 var chuva := GPUParticles3D.new()
@@ -58,7 +61,7 @@ func _ready() -> void:
 	add_child(we)
 	sol.shadow_enabled = true
 	sol.light_angular_distance = 0.0
-	sol.shadow_blur = 0.8
+	sol.shadow_blur = 0.8; sol.shadow_bias = 0.04; sol.shadow_normal_bias = 1.0          # com a folga de fábrica a sombra nascia afastada do pneu
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sol.directional_shadow_blend_splits = true
 	sol.directional_shadow_fade_start = 0.85
@@ -107,6 +110,7 @@ func salta(h: float, c: String) -> void:
 	clima = c if CLIMAS.has(c) else "limpo"
 	_v = CLIMAS[clima].duplicate()
 	molhado = ENCHARCA.get(clima, 0.0)
+	Solo.sorte = randf() * 40.0; RenderingServer.global_shader_parameter_set("mundo_sorte", Solo.sorte)
 	_aplica()
 
 
@@ -138,9 +142,14 @@ func atualiza(dt: float, camera: Vector3, vel: Vector3) -> void:
 			_vira = randf_range(240.0, 540.0); clima = SEGUE[clima].pick_random()
 	# a rua molha rápido e seca devagar, mais depressa com sol
 	var ate: float = ENCHARCA.get(clima, 0.0)
+	if ate > 0.0 and molhado < .08 and not _sorteou:          # cada chuva amolece trechos diferentes
+		Solo.sorte = randf() * 40.0; RenderingServer.global_shader_parameter_set("mundo_sorte", Solo.sorte); _sorteou = true
+	elif ate == 0.0: _sorteou = false
 	molhado = move_toward(molhado, ate, dt * (0.05 * float(_v[2]) if ate > molhado else 0.004 + 0.004 * float(_v[4])))
 	_raios(dt)
-	chuva.emitting = _v[2] > 0.12
+	_cob = move_toward(_cob, 1.0 if coberto else 0.0, dt * 1.4)
+	chuva.emitting = _v[2] > 0.12 and not coberto
+	chuva.visible = _cob < 0.5
 	chuva.amount_ratio = clampf(_v[2], 0.05, 1.0)
 	chuva.global_position = camera + Vector3(0, 7.0, 0) + vel * 0.45
 	_t -= dt
@@ -182,6 +191,7 @@ func _aplica() -> void:
 	sol.basis = Basis.looking_at(-luz.normalized(), Vector3.UP if absf(luz.y) < 0.99 else Vector3.RIGHT)
 	var forca := smoothstep(-0.03, 0.18, d.y) * 1.75 if dia else smoothstep(0.03, 0.25, -d.y) * 0.34
 	sol.light_energy = forca * maxf(float(_v[4]), 0.0 if dia else 0.30)          # lua mais clara que a de verdade: sem poste ainda dá para ver o carro e a beira da pista
+	sol.light_specular = 1.0 if dia else 0.08          # a lua não vira uma lâmpada refletida na lataria
 	sol.light_color = Color("ff9a4a").lerp(Color("fff3e0"), smoothstep(0.02, 0.45, d.y)) if dia else Color("9db8ff")
 	sol.shadow_opacity = 1.0 - 0.45 * cinza
 	_mat.set_shader_parameter("sol", d)
@@ -195,7 +205,10 @@ func _aplica() -> void:
 	env.fog_density = _v[3]
 	env.fog_sky_affect = smoothstep(0.001, 0.008, float(_v[3]))
 	if _raio <= 0.0:
-		env.ambient_light_energy = lerpf(1.0, 3.2, noite)
+		env.ambient_light_energy = lerpf(1.0, 3.2, noite) * (1.0 - 0.72 * _cob * (1.0 - noite))
+	# o céu puro deixa a sombra azul; o chão e as paredes devolvem luz quente, e é essa parte que entra aqui
+	env.ambient_light_sky_contribution = lerpf(1.0, 0.74, claro)
+	env.ambient_light_color = Color(.50, .47, .42).lerp(Color(.58, .46, .36), tarde) * lerpf(.10, 1.0, claro) * lerpf(1.0, .7, cinza)
 	RenderingServer.global_shader_parameter_set("mundo_molhado", molhado)
 	RenderingServer.global_shader_parameter_set("mundo_noite", maxf(noite, 0.35 * cinza * float(_v[2])))
 	RenderingServer.global_shader_parameter_set("mundo_vento", _v[5])

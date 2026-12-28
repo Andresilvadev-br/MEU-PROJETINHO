@@ -45,6 +45,7 @@ func _s_imagem() -> void:
 	regua("Resolução 3D", 0.5, 1.0, 0.05, S.scale, pct, func(x: float): App.set_setting("scale", x), false)
 	regua("Campo de visão", 45, 85, 1, S.fov, func(x: float) -> String: return "%d°" % x, func(x: float): App.set_setting("fov", x))
 	chave("Tela cheia", S.fullscreen, func(x): App.set_setting("fullscreen", x)); chave("Sincronização vertical", S.vsync, func(x): App.set_setting("vsync", x)); chave("Mostrar FPS e memória", S.show_fps, func(x): App.set_setting("show_fps", x))
+	rotulo("Marcas de pneu no chão"); _escolha([[0, "Somem cedo"], [1, "Normal"], [2, "Ficam muito tempo"]], int(S.rastros), func(v): App.set_setting("rastros", v))
 	rotulo("Limite de quadros"); _escolha([[0, "Livre"], [30, "30"], [60, "60"], [120, "120"], [165, "165"]], int(S.fps_limit), func(v): App.set_setting("fps_limit", v))
 
 

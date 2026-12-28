@@ -27,7 +27,7 @@ func _ready() -> void:
 
 func _end() -> void:
 	print("RESULTADO: %d falhas" % fails)
-	get_tree().quit(1 if fails else 0)
+	App.encerra(1 if fails else 0)
 
 
 func _aperta(b: int) -> void:

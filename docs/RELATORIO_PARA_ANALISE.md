@@ -6,7 +6,7 @@ Atualizado em 27/12/2026. Feito para ser lido sozinho, por exemplo colado no Cha
 Simulador automotivo brasileiro em 3D. "Seu carro. Suas regras. Seu projetinho."
 A Fase 01 cobre a base, a oficina com dinamômetro e carros completos. A Fase 02, em andamento, traz o mundo aberto e a dirigibilidade. Dinheiro, compra de carros, eventos, trânsito e pedestres ficam para depois, por decisão do autor.
 
-**A versão pública é a 0.2.1, com a Fase 01 e o começo da Fase 02.** Passou nos testes automáticos e foi conferida na tela antes de sair.
+**A versão pública é a 0.2.7 (seis cidades, direção refeita, terra e lama), com a Fase 01 e o começo da Fase 02.** Passou nos testes automáticos e foi conferida na tela antes de sair.
 
 - Jogo: Godot 4.8 (GDScript). Som do motor em C++ (GDExtension).
 - Carros e oficina: gerados por programas Python próprios e montados no Blender 5.2, pelo Projetinho Studio.
