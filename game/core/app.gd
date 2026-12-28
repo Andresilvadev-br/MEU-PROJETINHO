@@ -9,8 +9,8 @@ const BUSES := ["Motor", "Cabine", "Efeitos", "Multimidia", "Interface"]
 const DEFAULTS := {
 	"torque_unit": "kgfm", "quality": "alto", "vsync": true, "fps_limit": 0, "scale": 1.0, "fullscreen": false, "show_fps": false,
 	"volume": {"Master": 0.9, "Motor": 0.9, "Cabine": 0.8, "Efeitos": 0.8, "Multimidia": 0.6, "Interface": 0.6},
-	"eq": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fonte_som": "jogo", "som_carro": true, "fov": 62.0, "mouse": 1.0, "invert_y": false, "start_help": true, "updates": true,
-	"direcao": {"nome": "equilibrada", "volta": 1, "abs": true, "tcs": true, "esc": 2, "teclado": 1.0, "controle": 1.0, "curva": 1.6},
+	"eq": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fonte_som": "jogo", "som_carro": true, "som_qualidade": 2, "fov": 62.0, "mouse": 1.0, "invert_y": false, "start_help": true, "updates": true,
+	"direcao": {"nome": "equilibrada", "volta": 1, "abs": true, "tcs": true, "esc": 2, "teclado": 1.0, "controle": 1.0, "curva": 1.25, "pega": 1.2},
 	"farol_auto": true, "controle": {"olhar": 1.0, "folga": 0.10, "vibra": 0.8},
 	"camera": {"macia": 0.5, "tremor": 0.5, "campo": 0.6, "olha_curva": 0.5, "mostrador": false},
 	"re_auto": true, "manual": 1, "volante": {"ligado": false, "id": 0, "giro": [0, 0.0, -1.0], "acel": [2, 1.0, -1.0], "freio": [3, 1.0, -1.0], "embreagem": [1, 1.0, -1.0], "forca": 1.0},
@@ -194,6 +194,10 @@ func load_state() -> void:
 	var d := _le(SAVE)
 	if not d.is_empty():
 		_merge(settings, d.get("settings", {}))
+		var dir: Dictionary = d.get("settings", {}).get("direcao", {})
+		if not dir.is_empty() and not dir.has("pega"):      # direção refeita na 0.2.5: quem nunca mexeu recebe o ajuste novo
+			if is_equal_approx(float(dir.get("curva", 1.6)), 1.6): settings.direcao.curva = DEFAULTS.direcao.curva
+			if dir.get("nome", "") == "exigente": settings.direcao.pega = 1.0
 		garage = d.get("garage", {})
 		vehicle_id = d.get("vehicle", vehicle_id)
 		_import_bindings(d.get("bindings", {}))
@@ -245,16 +249,26 @@ func _setup_buses() -> void:
 	AudioServer.add_bus_effect(0, lim)
 
 
+const LATAS := ["porta_fecha", "porta_abre", "capo_fecha", "capo_abre", "mala_fecha", "batida"]
+var peso_lata := 1.0           ## porta de carro pesado soa mais grave; quem monta o carro ajusta
+
+
 func sfx(sound: String, pos: Variant = null, parent: Node = null, db := 0.0) -> void:
 	if not _sfx.has(sound):
-		var p := "res://audio/%s.wav" % sound
+		var p := "res://audio/%s.wav" % sound; var tom := []
 		if not ResourceLoader.exists(p):
 			push_error("Efeito sonoro inexistente: " + sound)
 			return
-		_sfx[sound] = load(p)
+		while ResourceLoader.exists(p):          # nome.wav, nome_2.wav... são tomadas do mesmo som
+			tom.append(load(p)); p = "res://audio/%s_%d.wav" % [sound, tom.size() + 1]
+		_sfx[sound] = tom
 	var ui := sound.begins_with("ui_") or pos == null
 	var pl: Node = AudioStreamPlayer.new() if ui else AudioStreamPlayer3D.new()
-	pl.stream = _sfx[sound]
+	var tomadas: Array = _sfx[sound]
+	if tomadas.size() > 1:                      # a que acabou de tocar vai para o fim da fila
+		var i := randi() % (tomadas.size() - 1); var t: AudioStream = tomadas.pop_at(i); tomadas.append(t); pl.stream = t; pl.pitch_scale = randf_range(0.98, 1.02) * (peso_lata if sound in LATAS else 1.0)
+	else:
+		pl.stream = tomadas[0]
 	pl.volume_db = db
 	pl.bus = &"Interface" if ui else &"Efeitos"
 	(parent if parent else self).add_child(pl)

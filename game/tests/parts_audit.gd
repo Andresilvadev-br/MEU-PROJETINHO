@@ -1,12 +1,17 @@
 extends SceneTree
 ## Auditoria de preparação e desgaste. Troca uma peça por vez e mede o carro; depois gasta um componente por vez e procura o sintoma.
-## Peça ou desgaste que não muda nada que se possa medir é falha. Uso: godot --headless -s tests/parts_audit.gd -- carro=<id> [pecas] [desgaste] [abuso]
+## Peça ou desgaste que não muda nada que se possa medir é falha. Uso: godot --headless -s tests/parts_audit.gd -- carro=<id> [pecas] [desgaste] [abuso] [parte=0/4] [so=<posição>]
+## Demora minutos por carro: tools/audita_pecas.sh divide em partes e roda todas ao mesmo tempo.
 
 var pkg: VehiclePackage
 var bad := 0
+var _parte := 0
+var _partes := 1
+var _conta := -1
+var _so := ""                 ## só esta posição de peça
 const DT := VehicleSim.DT
 ## Diferença mínima, em fração, para dizer que o motorista ou a oficina percebe.
-const MIN := {"cv": 0.004, "nm": 0.004, "resposta_s": 0.03, "ar_C": 0.02, "agua_C": 0.004, "oleo_C": 0.004, "s0_100": 0.006, "freio_m": 0.01, "freio_quente_m": 0.01, "curva_g": 0.004, "rolagem": 0.02, "partida_s": 0.02, "falhas": 0.02, "troca_s": 0.02, "desgaste": 0.05, "som": 0.01, "patina": 0.1}
+const MIN := {"perde_no_ar_kmh": 0.015, "sai_curva_kmh": 0.005, "cv": 0.004, "nm": 0.004, "resposta_s": 0.03, "ar_C": 0.02, "agua_C": 0.004, "oleo_C": 0.004, "s0_100": 0.006, "freio_m": 0.01, "freio_quente_m": 0.01, "curva_g": 0.004, "rolagem": 0.02, "partida_s": 0.02, "falhas": 0.02, "troca_s": 0.02, "desgaste": 0.05, "som": 0.01, "patina": 0.1}
 
 
 func _init() -> void:
@@ -14,12 +19,20 @@ func _init() -> void:
 	var what := []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("carro="): id = a.get_slice("=", 1)
+		elif a.begins_with("parte="): _parte = int(a.get_slice("=", 1).get_slice("/", 0)); _partes = int(a.get_slice("/", 1))
+		elif a.begins_with("so="): _so = a.get_slice("=", 1)
 		else: what.append(a)
 	pkg = VehiclePackage.open(id)
 	if what.is_empty(): what = ["pecas", "desgaste", "abuso"]
 	for w in what: call(w)
 	print("RESULTADO %s: %d falha(s)" % [id, bad])
 	quit(1 if bad else 0)
+
+
+## Esta prova é desta parte?
+func minha() -> bool:
+	_conta += 1
+	return _conta % _partes == _parte
 
 
 func car(build: Dictionary, wear := {}, dyno := true) -> VehicleSim:
@@ -114,6 +127,13 @@ func measure(build: Dictionary, wear := {}) -> Dictionary:
 		s.steer = minf(i * DT * 0.12, 0.35); s.pedal = 0.35
 		s.step(DT)
 		m.curva_g = maxf(m.curva_g, absf(s.ay) / 9.81); m.rolagem = maxf(m.rolagem, absf(rad_to_deg(s.roll)))
+	# estrada: solta o pé a 200 km/h (só o ar e o rolamento seguram) e sai de curva fechada com o pé no fundo
+	s = car(build, wear, false); crank(s); s.gearbox.select(Gearbox.Sel.N, 0.0); s.set_speed(55.6); s.pedal = 0.0
+	for i in 2500: s.step(DT)
+	m.perde_no_ar_kmh = (55.6 - s.vx) * 3.6
+	s = car(build, wear, false); crank(s); s.gearbox.select(Gearbox.Sel.D, 0.0); s.set_speed(9.0); s.esc_on = false; s.steer = 0.3
+	for i in 1500: s.pedal = minf(i * DT * 2.0, 1.0); s.step(DT)
+	m.sai_curva_kmh = Vector2(s.vx, s.vy).length() * 3.6
 	m.voz = SoundRig.voice(pkg.sound, BuildResolver.resolve(pkg, build).sound)
 	m.voz.mec = BuildResolver.resolve(pkg, build).sound.mech
 	return m
@@ -141,10 +161,12 @@ func pecas() -> void:
 	print("== peças")
 	var cache := {}
 	for slot in PartsCatalog.slots():
+		if _so != "" and slot != _so: continue
 		var list := PartsCatalog.in_slot(slot)
-		var stock: String = PartsCatalog.stage_build(pkg, "stock")[slot]
+		var stock: String = PartsCatalog.stage_build(pkg, "stock").get(slot, "")
+		if stock == "": continue                             # este carro não tem a peça de fábrica (válvula de alívio no aspirado)
 		for p in list:
-			if p.id == stock or slot in ["wheels", "tires"]: continue
+			if p.id == stock or slot in ["wheels", "tires"] or not minha(): continue
 			var done := false
 			for ctx in ["stock", "stage1", "stage2", "stage3"]:
 				var b := PartsCatalog.stage_build(pkg, ctx)
@@ -170,7 +192,7 @@ func desgaste() -> void:
 	var a := measure(b)
 	for k in DamageModel.LABELS:
 		var s := car(b)
-		if k in s.damage.hidden: continue
+		if k in s.damage.hidden or not minha(): continue
 		var m := measure(b, {k: 0.9})
 		var ds := Array(diff(a, m)).filter(func(x): return not x.begins_with("desg."))
 		if ds.is_empty(): bad += 1
@@ -181,6 +203,7 @@ func desgaste() -> void:
 func abuso() -> void:
 	print("== abuso (carga plena contínua; tempo até a primeira peça passar de 65%, desgaste acelerado 20x)")
 	for q in [["original, uso pleno", "stock", {}, 18.0], ["stage 3 completo", "stage3", {}, 18.0], ["stage 2 com radiador ruim e sem vento", "stage2", {"radiator": 0.9}, 0.0], ["original sem óleo", "stock", {"_oleo": 0.15}, 18.0], ["original com mapa de estágio 2", "stock", {"_mapa": 1}, 18.0]]:
+		if not minha(): continue
 		var b := PartsCatalog.stage_build(pkg, q[1])
 		if q[2].has("_mapa"): b.ecu = "ecu_s2"
 		var w: Dictionary = q[2].duplicate()

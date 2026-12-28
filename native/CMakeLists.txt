@@ -15,3 +15,5 @@ endforeach()
 add_executable(tocador EXCLUDE_FROM_ALL src/tocador.cpp)      # só para os testes da central
 target_compile_options(tocador PRIVATE /utf-8 /std:c++17 /EHsc)
 target_link_libraries(tocador PRIVATE windowsapp)
+add_executable(bancada EXCLUDE_FROM_ALL src/som/bancada.cpp)      # gera os bancos de som dos motores; não vai no jogo
+target_compile_options(bancada PRIVATE /utf-8 /std:c++17 /O2 /Ob3 /fp:fast /arch:AVX2 /EHsc)

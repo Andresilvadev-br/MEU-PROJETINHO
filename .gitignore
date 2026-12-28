@@ -27,3 +27,5 @@ game/world/setores/
 game/world/*.set
 game/world/regiao.json
 game/world/texturas/*.png
+# cópia que a Godot faz ao recarregar a extensão
+game/native/bin/~*

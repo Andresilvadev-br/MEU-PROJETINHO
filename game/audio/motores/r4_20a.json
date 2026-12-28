@@ -1,0 +1,98 @@
+{
+ "schema": "projetinho.motor_som/1",
+ "nome": "2.0 aspirado, quatro cilindros",
+ "_nota": "Medidas do motor para a bancada de som. Milímetros, litros e cm². Depois de mudar, rode tools/som/gera.py.",
+ "bancada": {
+  "cil": 4,
+  "diam": 81,
+  "curso": 96.9,
+  "biela": 152,
+  "taxa": 11,
+  "graus": [
+   0,
+   180,
+   360,
+   540
+  ],
+  "prim": [
+   150,
+   95,
+   150,
+   95
+  ],
+  "d_prim": 33,
+  "v_col": 0.55,
+  "l_mid": 600,
+  "d_mid": 54,
+  "turbo": 0,
+  "a_turb": 9,
+  "run": [
+   420,
+   400,
+   420,
+   400
+  ],
+  "d_run": 41,
+  "v_pleno": 3.6,
+  "a_borb": 27,
+  "inercia": 0.15,
+  "dv_a": 32.5,
+  "dv_e": 26.5,
+  "lev_a": 10.6,
+  "lev_e": 9.4,
+  "ivo": -12,
+  "ivc": 236,
+  "evo": -226,
+  "evc": 12,
+  "desigual": 0.02,
+  "giro": [
+   610,
+   7250
+  ],
+  "map": [
+   -0.3,
+   0.28,
+   0.42,
+   0.6,
+   0.8,
+   1.0
+  ]
+ },
+ "variantes": {
+  "g": {
+   "turbo": 1,
+   "a_turb": 5.6,
+   "v_col": 0.6,
+   "map": [
+    -0.32,
+    0.3,
+    0.5,
+    0.75,
+    1.0,
+    1.45,
+    1.95,
+    2.5
+   ]
+  }
+ },
+ "carater": {
+  "inj": 0.12,
+  "valv": 0.65,
+  "corrente": 0.75,
+  "bomba": 0,
+  "assobio": 0,
+  "sopro": 0,
+  "acess": 0.6,
+  "adm": 1.25,
+  "bloco": 0.8,
+  "jato": 0.9,
+  "palhetas": 12,
+  "furo": 81
+ },
+ "bloco": {
+  "semente": 420,
+  "comprimento": 0.46,
+  "aluminio": 1.0,
+  "ganho": 0.85
+ }
+}

@@ -9,7 +9,7 @@ Faz rodas, pneus e freios a partir de uma ficha de números. Fica na aba **Rodas
 4. **Abrir no Blender** mostra a mesma roda em Geometry Nodes, com controles ao vivo e traços que podem ser arrastados. Rode o texto `salvar_ficha.py` para trazer as mudanças de volta.
 5. **Publicar no jogo** gera cada medida à venda, reduz, importa e valida.
 
-Pela linha de comando, a partir de `D:\JOGO`:
+Pela linha de comando, a partir da pasta do projeto:
 ```powershell
 .tools\venv-studio\Scripts\python studio\ferramentas\roda_studio.py original publicar fotos
 ```

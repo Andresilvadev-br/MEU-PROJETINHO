@@ -12,7 +12,7 @@ func _process(dt: float) -> void:
 	_t += dt
 	if _t > 0.1:
 		_t = 0.0
-		queue_redraw()
+		Cluster.redesenha(self)
 
 
 func _draw() -> void:

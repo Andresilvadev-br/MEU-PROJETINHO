@@ -41,6 +41,8 @@ func carro(id: String, tipo := 1, build := {}) -> VehicleSim:
 	var s := VehicleSim.new(); s.configure(r)
 	s.damage = DamageModel.new(); s.damage.configure(r, b)
 	s.engine.ethanol = 1.0; s.engine.reset_temperatures(true); s.chao = plano(tipo); s.poe(0, 0, 0)
+	for q in OS.get_cmdline_user_args():
+		if q.begins_with("pega="): s.pega = float(q.get_slice("=", 1))      # estilo de direção da rua
 	s.engine.ignition = true; s.engine.starter = true
 	for i in 600: s.step(DT)
 	s.engine.starter = false; s.gearbox.select(Gearbox.Sel.D, 0.0)
@@ -121,7 +123,7 @@ func _mede(id: String) -> void:
 	for i in 5000: s.step(DT)
 	m.us = (Time.get_ticks_usec() - t0) / 5000.0
 	print("   ", ", ".join(m.keys().filter(func(q): return q != "id").map(func(q): return "%s %s" % [q, ("%.2f" % m[q]) if m[q] is float else str(m[q])])))
-	ok("aderência lateral de carro de rua", m.g > 0.78 and m.g < 1.12, "%.2f g" % m.g)
+	ok("aderência lateral de carro de rua", m.g > 0.78 * s.pega and m.g < 1.12 * s.pega, "%.2f g" % m.g)
 	ok("tende a abrir a curva, sem exagero", m.sub > 0.5 and m.sub < 5.5, "%.1f graus por g" % m.sub)
 	ok("carroceria inclina de verdade", m.rola > 0.9 and m.rola < 3.5, "%.1f graus a 0,4 g" % m.rola)
 	ok("responde sem ser instantâneo", m.sobe > 0.08 and m.sobe < 0.45 and m.passa < 30.0, "%.2f s, passa %.0f%%" % [m.sobe, m.passa])

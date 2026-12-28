@@ -13,16 +13,19 @@ def mede(p, rpm, cil):
     return dict(b=10 * np.log10(b + 1e-9), rms=20 * np.log10(np.sqrt((a**2).mean()) + 1e-9), pico=abs(a).max(), ordem=10 * np.log10(S[q].max() / np.median(S[(f > 20) & (f < 2000)])), sub=10 * np.log10(sub + 1e-9), cen=(S * f).sum() / S.sum())
 base = {}
 for j in sorted(glob.glob(D + "/*.json")):
-    I = json.load(open(j, encoding="utf8")); M = {(q["nome"], q["cond"]): (mede(q["arq"], q["rpm"], I["cilindros"]), q) for q in I["itens"]}; print("==", I["id"], I["cilindros"], "cilindros", "aspirado" if I["aspirado"] else "turbo")
+    I = json.load(open(j, encoding="utf8"))
+    if "itens" not in I: continue                                                            # volta_*.json é de outro teste
+    M = {(q["nome"], q["cond"]): (mede(q["arq"], q["rpm"], I["cilindros"]), q) for q in I["itens"]}; print("==", I["id"], I["cilindros"], "cilindros", "aspirado" if I["aspirado"] else "turbo")
     for c in ("lenta", "carga"):
         m, q = M["original", c]; ok = m["ordem"] > 15 and m["pico"] < .97; bad += not ok
         print(f"{'[ok]   ' if ok else '[FALHA]'} original {c}: {q['rpm']:.0f} rpm, ignição +{m['ordem']:.0f} dB, {m['rms']:.1f} dB, pico {m['pico']:.2f}, centro {m['cen']:.0f} Hz")
     base[I["id"]] = M["original", "carga"][0]
+    fora = {"frio_pistons_forged": "defeito_frio"}                                          # com quem cada um se compara, quando não é com o original quente
     for n in dict.fromkeys(k[0] for k in M if k[0] != "original"):
         t, best = [], 0
-        for c in ("lenta", "carga"):
-            if (n, c) not in M: continue
-            m, q = M[n, c]; o = M["original", c][0]
+        for c in ("lenta", "carga", "solta"):
+            if (n, c) not in M or (fora.get(n, "original"), c) not in M: continue
+            m, q = M[n, c]; o = M[fora.get(n, "original"), c][0]
             if not q["ligado"]: t.append(f"{c}: motor não pega"); best = 9; continue
             d = m["b"] - o["b"]; w = np.maximum(m["b"], o["b"]) > max(m["b"].max(), o["b"].max()) - 45; dif = abs(d[w]).mean(); pior = abs(d[w]).max(); rit = m["sub"] - o["sub"]; best = max(best, dif, rit / 3, pior / 3)
             t.append(f"{c}: {dif:.1f} dB de diferença (até {pior:.0f}), volume {m['rms'] - o['rms']:+.1f} dB, centro {o['cen']:.0f}→{m['cen']:.0f} Hz, irregular {rit:+.0f} dB, pico {m['pico']:.2f}")

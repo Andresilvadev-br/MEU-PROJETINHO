@@ -28,7 +28,7 @@ func carro(tipo := "manual") -> VehicleSim:
 	var r := BuildResolver.resolve(pkg, b)
 	if r.gearbox.type != tipo:
 		r.gearbox.merge({"type": tipo, "ratios": [3.73, 2.05, 1.36, 1.03, 0.82], "final_drive": 4.2, "reverse_ratio": 3.4, "shift_time_s": 0.30 if tipo == "manual" else 0.12, "efficiency": 0.95}, true)
-		r.converter.lockup_capacity_nm = 300.0
+		r.converter.lockup_capacity_nm = maxf(300.0, r.converter.lockup_capacity_nm)      # embreagem que o motor deste carro pede
 	var s := VehicleSim.new(); s.configure(r)
 	s.damage = DamageModel.new(); s.damage.configure(r, b)
 	s.engine.ethanol = 1.0; s.engine.reset_temperatures(true); s.engine.ignition = true; s.engine.starter = true

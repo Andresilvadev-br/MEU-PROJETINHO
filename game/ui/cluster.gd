@@ -6,6 +6,8 @@ var s: Session
 var sweep := 0.0               ## varredura dos ponteiros ao ligar
 var _pow := 0.0
 var _rpm := 0.0
+var por_s := 30.0             ## vezes por segundo que a tela se redesenha; de fora do carro basta pouco
+var _t := 1.0
 
 
 ## Quadro próprio do carro, em vehicles/<id>/quadro.gd (`extends Cluster`, troca `_draw` e, se a tela tiver outra forma, `tamanho`), ou o digital comum.
@@ -25,7 +27,15 @@ func _process(dt: float) -> void:
 	_pow = move_toward(_pow, 1.0 if on else 0.0, dt * (1.6 if on else 3.0))
 	sweep = minf(sweep + dt * 0.9, 1.0) if on else 0.0
 	_rpm = lerpf(_rpm, s.telemetry.get("rpm", 0.0), minf(dt * 24.0, 1.0))
-	queue_redraw()
+	_t += dt
+	if _t >= 1.0 / por_s:
+		_t = 0.0; redesenha(self)
+
+
+## Redesenha a tela uma vez só; entre uma e outra ela fica como está e não custa nada à placa de vídeo.
+static func redesenha(c: Control) -> void:
+	c.queue_redraw()
+	if c.get_parent() is SubViewport: c.get_parent().render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _arc_text(c: Vector2, r: float, a: float, t: String, fs: int, col: Color) -> void:

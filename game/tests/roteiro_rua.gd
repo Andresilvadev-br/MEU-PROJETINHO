@@ -106,7 +106,9 @@ func _controle() -> void:
 	var cam := m.cam.mode; await _toca(10); _vale(m.cam.mode != cam, "RB troca a câmera")
 	m.cam.poe("motorista"); _eixo(5, 0.5); _eixo(2, 1.0); await _tempo(0.7); _vale(m.cam.olhar.x < -90.0, "andando, analógico direito olha para a direita (%.0f°)" % m.cam.olhar.x); _tela("dir")
 	_eixo(2, 0.0); _eixo(3, -1.0); await _tempo(0.5); _vale(m.cam.olhar.y > 15.0, "para cima olha para cima (%.0f°)" % m.cam.olhar.y); _eixo(3, 0.0); await _tempo(1.4); _vale(m.cam.olhar.length() < 3.0, "solto, volta para a frente")
-	_eixo(5, 0.0); _eixo(4, 1.0); await _tempo(4.0); _vale(absf(sim.vx) < 3.0, "LT freia (%.1f km/h)" % (sim.vx * 3.6)); _eixo(4, 0.0); await _tempo(0.5); m.s.select(Gearbox.Sel.P); await _tempo(0.5)
+	_eixo(5, 0.0); _eixo(4, 1.0); await _tempo(0.4); var vf := sim.vx; var tf := 0.0
+	while sim.vx > 3.0 and tf < 8.0: await _qd(1); tf += get_process_delta_time()
+	_vale(sim.vx <= 3.0 and (vf - sim.vx) / maxf(tf, 0.1) / 9.81 > 0.45, "LT freia (de %.0f km/h em %.1f s, %.2f g)" % [vf * 3.6, tf, (vf - sim.vx) / maxf(tf, 0.1) / 9.81]); await _tempo(0.5); _eixo(4, 0.0); await _tempo(0.5); m.s.select(Gearbox.Sel.P); await _tempo(0.5)
 	_eixo(2, -0.8); _eixo(3, 0.6); await _tempo(0.6); _eixo(2, 0.0); _eixo(3, 0.0); await _tempo(2.0); _vale(m.cam.olhar.x > 30.0 and m.cam.olhar.y < -8.0, "parado, a câmera fica onde foi deixada (%.0f°, %.0f°)" % [m.cam.olhar.x, m.cam.olhar.y]); _tela("dentro")
 	await _toca(8); _vale(m.cam.olhar == Vector2.ZERO, "apertar o analógico direito centraliza")
 	var l: bool = m.s.lights.low; await _toca(11); _vale(m.s.lights.low != l, "direcional para cima liga o farol")
@@ -201,7 +203,8 @@ func _fps() -> void:
 	var linhas := ["qualidade;trecho;fps_medio;fps_1pct_pior;quadro_ms;pior_ms;cpu_render_ms;gpu_ms;logica_ms;fisica_ms;ram_mb;vram_mb;chamadas;mtri"]
 	var seg := 2.0 if sem else 12.0
 	rua.set_process(false); rua.ceu.corre = false; rua.ceu.muda = false
-	for q in ["baixo", "medio", "alto", "ultra"]:
+	var so := Array(OS.get_cmdline_user_args()).filter(func(x): return x.begins_with("so=")).map(func(x): return x.trim_prefix("so="))
+	for q in so if so else ["baixo", "medio", "alto", "ultra"]:
 		App.settings.quality = q; rua.qualidade()
 		for tr in trechos:
 			rua.ceu.salta(tr[2], tr[3])
@@ -232,7 +235,7 @@ func _fps() -> void:
 			for x in ts.slice(n - pt): mal += x
 			linhas.append("%s;%s;%.1f;%.1f;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f;%.0f;%.0f;%d;%.2f" % [q, tr[0], 1000.0 * n / tot, 1000.0 * pt / mal, tot / n, ts[-1], cpu / n, gpu / n, log / n, fis / n, OS.get_static_memory_usage() / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6])
 			print("   ", linhas[-1])
-	ok("medidor completou", linhas.size() == 1 + 4 * trechos.size())
+	ok("medidor completou", linhas.size() == 1 + (so.size() if so else 4) * trechos.size())
 	if not sem:
 		var f := FileAccess.open("user://desempenho_%s.csv" % ("mundo" if m else "pista"), FileAccess.WRITE); f.store_string("\n".join(linhas)); print("   gravado em ", ProjectSettings.globalize_path(f.get_path()))
 

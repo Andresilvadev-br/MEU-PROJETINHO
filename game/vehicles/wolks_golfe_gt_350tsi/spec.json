@@ -1,0 +1,435 @@
+{
+ "schema": "projetinho.spec/1",
+ "note": "Veículo fictício da categoria hatch esportivo 2.0 turbo. 'ref' aponta a fonte e 'conf' diz se é confirmado na fonte, derivado por cálculo ou estimado. Câmbio: relações estimadas; 5ª e 6ª já multiplicadas pela relação entre os dois diferenciais (3,444/4,769). O carro é a gasolina; os números com etanol são estimativa para quem abastecer assim no jogo.",
+ "sources": {
+  "dossie": {
+   "title": "Dossiê Volkswagen Golf GTI 2019 entregue pelo autor",
+   "url": ""
+  },
+  "vw_press": {
+   "title": "Volkswagen Newsroom, apresentação do Golf GTI",
+   "url": "https://www.volkswagen-newsroom.com/en/new-golf-gti-international-press-presentation-2976"
+  },
+  "projetinho": {
+   "title": "Estimativa de engenharia do projeto",
+   "url": ""
+  }
+ },
+ "identity": {
+  "manufacturer": "Wolks",
+  "model": "Golfe GT",
+  "generation": "7,5",
+  "version": "350TSI DSG6",
+  "year": 2019
+ },
+ "values": {
+  "engine.displacement_cc": {
+   "v": 1984,
+   "unit": "cm³",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.cylinders": {
+   "v": 4,
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.layout": {
+   "v": "inline",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.valves_per_cylinder": {
+   "v": 4,
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.bore_mm": {
+   "v": 82.5,
+   "unit": "mm",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "engine.stroke_mm": {
+   "v": 92.8,
+   "unit": "mm",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "engine.compression_ratio": {
+   "v": 9.6,
+   "unit": ":1",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "engine.firing_order": {
+   "v": [
+    1,
+    3,
+    4,
+    2
+   ],
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.fuel": {
+   "v": "gasolina",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.injection": {
+   "v": "direta",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.aspiration": {
+   "v": "turbo",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.power_ethanol_kw": {
+   "v": 169,
+   "unit": "kW",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.power_gasoline_kw": {
+   "v": 169,
+   "unit": "kW",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.power_rpm": {
+   "v": 5500,
+   "unit": "rpm",
+   "ref": "vw_press",
+   "conf": "derivado"
+  },
+  "engine.power_rpm_ethanol": {
+   "v": 5500,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.torque_nm": {
+   "v": 350,
+   "unit": "N·m",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "engine.torque_rpm_min": {
+   "v": 1500,
+   "unit": "rpm",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "engine.torque_rpm_max": {
+   "v": 4500,
+   "unit": "rpm",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "engine.redline_rpm": {
+   "v": 6500,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cut_rpm": {
+   "v": 6800,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.idle_rpm": {
+   "v": 780,
+   "unit": "rpm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.coolant_target_c": {
+   "v": 95,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_target_c": {
+   "v": 102,
+   "unit": "°C",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.cooling_capacity_kw": {
+   "v": 112,
+   "unit": "kW",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "engine.oil_capacity_l": {
+   "v": 5.7,
+   "unit": "L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "turbo.type": {
+   "v": "geometria fixa, wastegate elétrica",
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "turbo.boost_peak_bar": {
+   "v": 1.35,
+   "unit": "bar",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.type": {
+   "v": "dct",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "transmission.ratios": {
+   "v": [
+    2.923,
+    1.792,
+    1.143,
+    0.777,
+    0.5777,
+    0.4615
+   ],
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.reverse_ratio": {
+   "v": 3.264,
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.final_drive": {
+   "v": 4.769,
+   "unit": ":1",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "transmission.drive": {
+   "v": "fwd",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "mass.kerb_kg": {
+   "v": 1317,
+   "unit": "kg",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "mass.front_fraction": {
+   "v": 0.62,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "mass.cg_height_m": {
+   "v": 0.535,
+   "unit": "m",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.length_mm": {
+   "v": 4268,
+   "unit": "mm",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "dim.width_mm": {
+   "v": 1799,
+   "unit": "mm",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "dim.height_mm": {
+   "v": 1456,
+   "unit": "mm",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "dim.wheelbase_mm": {
+   "v": 2631,
+   "unit": "mm",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "dim.track_front_mm": {
+   "v": 1538,
+   "unit": "mm",
+   "ref": "vw_press",
+   "conf": "derivado"
+  },
+  "dim.track_rear_mm": {
+   "v": 1516,
+   "unit": "mm",
+   "ref": "vw_press",
+   "conf": "derivado"
+  },
+  "dim.ground_clearance_mm": {
+   "v": 130,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.approach_deg": {
+   "v": 13.5,
+   "unit": "°",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.departure_deg": {
+   "v": 14.0,
+   "unit": "°",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "dim.turning_circle_m": {
+   "v": 10.9,
+   "unit": "m",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "dim.trunk_l": {
+   "v": 338,
+   "unit": "L",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "mass.payload_kg": {
+   "v": 480,
+   "unit": "kg",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "suspension.front": {
+   "v": "McPherson, mola helicoidal, barra estabilizadora",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "suspension.rear": {
+   "v": "Multilink independente, barra estabilizadora",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "brakes.front": {
+   "v": "Disco ventilado 312 mm, pinça flutuante vermelha",
+   "unit": "",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "brakes.rear": {
+   "v": "Disco 300 mm, pinça flutuante vermelha",
+   "unit": "",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "wheels.rim": {
+   "v": "7.5J x 17",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "wheels.offset_mm": {
+   "v": 49,
+   "unit": "mm",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "wheels.bolt": {
+   "v": "5x112",
+   "unit": "",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "wheels.hub_mm": {
+   "v": 57.1,
+   "unit": "mm",
+   "ref": "vw_press",
+   "conf": "confirmado"
+  },
+  "tires.size": {
+   "v": "225/45 R17",
+   "unit": "",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "fuel.tank_l": {
+   "v": 50,
+   "unit": "L",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "aero.cd": {
+   "v": 0.327,
+   "unit": "",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "aero.frontal_area_m2": {
+   "v": 2.22,
+   "unit": "m²",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.accel_0_100_ethanol_s": {
+   "v": 7.0,
+   "unit": "s",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.accel_0_100_gasoline_s": {
+   "v": 7.0,
+   "unit": "s",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "reference.top_speed_kmh": {
+   "v": 238,
+   "unit": "km/h",
+   "ref": "dossie",
+   "conf": "confirmado"
+  },
+  "reference.economy_highway_ethanol_kml": {
+   "v": 9.0,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.economy_highway_gasoline_kml": {
+   "v": 13.0,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.economy_city_ethanol_kml": {
+   "v": 6.8,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  },
+  "reference.economy_city_gasoline_kml": {
+   "v": 9.8,
+   "unit": "km/L",
+   "ref": "projetinho",
+   "conf": "estimado"
+  }
+ }
+}

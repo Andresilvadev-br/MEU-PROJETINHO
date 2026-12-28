@@ -1,0 +1,68 @@
+{
+ "schema": "projetinho.vehicle/1",
+ "id": "wolks_golfe_gt_370tsi",
+ "display_name": "Wolks Golfe GT 370TSI",
+ "category": "hatch",
+ "fictional": true,
+ "files": {
+  "spec": "spec.json",
+  "physics": "physics.json",
+  "ecu": "ecu.json",
+  "sound": "sound.json",
+  "customization": "customization.json",
+  "animations": "animations.json",
+  "license": "license.json",
+  "model": "model.glb"
+ },
+ "stock_build": {
+  "ecu": "ecu_stock",
+  "turbo": "turbo_stock",
+  "intercooler": "ic_stock",
+  "radiator": "rad_stock",
+  "intake": "intake_stock",
+  "air_filter": "filter_stock",
+  "exhaust": "exhaust_stock",
+  "downpipe": "dp_stock",
+  "muffler": "muffler_stock",
+  "injectors": "inj_stock",
+  "fuel_pump": "pump_stock",
+  "pistons": "pistons_stock",
+  "rods": "rods_stock",
+  "clutch": "clutch_stock",
+  "transmission": "trans_stock",
+  "differential": "diff_stock",
+  "suspension": "susp_stock",
+  "brakes": "brakes_stock",
+  "weight": "weight_stock",
+  "aero": "aero_stock",
+  "wheels": "wheels_helice_18",
+  "tires": "tires_rua_225_40_18",
+  "spark_plugs": "plugs_stock",
+  "battery": "battery_stock"
+ },
+ "stages": {
+  "stage2": {
+   "clutch": "clutch_stock"
+  },
+  "stage3": {
+   "wheels": "wheels_18",
+   "tires": "tires_semislick_225_40_18"
+  }
+ },
+ "parts": {
+  "brakes_stock": {
+   "desc": "Discos de 312 mm ventilados na frente e 300 mm atrás, com pinças vermelhas."
+  },
+  "brakes_sport": {
+   "msg": {
+    "wheels.rim": "Discos de 340 mm não cabem em rodas menores que 17\"."
+   }
+  },
+  "brakes_race": {
+   "name": "Kit 356 mm de 6 pistões",
+   "msg": {
+    "wheels.rim": "Discos de 356 mm exigem rodas de 18\" ou mais."
+   }
+  }
+ }
+}

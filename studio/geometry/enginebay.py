@@ -99,6 +99,8 @@ def main():
     G = np.array([np.c_[xs, a, b] for a, b in rail]); rl = autonormal(G.reshape(-1, 3), np.array([w for i in range(len(rail) - 1) for j in range(89) for w in ([i * 90 + j, (i + 1) * 90 + j, (i + 1) * 90 + j + 1], [i * 90 + j, (i + 1) * 90 + j + 1, i * 90 + j + 1])]), 50)
     rl = rl if rl.n[:90, 2].mean() > 0 else reverse(rl); both(k, "engine_bay", "jamb", rl); both(k, "engine_bay", "rubber", sweep(np.c_[xs[3:-3], ye[3:-3] - .013, ze[3:-3] - .0215], .0055, 10)); [both(k, "engine_bay", "metal_dark", xform(lathe([(0, .005), (.005, .005), (.006, 0)], 6, "z"), (xs[i], ye[i] - .023, ze[i] - .0285))) for i in (12, 34, 56, 78)]
     if hasattr(B, "motor"): B.motor(k)
+    q = ("engine_bay", "jamb")
+    if q in k.parts: k.parts[q] = [cut(m, lambda x, y, z: raw(x, y, z) + .0040)[0] for m in k.parts[q]]      # chapa do cofre nunca passa da lataria
     k.tuck(raw, skip=("downpipe*", "opt_ic*", "gearbox")); k.save("enginebay")
 def torus_m(R, r): t = np.linspace(0, 2 * np.pi, 21)[:-1]; return sweep(np.c_[R * np.cos(t), 0 * t, R * np.sin(t)], r, 8, closed=True, caps=False)
 if __name__ == "__main__": main()

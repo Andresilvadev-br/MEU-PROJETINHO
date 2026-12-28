@@ -173,7 +173,7 @@ func _click() -> void:
 		"motor": s.toggle_engine()
 		"cambio": s.select((s.sim.gearbox.selector + 1) % 5)
 		"freio_mao": s.toggle_handbrake()
-		"sentar": lab.cam.set_mode("motorista")
+		"sentar": lab.cam.set_mode("motorista"); App.sfx("cinto", lab.car.global_position + Vector3(0, .9, 0), lab.car, -4.0)
 		"limpador": s.lights.wiper = not s.lights.wiper
 		"multimidia":
 			if hud.current != "som":

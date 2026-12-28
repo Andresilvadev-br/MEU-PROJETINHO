@@ -1,0 +1,432 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "chevrole_cruzeiro_1_4t",
+ "nome": "Chevrolê Cruzeiro 1.4T",
+ "corpo": "cruzeiro_body",
+ "freios": {
+  "discos": [
+   0.276,
+   0.305,
+   0.33
+  ],
+  "esp": 0.026,
+  "tras": [
+   0.264,
+   0.01
+  ],
+  "et": 44
+ },
+ "volante": {
+  "esq": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     0.3
+    ],
+    "teclas": [
+     [
+      "faixa"
+     ],
+     [
+      "dist"
+     ]
+    ]
+   },
+   {
+    "tipo": "setas",
+    "faixa": [
+     0.3,
+     1
+    ],
+    "teclas": [
+     "RES",
+     "SET",
+     "menos",
+     "CANC",
+     "piloto"
+    ]
+   }
+  ],
+  "dir": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     0.3
+    ],
+    "teclas": [
+     [
+      "voz"
+     ],
+     [
+      "desliga:vermelho"
+     ]
+    ]
+   },
+   {
+    "tipo": "setas",
+    "faixa": [
+     0.3,
+     1
+    ],
+    "teclas": [
+     "cima",
+     "baixo",
+     "dir",
+     "esq",
+     "OK"
+    ]
+   }
+  ]
+ },
+ "porta": {
+  "topo": "dash_soft",
+  "faixa": "dash_soft",
+  "filete": "black",
+  "centro": "leather",
+  "braco": "dash_soft",
+  "costura": "stitch_light",
+  "aro": "black",
+  "bisel": "chrome",
+  "gomos": 0,
+  "l1": [
+   [
+    0,
+    0.014
+   ],
+   [
+    0.5,
+    0.014
+   ],
+   [
+    1,
+    0.014
+   ]
+  ],
+  "l2": [
+   [
+    0,
+    0.15
+   ],
+   [
+    0.12,
+    0.146
+   ],
+   [
+    0.45,
+    0.142
+   ],
+   [
+    0.8,
+    0.15
+   ],
+   [
+    1,
+    0.172
+   ]
+  ],
+  "l3": [
+   [
+    0,
+    0.165
+   ],
+   [
+    0.12,
+    0.185
+   ],
+   [
+    0.35,
+    0.262
+   ],
+   [
+    0.6,
+    0.322
+   ],
+   [
+    0.85,
+    0.33
+   ],
+   [
+    1,
+    0.318
+   ]
+  ],
+  "l4": [
+   [
+    0,
+    0.345
+   ],
+   [
+    0.3,
+    0.372
+   ],
+   [
+    0.65,
+    0.415
+   ],
+   [
+    1,
+    0.43
+   ]
+  ],
+  "puxador": {
+   "forma": "asa",
+   "u": 0.235,
+   "v": 0.092,
+   "a": 0.08,
+   "b": 0.022
+  },
+  "braco_v": [
+   [
+    0.075,
+    0.16
+   ],
+   [
+    0.4,
+    0.206
+   ],
+   [
+    0.88,
+    0.268
+   ],
+   [
+    0.915,
+    0.3
+   ],
+   [
+    0.7,
+    0.33
+   ],
+   [
+    0.36,
+    0.286
+   ],
+   [
+    0.09,
+    0.2
+   ]
+  ],
+  "teclas_u": 0.255,
+  "teclas": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     0.66
+    ],
+    "teclas": [
+     [
+      "vidro",
+      "vidro"
+     ],
+     [
+      "vidro",
+      "vidro"
+     ]
+    ]
+   },
+   {
+    "tipo": "grade",
+    "faixa": [
+     0.66,
+     1
+    ],
+    "teclas": [
+     [
+      "trava"
+     ],
+     [
+      "espelho"
+     ]
+    ]
+   }
+  ],
+  "tras": {
+   "l2": [
+    [
+     0,
+     0.196
+    ],
+    [
+     0.12,
+     0.162
+    ],
+    [
+     0.45,
+     0.142
+    ],
+    [
+     0.8,
+     0.146
+    ],
+    [
+     1,
+     0.166
+    ]
+   ],
+   "l3": [
+    [
+     0,
+     0.206
+    ],
+    [
+     0.12,
+     0.262
+    ],
+    [
+     0.4,
+     0.318
+    ],
+    [
+     0.7,
+     0.322
+    ],
+    [
+     1,
+     0.3
+    ]
+   ],
+   "braco_v": [
+    [
+     0.34,
+     0.236
+    ],
+    [
+     0.6,
+     0.226
+    ],
+    [
+     0.9,
+     0.24
+    ],
+    [
+     0.94,
+     0.268
+    ],
+    [
+     0.78,
+     0.316
+    ],
+    [
+     0.5,
+     0.326
+    ],
+    [
+     0.36,
+     0.29
+    ]
+   ],
+   "teclas_u": 0.42
+  }
+ },
+ "obra": "chevrole_cruzeiro_1_4t",
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.012,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.255,
+ "eixos": ".905,3.605,.780,.3234",
+ "textos": {
+  "placa": "CRZ1T40",
+  "letreiros": [
+   {
+    "no": "tailgate",
+    "texto": "CRUZEIRO",
+    "altura": 0.023,
+    "pos": [
+     0,
+     -0.345,
+     1.031
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "trim_silver"
+   },
+   {
+    "no": "tailgate",
+    "texto": "PREMIER",
+    "altura": 0.019,
+    "pos": [
+     0,
+     0.305,
+     1.031
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "trim_silver"
+   }
+  ]
+ },
+ "fora": "seat_sport_*,steering_sport",
+ "pecas": {
+  "carro:kits/labio_dianteiro/model.glb": [
+   "kit_front_lip"
+  ],
+  "carro:kits/saias/model.glb": [
+   "kit_skirts"
+  ],
+  "carro:kits/difusor/model.glb": [
+   "kit_diffuser"
+  ],
+  "carro:kits/asa_lip/model.glb": [
+   "wing_lip"
+  ],
+  "carro:kits/asa_gt/model.glb": [
+   "wing_gt"
+  ]
+ },
+ "partes": {
+  "*|structure|jamb": 65000,
+  "*|structure|dash_hard": 26000,
+  "*|structure|headliner": 26000,
+  "*|structure|black": 24000,
+  "*|structure|carpet": 16000,
+  "*|door_*|jamb": 24000,
+  "*|door_*|black": 14000,
+  "*|door_*|dash_hard": 20000,
+  "*|hood|jamb": 48000,
+  "*|hood|black": 34000,
+  "exterior|tailgate|paint": 130000,
+  "tampas|tailgate|black": 40000,
+  "exterior|tailgate|gloss_black": 24000,
+  "*|tailgate|jamb": 70000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 80000,
+  "*|dash|dash_soft": 46000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 30000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "exterior|wing_*": 16000,
+  "enginebay|engine_bay|jamb": 26000,
+  "enginebay|*|engine_plastic": 30000,
+  "exterior|bumper_f|black": 80000,
+  "exterior|bumper_r|black": 60000,
+  "exterior|body|clad": 85000,
+  "*|valve_cover|*": 16000,
+  "exterior|bumper_f|trim_silver": 60000,
+  "exterior|bumper_f|gloss_black": 40000,
+  "exterior|body|trim_silver": 16000,
+  "exterior|tailgate|trim_silver": 14000,
+  "*|dash|leather": 50000,
+  "*|console|dash_hard": 46000,
+  "*|dash|gloss_black": 40000,
+  "*|structure|fabric": 50000,
+  "exterior|bumper_r|paint": 110000
+ }
+}

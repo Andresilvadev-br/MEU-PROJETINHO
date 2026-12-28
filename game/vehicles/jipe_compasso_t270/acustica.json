@@ -1,0 +1,190 @@
+{
+ "schema": "projetinho.acustica/1",
+ "_nota": "Escape e admissão peça por peça, da turbina à ponteira (medidas em mm). 'onde' diz qual item da oficina troca a peça. cabine: perda em dB da carroceria fechada por frequência.",
+ "motor": "g4_13t",
+ "buzina": 0.93,
+ "escape": {
+  "entrada": 50,
+  "ponteira": 52,
+  "saidas": 2,
+  "t_entra": 900,
+  "t_sai": 440,
+  "reflexo": 0.52,
+  "pecas": [
+   {
+    "peca": "tubo",
+    "compr": 150,
+    "diam": 54,
+    "onde": "downpipe"
+   },
+   {
+    "peca": "catalisador",
+    "compr": 120,
+    "diam": 118,
+    "celulas": 0.7,
+    "onde": "downpipe"
+   },
+   {
+    "peca": "catalisador",
+    "compr": 90,
+    "diam": 118,
+    "celulas": 0.42,
+    "onde": "downpipe"
+   },
+   {
+    "peca": "tubo",
+    "compr": 520,
+    "diam": 52,
+    "onde": "downpipe"
+   },
+   {
+    "peca": "camara",
+    "compr": 380,
+    "diam": 100,
+    "entra": 120,
+    "sai": 70,
+    "tubo": 50,
+    "onde": "escapamento"
+   },
+   {
+    "peca": "tubo",
+    "compr": 1500,
+    "diam": 50,
+    "onde": "escapamento"
+   },
+   {
+    "peca": "ressonador",
+    "hz": 118,
+    "litros": 6.5,
+    "amortece": 0.35,
+    "onde": "abafador"
+   },
+   {
+    "peca": "camara",
+    "compr": 300,
+    "diam": 154,
+    "entra": 180,
+    "sai": 90,
+    "tubo": 48,
+    "onde": "abafador"
+   },
+   {
+    "peca": "la",
+    "compr": 220,
+    "diam": 50,
+    "eficiencia": 0.6,
+    "onde": "abafador"
+   },
+   {
+    "peca": "camara",
+    "compr": 180,
+    "diam": 154,
+    "entra": 60,
+    "sai": 40,
+    "tubo": 48,
+    "onde": "abafador"
+   },
+   {
+    "peca": "tubo",
+    "compr": 380,
+    "diam": 52,
+    "onde": "ponta"
+   }
+  ]
+ },
+ "admissao": {
+  "boca": 64,
+  "isola_db": 17,
+  "pecas": [
+   {
+    "peca": "tubo",
+    "compr": 220,
+    "diam": 50,
+    "onde": "admissao"
+   },
+   {
+    "peca": "tubo",
+    "compr": 520,
+    "diam": 60,
+    "onde": "admissao"
+   },
+   {
+    "peca": "camara",
+    "compr": 290,
+    "diam": 220,
+    "entra": 70,
+    "sai": 40,
+    "tubo": 64,
+    "onde": "filtro"
+   },
+   {
+    "peca": "ressonador",
+    "hz": 150,
+    "litros": 2.2,
+    "amortece": 0.3,
+    "onde": "admissao"
+   },
+   {
+    "peca": "tubo",
+    "compr": 420,
+    "diam": 66,
+    "onde": "admissao"
+   }
+  ]
+ },
+ "cabine": [
+  [
+   25,
+   -4
+  ],
+  [
+   38,
+   -4
+  ],
+  [
+   70,
+   -13
+  ],
+  [
+   130,
+   -18
+  ],
+  [
+   240,
+   -25
+  ],
+  [
+   500,
+   -35
+  ],
+  [
+   1000,
+   -43
+  ],
+  [
+   2000,
+   -50
+  ],
+  [
+   4000,
+   -57
+  ],
+  [
+   8000,
+   -64
+  ]
+ ],
+ "transmissao": {
+  "entrada": 31,
+  "final": 70,
+  "correia_mm": 0
+ },
+ "alivio": "recirculada",
+ "niveis": {
+  "escape": 1.0,
+  "cofre": 0.85,
+  "rodas": 1.0,
+  "vento": 1.05,
+  "cambio": 0.9
+ }
+}

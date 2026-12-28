@@ -1,0 +1,162 @@
+{
+ "schema": "projetinho.acustica/1",
+ "_nota": "Escape e admissão peça por peça, da turbina à ponteira (medidas em mm). 'onde' diz qual item da oficina troca a peça. cabine: perda em dB da carroceria fechada por frequência.",
+ "motor": "w3_10t",
+ "buzina": 1.0,
+ "escape": {
+  "entrada": 48,
+  "ponteira": 46,
+  "saidas": 1,
+  "t_entra": 880,
+  "t_sai": 470,
+  "reflexo": 0.55,
+  "pecas": [
+   {
+    "peca": "tubo",
+    "compr": 130,
+    "diam": 50,
+    "onde": "downpipe"
+   },
+   {
+    "peca": "catalisador",
+    "compr": 110,
+    "diam": 105,
+    "celulas": 0.9,
+    "onde": "downpipe"
+   },
+   {
+    "peca": "tubo",
+    "compr": 420,
+    "diam": 48,
+    "onde": "downpipe"
+   },
+   {
+    "peca": "camara",
+    "compr": 240,
+    "diam": 115,
+    "entra": 60,
+    "sai": 45,
+    "tubo": 47,
+    "onde": "escapamento"
+   },
+   {
+    "peca": "tubo",
+    "compr": 1250,
+    "diam": 47,
+    "onde": "escapamento"
+   },
+   {
+    "peca": "camara",
+    "compr": 210,
+    "diam": 170,
+    "entra": 110,
+    "sai": 60,
+    "tubo": 45,
+    "onde": "abafador"
+   },
+   {
+    "peca": "camara",
+    "compr": 170,
+    "diam": 170,
+    "entra": 35,
+    "sai": 90,
+    "tubo": 45,
+    "onde": "abafador"
+   },
+   {
+    "peca": "tubo",
+    "compr": 330,
+    "diam": 45,
+    "onde": "ponta"
+   }
+  ]
+ },
+ "admissao": {
+  "boca": 62,
+  "isola_db": 13,
+  "pecas": [
+   {
+    "peca": "tubo",
+    "compr": 170,
+    "diam": 48,
+    "onde": "admissao"
+   },
+   {
+    "peca": "tubo",
+    "compr": 420,
+    "diam": 58,
+    "onde": "admissao"
+   },
+   {
+    "peca": "camara",
+    "compr": 230,
+    "diam": 190,
+    "entra": 40,
+    "sai": 60,
+    "tubo": 60,
+    "onde": "filtro"
+   },
+   {
+    "peca": "tubo",
+    "compr": 340,
+    "diam": 62,
+    "onde": "admissao"
+   }
+  ]
+ },
+ "cabine": [
+  [
+   25,
+   -3
+  ],
+  [
+   45,
+   -5
+  ],
+  [
+   80,
+   -11
+  ],
+  [
+   130,
+   -15
+  ],
+  [
+   240,
+   -21
+  ],
+  [
+   500,
+   -30
+  ],
+  [
+   1000,
+   -38
+  ],
+  [
+   2000,
+   -45
+  ],
+  [
+   4000,
+   -53
+  ],
+  [
+   8000,
+   -60
+  ]
+ ],
+ "transmissao": {
+  "entrada": 29,
+  "final": 67,
+  "correia_mm": 0
+ },
+ "alivio": "recirculada",
+ "niveis": {
+  "escape": 1.0,
+  "cofre": 0.95,
+  "rodas": 1.0,
+  "vento": 1.0,
+  "cambio": 1.0
+ }
+}

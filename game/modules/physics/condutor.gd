@@ -3,6 +3,8 @@ extends RefCounted
 ## As mãos e os pés de quem dirige: transforma tecla, alavanca ou volante em esterço e pedais.
 ## Não muda a física. O carro obedece sempre às mesmas leis; aqui só se decide o quanto o volante gira e com que pressa.
 
+const AMORTECE := [0.0, 0.45, 0.60]      ## quanto o volante alivia por giro sobrando (segundos)
+
 var ajuda := 1                 ## 0 nenhuma, 1 equilibrada, 2 completa
 var pressa := 1.0              ## sensibilidade: multiplica a rapidez do volante
 var _v := 0.0                  ## velocidade do volante, para começar e parar macio
@@ -13,7 +15,7 @@ func vira(dt: float, sim: VehicleSim, quer: float, tecla: bool) -> void:
 	var c: Dictionary = sim.cfg.chassis
 	var vmax := deg_to_rad(sim.cfg.steering.max_wheel_deg)
 	var v := absf(sim.vx)
-	var mu: float = float(sim.cfg.tire.mu) * float(sim.cfg.tire.get("lateral", 1.0)) * float(sim.cfg.tire_grip)
+	var mu: float = float(sim.cfg.tire.mu) * float(sim.cfg.tire.get("lateral", 1.0)) * float(sim.cfg.tire_grip) * sim.pega
 	if sim.chao:
 		mu *= sim.chao.aderencia(sim.piso[0])
 	# ângulo em que o pneu da frente rende mais; além dele só arrasta
@@ -22,6 +24,9 @@ func vira(dt: float, sim: VehicleSim, quer: float, tecla: bool) -> void:
 	var lim := vmax
 	if v > 3.0:
 		lim = clampf(curva + bom * [1.25, 0.95, 0.75][ajuda], 0.03, vmax)
+	# em baixa velocidade a mão gira mais o volante: meia alavanca já faz a esquina
+	if not tecla:
+		quer = signf(quer) * pow(absf(quer), lerpf(0.78, 1.0, clampf((v - 8.0) / 16.0, 0.0, 1.0)))
 	var alvo := quer * lim
 	var rapido := false
 	if sim.vx > 6.0:
@@ -30,9 +35,15 @@ func vira(dt: float, sim: VehicleSim, quer: float, tecla: bool) -> void:
 		if ajuda > 0:
 			# traseira escapando: o volante procura sozinho a direção em que o carro anda
 			var tras := atan2(sim.vy - b * sim.yaw_rate, v)
-			var sobra := absf(tras) - [0.0, 0.10, 0.06][ajuda] as float
+			var sobra := absf(tras) - bom * ([0.0, 1.2, 0.85][ajuda] as float)      # antes disso é curva forte, não escapada
 			if sobra > 0.0:
 				alvo += signf(tras) * sobra * [0.0, 0.75, 1.1][ajuda]
+				rapido = true
+			# o carro já gira o que a aderência aguenta: alivia o volante antes de a traseira sair, em vez de frear a roda
+			var teto_giro := mu * VehicleSim.G / v
+			var passou := absf(sim.yaw_rate) - teto_giro * ([0.0, 0.93, 0.88][ajuda] as float)
+			if passou > 0.0:
+				alvo -= signf(sim.yaw_rate) * passou * AMORTECE[ajuda]
 				rapido = true
 		# nunca vira a roda muito além do que o pneu aproveita, contado da direção em que o eixo anda
 		var eixo := atan2(sim.vy + a * sim.yaw_rate, v)
@@ -79,5 +90,6 @@ static func alavanca(x: float, folga: float, curva: float) -> float:
 static func aplica(sim: VehicleSim, d: Dictionary) -> void:
 	sim.abs_on = d.get("abs", true) and sim.cfg.brakes.get("abs", true)
 	sim.tcs_on = d.get("tcs", true)
+	sim.pega = float(d.get("pega", 1.0))
 	sim.esc_on = int(d.get("esc", 2)) > 0
 	sim.esc_nivel = maxi(int(d.get("esc", 2)), 1)

@@ -45,6 +45,6 @@ Não tem modelo 3D: a malha é montada a partir da medida, em `modules/garage/ti
 
 ## Conferir
 ```powershell
-cd D:\JOGO\game; ..\.tools\godot\Godot_v4.8-stable_win64.exe --path . -- --roteiro=pecas
+cd game; ..\.tools\godot\Godot_v4.8-stable_win64.exe --path . -- --roteiro=pecas
 ```
 O roteiro instala todas as rodas, kits, bancos e volantes e salva fotos em `game/tests/out/`. Ele usa uma garagem de teste, separada da do jogador.

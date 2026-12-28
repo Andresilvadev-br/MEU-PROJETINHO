@@ -44,7 +44,7 @@ static func base(pkg: VehiclePackage) -> Dictionary:
 			"track_r": pkg.value("dim.track_rear_mm") * 0.001, "cd": pkg.value("aero.cd"), "area": pkg.value("aero.frontal_area_m2"),
 			"i_yaw": p.inertia.yaw, "i_pitch": p.inertia.pitch, "i_roll": p.inertia.roll, "ride_drop": 0.0,
 		},
-		"sound": {"intake": 1.0, "exhaust": 1.0, "bright": 1.0, "pops": 0.0, "spool": 1.0, "spool_pitch": 1.0, "pipe": 1.0, "muffle": 1.0, "mech": 1.0},
+		"sound": {"intake": 1.0, "exhaust": 1.0, "bright": 1.0, "pops": 0.0, "spool": 1.0, "spool_pitch": 1.0, "pipe": 1.0, "muffle": 1.0, "mech": 1.0, "cat": 1.0, "dp": 1.0, "reson": 1.0, "caixa": 1.0, "filtro": 1.0, "alivio": 1.0, "folga": 1.0, "forro": 1.0},
 		"visual": {}, "tire_grip": 1.0,
 	}
 

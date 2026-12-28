@@ -127,10 +127,13 @@ func t_tuning() -> void:
 			last = r.peak.power_cv
 
 
-static func accel(s: VehicleSim, target: float, limit := 40.0) -> float:
+static func accel(s: VehicleSim, target: float, limit := 40.0, largada := false) -> float:
 	s.gearbox.select(Gearbox.Sel.D, 0.0)
 	s.brake = 1.0
 	for i in 300: s.step(VehicleSim.DT)
+	if largada:                                  # controle de largada: freio e acelerador juntos até a turbina encher
+		s.pedal = 1.0
+		for i in int(2.0 / VehicleSim.DT): s.step(VehicleSim.DT)
 	s.brake = 0.0
 	s.pedal = 1.0
 	var t := 0.0
@@ -155,7 +158,9 @@ func _after_pull() -> void:
 
 func t_road() -> void:
 	var s := make()
-	near("0-100 km/h etanol", accel(s, 100.0), ref("reference.accel_0_100_ethanol_s"), 0.8, "s")
+	var larga: bool = pkg.value("transmission.launch_control", 0) == 1      # a marca mede com o controle de largada quando o carro tem
+	if larga: print("   saindo da marcha lenta: %.2f s" % accel(make(), 100.0))
+	near("0-100 km/h etanol" + (" com controle de largada" if larga else ""), accel(s, 100.0, 40.0, larga), ref("reference.accel_0_100_ethanol_s"), 0.8, "s")
 	var t := 0.0
 	while t < 90.0:
 		s.step(VehicleSim.DT); t += VehicleSim.DT

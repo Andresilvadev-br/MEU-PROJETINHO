@@ -1,0 +1,130 @@
+{
+ "id": "forquilha",
+ "nome": "Forquilha",
+ "desc": "Cinco pares de lâminas que se abrem em forquilha, face diamantada e fundo grafite.",
+ "carro": "chevrole_cruzeiro_1_4t",
+ "n": 5,
+ "aro": 17,
+ "tala": 7.0,
+ "et": 42,
+ "furos": [
+  5,
+  105
+ ],
+ "cubo": 56.6,
+ "concavidade": 0.014,
+ "perfil": 1.2,
+ "espessura": 0.03,
+ "saida": 0.2,
+ "arredonda": 0.0028,
+ "fusao": 0.0045,
+ "cubo_r": 0.2,
+ "face": "rim_face",
+ "fundo": "rim_pocket",
+ "tambor": "rim_barrel",
+ "tracos": [
+  {
+   "p": [
+    [
+     0.235,
+     0.04
+    ],
+    [
+     0.4,
+     0.066
+    ],
+    [
+     0.6,
+     0.078
+    ],
+    [
+     0.76,
+     0.135
+    ],
+    [
+     0.965,
+     0.272
+    ]
+   ],
+   "w": [
+    0.052,
+    0.056,
+    0.062,
+    0.088,
+    0.15
+   ],
+   "espelho": 1,
+   "vinco": 0.1
+  },
+  {
+   "p": [
+    [
+     0.15,
+     0
+    ],
+    [
+     0.4,
+     0
+    ],
+    [
+     0.585,
+     0
+    ]
+   ],
+   "w": [
+    0.17,
+    0.15,
+    0.17
+   ],
+   "alt": -0.01,
+   "pintado": 1
+  }
+ ],
+ "anel": {
+  "larg": 0.042,
+  "desce": 0.004,
+  "esp": 0.012
+ },
+ "calota": {
+  "r": 0.03,
+  "letra": "C"
+ },
+ "parafuso": {
+  "cor": "chrome"
+ },
+ "publica": {
+  "brand": "Original",
+  "bolt": [
+   "5x105"
+  ],
+  "quality": 0.8,
+  "life": 1.0,
+  "level": 0,
+  "sizes": [
+   {
+    "rim": 17,
+    "width": 7.0,
+    "id": "wheels_forquilha_17",
+    "price": 0,
+    "rim_mass": 10.6
+   },
+   {
+    "rim": 18,
+    "width": 7.5,
+    "price": 3000,
+    "rim_mass": 11.9
+   }
+  ]
+ },
+ "main": "rim_face",
+ "pneu": [
+  215,
+  50,
+  "touring"
+ ],
+ "freio": [
+  0.3,
+  0.026
+ ],
+ "fase": 100.0
+}

@@ -25,6 +25,8 @@ part("turbo_hybrid","turbo","Turbina híbrida","Carcaça original com rotor maio
 part("turbo_big","turbo","Turbina Stage 3","Mais fôlego em alta, com mais lag.","Ventania",8900,1.9,.88,.9,3,set={"engine.compressor_radius":.0262,"engine.choke_flow":.225,"engine.opt_flow":.108,"engine.turbo_inertia":3.3e-5,"engine.turbine_k":1.35e-5,"ratings.turbo_speed":20500},mul={"engine.eta_c":1.04,"engine.eta_t":1.03},prov={"level":3,"flange":"T-W3"},fits=ENG,sound={"spool":2.1,"spool_pitch":.80},
      req=[need("downpipe","flow",">=",1.3,B,"A saída desta turbina não encaixa no downpipe original."),need("clutch","torque",">=",330,W,"A embreagem de bloqueio original deve patinar.")])
 # ---------------- intercooler / radiador
+part("bov_stock","relief","Válvula recirculada","Devolve o ar para a admissão, quase sem barulho.",quality=.85,fits=ENG)
+part("bov_open","relief","Válvula aberta para o ar","Solta a pressão para fora quando você tira o pé: dá aquele sopro alto. Não aumenta a potência.","Ventania",890,.2,.85,1.0,1,fits=ENG,sound={"alivio":.2})
 part("ic_stock","intercooler","Intercooler original","Integrado ao coletor de admissão.",prov={"cap":1.0},fits=ENG)
 part("ic_sport","intercooler","Intercooler frontal","Colmeia maior, demora a saturar.","Geada",2400,3.2,.85,1,2,set={"engine.ic_eff":.84,"engine.ic_heat":10.0},mul={"engine.ic_restriction":.85},prov={"cap":1.5},fits=ENG,visual={"intercooler":"front"})
 part("ic_race","intercooler","Intercooler de competição","Volume alto e baixa restrição.","Geada",4300,5.4,.9,1,3,set={"engine.ic_eff":.90,"engine.ic_heat":15.0},mul={"engine.ic_restriction":.7,"engine.manifold_volume":1.35},prov={"cap":2.2},fits=ENG,visual={"intercooler":"front_big"})
@@ -33,16 +35,16 @@ part("rad_sport","radiator","Radiador de alumínio","Mais troca de calor para us
 part("rad_race","radiator","Radiador duplo + óleo","Radiador de alumínio com trocador de óleo externo.","Geada",3600,4.0,.92,1,3,mul={"engine.cooling_gain":1.7,"engine.oil_ua":1.6},prov={"cap":1.7},fits=ENG)
 # ---------------- admissão
 part("intake_stock","intake","Admissão original","Caixa ressonadora fechada.",prov={"flow":1.0},fits=ENG)
-part("intake_cold","intake","Admissão fria","Duto direto, som de sucção presente.","Ventania",1450,-.6,.84,1,1,mul={"engine.intake_restriction":.55},prov={"flow":1.5},fits=ENG,sound={"intake":1.9},visual={"intake":"cold"})
+part("intake_cold","intake","Admissão fria","Duto direto, som de sucção presente.","Ventania",1450,-.6,.84,1,1,mul={"engine.intake_restriction":.55},prov={"flow":1.5},fits=ENG,sound={"intake":1.9,"caixa":.2},visual={"intake":"cold"})
 part("filter_stock","air_filter","Filtro de papel","",life=.6,prov={"flow":1.0},fits=ENG)
-part("filter_sport","air_filter","Filtro lavável","Menos restrição.","Ventania",320,-.1,.82,.8,1,mul={"engine.intake_restriction":.82},prov={"flow":1.25},fits=ENG,sound={"intake":1.2})
+part("filter_sport","air_filter","Filtro lavável","Menos restrição.","Ventania",320,-.1,.82,.8,1,mul={"engine.intake_restriction":.82},prov={"flow":1.25},fits=ENG,sound={"intake":1.2,"filtro":1.2})
 # ---------------- escape
 part("dp_stock","downpipe","Downpipe original","Com catalisador de fábrica.",prov={"flow":1.0},fits=ENG)
-part("dp_sport","downpipe","Downpipe esportivo","Catalisador de alto fluxo.","Aço Bravo",2100,-1.4,.86,1,2,mul={"engine.exhaust_restriction":.58,"engine.turbine_k":1.03},prov={"flow":1.5},fits=ENG,sound={"exhaust":1.35,"bright":1.2,"pops":.25})
-part("dp_race","downpipe","Downpipe de pista","Passagem livre, uso em circuito fechado.","Aço Bravo",2600,-3.0,.86,1,3,mul={"engine.exhaust_restriction":.42,"engine.turbine_k":1.05},prov={"flow":2.0},fits=ENG,sound={"exhaust":1.7,"bright":1.45,"pops":.5})
+part("dp_sport","downpipe","Downpipe esportivo","Catalisador de alto fluxo.","Aço Bravo",2100,-1.4,.86,1,2,mul={"engine.exhaust_restriction":.58,"engine.turbine_k":1.03},prov={"flow":1.5},fits=ENG,sound={"exhaust":1.35,"bright":1.2,"pops":.25,"cat":.45,"dp":1.12})
+part("dp_race","downpipe","Downpipe de pista","Passagem livre, uso em circuito fechado.","Aço Bravo",2600,-3.0,.86,1,3,mul={"engine.exhaust_restriction":.42,"engine.turbine_k":1.05},prov={"flow":2.0},fits=ENG,sound={"exhaust":1.7,"bright":1.45,"pops":.5,"cat":.05,"dp":1.22})
 part("exhaust_stock","exhaust","Escapamento original","",prov={"dia":50},fits=ENG)
-part("exhaust_sport","exhaust","Escapamento 2,5\"","Aço inox com curvas suaves.","Aço Bravo",2300,-2.5,.87,1,2,mul={"engine.exhaust_restriction":.70},prov={"dia":63},fits=ENG,sound={"exhaust":1.35,"pipe":1.12},visual={"exhaust":"dual"})
-part("exhaust_race","exhaust","Escapamento 3\" titânio","Mínima contrapressão.","Aço Bravo",7200,-7.0,.92,1,3,mul={"engine.exhaust_restriction":.52},prov={"dia":76},fits=ENG,sound={"exhaust":1.6,"pipe":1.2,"bright":1.2},visual={"exhaust":"quad"})
+part("exhaust_sport","exhaust","Escapamento 2,5\"","Aço inox com curvas suaves.","Aço Bravo",2300,-2.5,.87,1,2,mul={"engine.exhaust_restriction":.70},prov={"dia":63},fits=ENG,sound={"exhaust":1.35,"pipe":1.12,"reson":.6},visual={"exhaust":"dual"})
+part("exhaust_race","exhaust","Escapamento 3\" titânio","Mínima contrapressão.","Aço Bravo",7200,-7.0,.92,1,3,mul={"engine.exhaust_restriction":.52},prov={"dia":76},fits=ENG,sound={"exhaust":1.6,"pipe":1.2,"bright":1.2,"reson":0.0},visual={"exhaust":"quad"})
 part("muffler_stock","muffler","Abafador original","",prov={"damp":1.0},fits=ENG)
 part("muffler_sport","muffler","Abafador esportivo","Grave encorpado sem exagero.","Aço Bravo",890,-1.5,.85,.9,1,mul={"engine.exhaust_restriction":.90},prov={"damp":.6},fits=ENG,sound={"muffle":.58})
 part("muffler_open","muffler","Ponteira direta","Praticamente sem abafamento.","Aço Bravo",450,-4.0,.7,.9,2,mul={"engine.exhaust_restriction":.80},prov={"damp":.2},fits=ENG,sound={"muffle":.18,"pops":.3})
@@ -59,7 +61,7 @@ part("battery_stock","battery","Bateria 60 Ah","",life=.7,prov={"ah":60})
 part("battery_agm","battery","Bateria AGM 70 Ah","","Centelha",1150,1.5,.93,1,1,mul={"engine.starter_power":1.12},prov={"ah":70})
 # ---------------- internos
 part("pistons_stock","pistons","Pistões originais","Alumínio fundido.",prov={"pressure":118},fits=ENG)
-part("pistons_forged","pistons","Pistões forjados","Suportam mais pressão; taxa um pouco menor.","Forja Sul",5400,.12,.93,1.3,3,set={"ratings.peak_pressure":190,"engine.compression_ratio":9.8},mul={"engine.friction_gain":1.03},prov={"pressure":190},fits=ENG,sound={"mech":1.35})
+part("pistons_forged","pistons","Pistões forjados","Suportam mais pressão; taxa um pouco menor.","Forja Sul",5400,.12,.93,1.3,3,set={"ratings.peak_pressure":190,"engine.compression_ratio":9.8},mul={"engine.friction_gain":1.03},prov={"pressure":190},fits=ENG,sound={"folga":1.35})
 part("rods_stock","rods","Bielas originais","",prov={"torque":265},fits=ENG)
 part("rods_forged","rods","Bielas forjadas","","Forja Sul",3900,.2,.93,1.3,3,set={"ratings.rod_torque":440,"ratings.rod_rpm":8200},prov={"torque":440},fits=ENG)
 # ---------------- transmissão
@@ -78,8 +80,8 @@ part("brakes_sport","brakes","Discos 312 mm","Pinças maiores e pastilhas de alt
 part("brakes_race","brakes","Kit 345 mm de 6 pistões","Resistência a fadiga para uso contínuo.","Mordida",11800,2.0,.95,1.1,3,mul={"brakes.front_torque_max":1.5,"brakes.rear_torque_max":1.2,"brakes.heat_kj_k_front":1.9},add={"brakes.fade_c":180},prov={"min_rim":18},req=[need("wheels","rim",">=",18,B,"Discos de 345 mm exigem rodas de 18\" ou mais.")],visual={"brakes":"race"})
 # ---------------- peso e ar por baixo: nada aqui aparece por fora, por isso não pede peça 3D
 part("weight_stock","weight","Acabamento completo","Isolamento, estepe e ferramentas de fábrica.",quality=.95)
-part("weight_light","weight","Alívio de peso","Sem estepe, ferramentas e parte do isolamento. O motor se ouve mais por dentro.","Pena",900,-38,.9,1,1,add={"chassis.cg_h":.004},sound={"mech":1.12})
-part("weight_race","weight","Alívio de pista","Sem isolamento nem forros do assoalho e com vidros traseiros finos.","Pena",3800,-86,.9,1,2,add={"chassis.cg_h":.010},sound={"mech":1.3})
+part("weight_light","weight","Alívio de peso","Sem estepe, ferramentas e parte do isolamento. O motor se ouve mais por dentro.","Pena",900,-38,.9,1,1,add={"chassis.cg_h":.004},sound={"forro":.8})
+part("weight_race","weight","Alívio de pista","Sem isolamento nem forros do assoalho e com vidros traseiros finos.","Pena",3800,-86,.9,1,2,add={"chassis.cg_h":.010},sound={"forro":.5})
 part("aero_stock","aero","Assoalho original","",quality=.95)
 part("aero_flat","aero","Assoalho liso","Placas embaixo do carro: menos arrasto na estrada.","Vento Leste",1900,4.5,.9,1,1,mul={"chassis.cd":.945},add={"handling.cl_f":-.03,"handling.cl_r":-.03})
 part("aero_track","aero","Assoalho com difusor","Puxa o carro para o chão em alta. Segura mais nas curvas rápidas e perde um pouco de velocidade final.","Vento Leste",6200,9.0,.9,1,3,mul={"chassis.cd":1.03},add={"handling.cl_f":-.16,"handling.cl_r":-.19})
@@ -91,7 +93,7 @@ stages = {
  "stage2":{"name":"Stage 2","parts":{"ecu":"ecu_s2","air_filter":"filter_sport","spark_plugs":"plugs_cold","intake":"intake_cold","intercooler":"ic_sport","downpipe":"dp_sport","exhaust":"exhaust_sport","muffler":"muffler_sport","clutch":"clutch_sport","radiator":"rad_sport"}},
  "stage3":{"name":"Stage 3","parts":{"ecu":"ecu_s3","air_filter":"filter_sport","spark_plugs":"plugs_cold","intake":"intake_cold","intercooler":"ic_race","downpipe":"dp_race","exhaust":"exhaust_race","muffler":"muffler_sport","clutch":"clutch_sport","radiator":"rad_race","turbo":"turbo_big","injectors":"inj_race","fuel_pump":"pump_race","pistons":"pistons_forged","rods":"rods_forged","transmission":"trans_sport","differential":"diff_lsd","suspension":"susp_coil","brakes":"brakes_sport","wheels":"wheels_18","tires":"tires_215_45_18"}},
 }
-slots = {k:v for k,v in [("ecu","ECU"),("turbo","Turbina"),("intercooler","Intercooler"),("radiator","Radiador"),("intake","Admissão"),("air_filter","Filtro de ar"),("downpipe","Downpipe"),("exhaust","Escapamento"),("muffler","Abafador"),("injectors","Injetores"),("fuel_pump","Bomba de combustível"),("spark_plugs","Velas"),("pistons","Pistões"),("rods","Bielas"),("clutch","Embreagem"),("transmission","Transmissão"),("differential","Diferencial"),("suspension","Suspensão"),("brakes","Freios"),("weight","Peso"),("aero","Aerodinâmica"),("wheels","Rodas"),("tires","Pneus"),("battery","Bateria")]}
+slots = {k:v for k,v in [("ecu","ECU"),("turbo","Turbina"),("relief","Válvula de alívio"),("intercooler","Intercooler"),("radiator","Radiador"),("intake","Admissão"),("air_filter","Filtro de ar"),("downpipe","Downpipe"),("exhaust","Escapamento"),("muffler","Abafador"),("injectors","Injetores"),("fuel_pump","Bomba de combustível"),("spark_plugs","Velas"),("pistons","Pistões"),("rods","Bielas"),("clutch","Embreagem"),("transmission","Transmissão"),("differential","Diferencial"),("suspension","Suspensão"),("brakes","Freios"),("weight","Peso"),("aero","Aerodinâmica"),("wheels","Rodas"),("tires","Pneus"),("battery","Bateria")]}
 out = pathlib.Path(__file__).parents[1]/"game/parts/catalog.json"
 ids=[p["id"] for p in P]; assert len(ids)==len(set(ids)); assert all(p["slot"] in slots for p in P)
 for s in stages.values(): assert all(v in ids for k,v in s["parts"].items() if k not in ("wheels","tires"))

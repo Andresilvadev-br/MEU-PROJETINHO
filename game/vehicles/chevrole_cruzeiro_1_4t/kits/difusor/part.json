@@ -1,0 +1,15 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "kits",
+ "slot": "diffuser",
+ "id": "difusor",
+ "name": "Difusor com aletas",
+ "model": "model.glb",
+ "mount": {
+  "kit_diffuser": "bumper_r"
+ },
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto"
+ }
+}

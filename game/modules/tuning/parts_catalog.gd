@@ -48,13 +48,16 @@ static func select(pkg: VehiclePackage) -> void:
 	if not own.is_empty():
 		_data.parts = _data.parts.map(func(p): return _overlay(p.duplicate(true), own[p.id]) if own.has(p.id) else p)
 	_index()
-	for slot in ["wheels", "tires"]:                            # peso mostrado = diferença para o conjunto de fábrica deste carro
-		var de_serie: float = _by_id.get(pkg.manifest.get("stock_build", {}).get(slot, ""), {}).get("mass", 0.0)
+	for slot in ["wheels", "tires"]:                            # peso mostrado = diferença para o conjunto de fábrica deste carro; a peça de fábrica dele aparece como original, sem preço
+		var serie: String = pkg.manifest.get("stock_build", {}).get(slot, "")
+		var de_serie: float = _by_id.get(serie, {}).get("mass", 0.0)
 		_data.parts = _data.parts.map(func(p):
 			if p.slot != slot:
 				return p
 			var q: Dictionary = p.duplicate()
 			q.mass = snappedf(p.mass - de_serie, 0.1)
+			if p.id == serie:
+				q.price = 0; q.brand = "Original"
 			return q)
 	_index()
 

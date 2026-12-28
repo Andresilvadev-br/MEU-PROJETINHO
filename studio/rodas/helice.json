@@ -1,0 +1,140 @@
+{
+ "id": "helice",
+ "nome": "Hélice",
+ "desc": "Cinco pás inteiras e tortas que alargam até a borda, face diamantada, vãos abertos e laterais em preto brilhante.",
+ "carro": "wolks_golfe_gt_370tsi",
+ "n": 5,
+ "aro": 18,
+ "tala": 7.5,
+ "et": 49,
+ "furos": [
+  5,
+  112
+ ],
+ "furo_giro": 3,
+ "cubo": 57.1,
+ "concavidade": 0.013,
+ "perfil": 1.3,
+ "espessura": 0.028,
+ "saida": 0.12,
+ "arredonda": 0.0022,
+ "fusao": 0.003,
+ "chanfro": 0.0014,
+ "cubo_r": 0.2,
+ "fase": 78,
+ "face": "rim_face",
+ "fundo": "rim_pocket",
+ "tambor": "rim_barrel",
+ "tracos": [
+  {
+   "p": [
+    [
+     0.165,
+     -0.15
+    ],
+    [
+     0.4,
+     -0.135
+    ],
+    [
+     0.62,
+     -0.105
+    ],
+    [
+     0.84,
+     -0.06
+    ],
+    [
+     0.985,
+     -0.02
+    ]
+   ],
+   "w": [
+    0.115,
+    0.185,
+    0.262,
+    0.345,
+    0.4
+   ]
+  },
+  {
+   "p": [
+    [
+     0.17,
+     0.01
+    ],
+    [
+     0.4,
+     0.03
+    ],
+    [
+     0.66,
+     0.085
+    ],
+    [
+     0.95,
+     0.165
+    ]
+   ],
+   "w": [
+    0.075,
+    0.07,
+    0.066,
+    0.066
+   ],
+   "alt": -0.01,
+   "pintado": 1,
+   "vinco": 0.1
+  }
+ ],
+ "anel": {
+  "larg": 0.034,
+  "desce": 0.0005,
+  "esp": 0.013,
+  "face": 1
+ },
+ "calota": {
+  "r": 0.03,
+  "letra": "W"
+ },
+ "parafuso": {
+  "cor": "metal_dark"
+ },
+ "main": "rim_face",
+ "pneu": [
+  225,
+  40,
+  "sport"
+ ],
+ "freio": [
+  0.312,
+  0.025
+ ],
+ "publica": {
+  "brand": "Original",
+  "bolt": [
+   "5x112"
+  ],
+  "quality": 0.88,
+  "life": 1.0,
+  "level": 0,
+  "sizes": [
+   {
+    "rim": 18,
+    "width": 7.5,
+    "id": "wheels_helice_18",
+    "price": 0,
+    "rim_mass": 12.1,
+    "offset": 50
+   },
+   {
+    "rim": 19,
+    "width": 8,
+    "price": 5200,
+    "rim_mass": 13.4,
+    "offset": 50
+   }
+  ]
+ },
+ "aba": "rim_pocket"
+}

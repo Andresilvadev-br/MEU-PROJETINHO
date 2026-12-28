@@ -184,24 +184,6 @@
   "placa": "FTB2T70",
   "letreiros": [
    {
-    "no": "bumper_f",
-    "texto": "FIATI",
-    "altura": 0.088,
-    "pos": [
-     0,
-     0,
-     0.785
-    ],
-    "rot": [
-     90,
-     0,
-     -90
-    ],
-    "assenta": "gloss_black",
-    "material": "trim_silver",
-    "relevo": 0.004
-   },
-   {
     "no": "tailgate",
     "texto": "FIATI",
     "altura": 0.042,
@@ -314,6 +296,9 @@
   "enginebay|engine_bay|jamb": 26000,
   "enginebay|*|engine_plastic": 30000,
   "exterior|bumper_f|black": 80000,
+  "exterior|bumper_f|skid": 90000,
+  "exterior|bumper_f|trim_silver": 45000,
+  "exterior|bumper_f|gloss_black": 26000,
   "exterior|bumper_r|black": 60000,
   "exterior|body|clad": 60000,
   "*|valve_cover|*": 16000,

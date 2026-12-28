@@ -111,10 +111,10 @@ func _perfil(largura: float, tala: float) -> Array:
 	var S := maxf(largura * .000515, b + .006)
 	var yb := b + .0004
 	var q := [[rr + .0125, yb], [rr + .0185, yb + .0040], [rr + .0205, yb + .0062], [rr + .0225, yb + .0060]]
-	for t: float in [.24, .27, .285, .30, .315, .33, .40, .47, .54, .61, .68, .75, .81, .86]:
-		if rr + H * t > rr + .0230:
-			q.append([rr + H * t, _flanco(t, S, yb, T) + (.0011 if t == .285 or t == .30 else 0.0)])
 	var r1 := _coroa(T)
+	for t: float in [.24, .27, .285, .30, .315, .33, .40, .47, .54, .61, .68, .75, .81, .86]:
+		if rr + H * t > rr + .0230 and rr + H * t < r1 - .0080:      # pneu de perfil baixo: a lateral para antes do ombro
+			q.append([rr + H * t, _flanco(t, S, yb, T) + (.0011 if t == .285 or t == .30 else 0.0)])
 	q.append_array([[r1 - .0065, T * 1.002 + .0012], [r1 - .0022, T * 1.002 + .0004], [r1, T]])
 	return q
 

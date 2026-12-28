@@ -1,0 +1,38 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "wheels",
+ "id": "forquilha",
+ "name": "Forquilha",
+ "desc": "Cinco pares de lâminas que se abrem em forquilha, face diamantada e fundo grafite.",
+ "brand": "Original",
+ "bolt": [
+  "5x105"
+ ],
+ "quality": 0.8,
+ "life": 1.0,
+ "level": 0,
+ "main": "rim_face",
+ "offset": 42,
+ "sizes": [
+  {
+   "rim": 17,
+   "width": 7.0,
+   "id": "wheels_forquilha_17",
+   "price": 0,
+   "rim_mass": 10.6,
+   "model": "aro17_7.glb"
+  },
+  {
+   "rim": 18,
+   "width": 7.5,
+   "price": 3000,
+   "rim_mass": 11.9,
+   "model": "aro18_7_5.glb"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
+ }
+}

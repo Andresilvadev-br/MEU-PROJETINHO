@@ -1,0 +1,40 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "wheels",
+ "id": "helice",
+ "name": "Hélice",
+ "desc": "Cinco pás inteiras e tortas que alargam até a borda, face diamantada, vãos abertos e laterais em preto brilhante.",
+ "brand": "Original",
+ "bolt": [
+  "5x112"
+ ],
+ "quality": 0.88,
+ "life": 1.0,
+ "level": 0,
+ "main": "rim_face",
+ "offset": 49,
+ "sizes": [
+  {
+   "rim": 18,
+   "width": 7.5,
+   "id": "wheels_helice_18",
+   "price": 0,
+   "rim_mass": 12.1,
+   "offset": 50,
+   "model": "aro18_7_5.glb"
+  },
+  {
+   "rim": 19,
+   "width": 8,
+   "price": 5200,
+   "rim_mass": 13.4,
+   "offset": 50,
+   "model": "aro19_8.glb"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "schema": "projetinho.part/1",
+ "kind": "wheels",
+ "id": "catavento",
+ "name": "Cata-vento",
+ "desc": "Cinco lâminas largas e tortas, face diamantada com a sombra de cada uma em preto brilhante.",
+ "brand": "Original",
+ "bolt": [
+  "5x112"
+ ],
+ "quality": 0.88,
+ "life": 1.0,
+ "level": 0,
+ "main": "rim_face",
+ "offset": 49,
+ "sizes": [
+  {
+   "rim": 17,
+   "width": 7.5,
+   "id": "wheels_catavento_17",
+   "price": 0,
+   "rim_mass": 11.2,
+   "offset": 49,
+   "model": "aro17_7_5.glb"
+  },
+  {
+   "rim": 18,
+   "width": 7.5,
+   "price": 3900,
+   "rim_mass": 12.3,
+   "offset": 49,
+   "model": "aro18_7_5.glb"
+  }
+ ],
+ "license": {
+  "autor": "Projetinho Studio",
+  "licenca": "autoral do projeto",
+  "ferramenta": "Projetinho Wheel Studio"
+ }
+}

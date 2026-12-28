@@ -1,0 +1,2 @@
+cd /d/JOGO/native && cmake --build build --config Release --target projetinho_sound -- -p:OutDir="D:\\JOGO\\native\\build\\saida\\" 2>&1 | grep -E "error|\.dll" | head -4; mkdir -p build/velhas; rm -f build/velhas/*.dll 2>/dev/null
+cp build/saida/projetinho_sound.dll ../game/native/bin/projetinho_sound.dll 2>/dev/null || { mv ../game/native/bin/projetinho_sound.dll build/velhas/$RANDOM.dll && cp build/saida/projetinho_sound.dll ../game/native/bin/projetinho_sound.dll; }; cmp build/saida/projetinho_sound.dll ../game/native/bin/projetinho_sound.dll && echo "extensão no lugar"

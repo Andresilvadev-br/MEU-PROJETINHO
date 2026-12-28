@@ -6,7 +6,7 @@ extends RefCounted
 const ROOT := "res://vehicles"
 const SUPPORTED := {
 	"projetinho.vehicle": 1, "projetinho.spec": 1, "projetinho.physics": 1,
-	"projetinho.ecu": 1, "projetinho.sound": 1, "projetinho.customization": 1,
+	"projetinho.ecu": 1, "projetinho.sound": 1, "projetinho.acustica": 1, "projetinho.customization": 1,
 	"projetinho.animations": 1, "projetinho.license": 1,
 }
 const REQUIRED_SPEC := [
@@ -32,7 +32,8 @@ var errors: PackedStringArray = []
 static func list_ids() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for d in DirAccess.get_directories_at(ROOT):
-		if FileAccess.file_exists("%s/%s/vehicle.json" % [ROOT, d]) and not FileAccess.file_exists("%s/%s/EM_OBRA" % [ROOT, d]):      # carro inacabado não aparece na garagem
+		var pedido := OS.has_feature("editor") and ("--carro=" + d) in OS.get_cmdline_user_args()      # teste pedindo pelo nome um carro ainda em obra
+		if FileAccess.file_exists("%s/%s/vehicle.json" % [ROOT, d]) and (pedido or not FileAccess.file_exists("%s/%s/EM_OBRA" % [ROOT, d])):      # carro inacabado não aparece na garagem
 			out.append(d)
 	return out
 
@@ -56,6 +57,10 @@ static func open(vehicle_id: String) -> VehiclePackage:
 	for key in ["spec", "physics", "ecu", "sound", "customization", "animations", "license"]:
 		if files.has(key):
 			p.set(key, p._read(files[key], "projetinho." + key))
+	if FileAccess.file_exists(p.dir + "/acustica.json"):
+		p.sound["acustica"] = p._read("acustica.json", "projetinho.acustica")
+	if not p.physics.get("engine", {}).get("aspirated", false) and p.manifest.has("stock_build") and not p.manifest.stock_build.has("relief"):
+		p.manifest.stock_build["relief"] = "bov_stock"          # todo carro turbo sai de fábrica com a válvula que devolve o ar
 	p._validate()
 	PartLibrary.extend(p)
 	return p

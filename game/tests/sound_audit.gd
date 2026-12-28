@@ -20,7 +20,8 @@ func _car(pkg: VehiclePackage) -> void:
 	var stock := PartsCatalog.stage_build(pkg, "stock")
 	var info := {"id": pkg.manifest.id, "cilindros": int(pkg.value("engine.cylinders")), "aspirado": BuildResolver.resolve(pkg, stock).engine.aspirated, "itens": []}
 	_one(pkg, info, "original", stock, {})
-	for q in [["muffler", "muffler_sport"], ["muffler", "muffler_open"], ["exhaust", "exhaust_race"], ["downpipe", "dp_race"], ["intake", "intake_cold"], ["pistons", "pistons_forged"], ["turbo", "turbo_hybrid"]]:
+	for q in [["muffler", "muffler_sport"], ["muffler", "muffler_open"], ["exhaust", "exhaust_race"], ["downpipe", "dp_race"], ["intake", "intake_cold"], ["turbo", "turbo_hybrid"], ["turbo", "turbo_big"], ["relief", "bov_open"], ["air_filter", "filter_sport"]]:
+		if not stock.has(q[0]): continue
 		var b := stock.duplicate(); b[q[0]] = q[1]
 		if BuildResolver.can_install(pkg, b): _one(pkg, info, "peca_" + q[1], b, {})
 	_one(pkg, info, "peca_stage3", PartsCatalog.stage_build(pkg, "stage3"), {})
@@ -28,6 +29,7 @@ func _car(pkg: VehiclePackage) -> void:
 		if k == "turbo" and info.aspirado: continue
 		_one(pkg, info, "defeito_" + k, stock, {k: 0.85})
 	_one(pkg, info, "defeito_frio", stock, {"_frio": 1})
+	var fj := stock.duplicate(); fj.pistons = "pistons_forged"; _one(pkg, info, "frio_pistons_forged", fj, {"_frio": 1})      # a folga do forjado só aparece com o motor frio
 	var f := FileAccess.open(DIR + "/%s.json" % info.id, FileAccess.WRITE)
 	f.store_string(JSON.stringify(info))
 	print("SOM ", info.id, " ", info.itens.size(), " itens")
@@ -49,7 +51,8 @@ func _one(pkg: VehiclePackage, info: Dictionary, name: String, build: Dictionary
 	for i in 1500: s.step(DT)
 	s.engine.starter = false
 	for i in 1500: s.step(DT)
-	for cond in [["lenta", 0.0], ["carga", 1.0]]:
+	for cond in [["lenta", 0.0], ["carga", 1.0], ["solta", 1.0]]:
+		if cond[0] == "solta" and (info.aspirado or not name in ["original", "peca_bov_open", "peca_stage3"]): continue
 		if cond[1] > 0.0:
 			if wear.has("_frio"): continue
 			# motor preso a 3.600 rpm pelo próprio modelo: aceleração plena com carga igual ao torque
@@ -58,23 +61,17 @@ func _one(pkg: VehiclePackage, info: Dictionary, name: String, build: Dictionary
 				s.pedal = 1.0
 				s.step(DT)
 				s.engine.omega = lerpf(s.engine.omega, 3600.0 / EngineModel.RPM, 0.5)
-		var fr := SoundRig.frame(s, r.sound)
-		fr.wear = clampf((s.damage.wear.rods - 0.45) * 2.0, 0.0, 1.0)
-		fr.speed = 0.0; fr.roller = 0.0; fr.fan = 0.0; fr.cabin = 0.0
+		var rig := SoundRig.new(); rig.setup(pkg.sound, {}); rig.set_parts(r.sound); rig.espera()
+		s.engine.fan = false; rig.update(s, s.damage.wear)
+		if cond[0] == "solta":                                # tirou o pé com a turbina cheia
+			for k in ["escape", "cofre"]: rig.streams[k].call("parametros", {"alivio": 1.0, "fogo": 0.0, "pedal": 0.0, "carga": 0.0, "map": 0.35, "turbo_w": 14000.0})
 		var mix := PackedFloat32Array()
-		for kind in 2:
-			var st = ClassDB.instantiate("ProjetinhoEngineStream")
-			st.kind = kind
-			st.set_firing(SoundRig.firing(pkg.sound))
-			st.set_params(SoundRig.voice(pkg.sound, r.sound))
-			var g := pow(float(r.sound.exhaust), 0.3) if kind == 0 else float(r.sound.mech)
-			fr.level = float(pkg.sound.get("levels", {}).get(["exhaust", "bay"][kind], 1.0)) * g
-			st.set_params(fr)
-			st.render_offline(24000, 48000.0)
-			var a: PackedFloat32Array = st.render_offline(144000, 48000.0)
+		for k in ["escape", "cofre"]:
+			rig.streams[k].call("grava", 24000); var a: PackedFloat32Array = rig.streams[k].call("grava", 144000)
 			if mix.is_empty(): mix = a
 			else:
 				for i in a.size(): mix[i] += a[i]
+		rig.free()
 		var w := AudioStreamWAV.new()
 		w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = 48000
 		var by := PackedByteArray(); by.resize(mix.size() * 2)

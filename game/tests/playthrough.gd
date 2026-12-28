@@ -60,7 +60,7 @@ func _fotos() -> void:
 	main.enter("dyno"); main.hud.open_tab("dyno"); main.hud.visible = false
 	main.s.start_engine()
 	main.s.lights.low = true
-	for v in [["frente", "carro", -35.0, 9.0, 4.6], ["lado", "carro", -90.0, 5.0, 5.4], ["tras", "carro", 145.0, 10.0, 4.6], ["farol", "frente", -32.0, 6.0, 1.7], ["lanterna", "traseira", 150.0, 10.0, 1.9]]:
+	for v in [["frente", "carro", -35.0, 9.0, 4.6], ["lado", "carro", -90.0, 5.0, 5.4], ["tras", "carro", 145.0, 10.0, 4.6], ["farol", "frente", -32.0, 6.0, 1.7], ["grade", "frente", -8.0, 4.0, 1.0], ["canto", "frente", -50.0, 12.0, 1.0], ["lanterna", "traseira", 150.0, 10.0, 1.9]]:
 		cam.set_mode(v[1], true); cam.yaw = v[2]; cam.pitch = v[3]; cam.dist = v[4]
 		await shot(v[0], 60)
 	var car: Node3D = cam.car

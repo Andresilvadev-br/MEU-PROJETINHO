@@ -1,6 +1,6 @@
 {
  "schema": "projetinho.sound/1",
- "_nota": "Som sintetizado pelo Projetinho Sound. Nenhuma gravação é usada.",
+ "_nota": "Ordem de ignição do motor. O som em si vem de acustica.json e de audio/motores. Nenhuma gravação é usada.",
  "cylinders": 3,
  "firing_order": [
   1,
@@ -11,36 +11,5 @@
   0,
   240,
   480
- ],
- "exhaust": {
-  "pipe_len": 3.5,
-  "runner_len": 0.3,
-  "muffler_cut": 330,
-  "muffler_dry": 0.05,
-  "bore": 0.1
- },
- "intake": 0.62,
- "turbo_whine": 0.5,
- "levels": {
-  "exhaust": 1.0,
-  "bay": 0.75,
-  "road": 0.7
- },
- "voz": {
-  "cyl_l": 0.333,
-  "uneven": 0.24,
-  "spread": 0.16,
-  "turbine": 0.8,
-  "rasp": 0.18,
-  "ch1": 215,
-  "ch2": 540,
-  "hiss": 0.5,
-  "honk": 350,
-  "honk_q": 1.6,
-  "shake1": 1.0,
-  "shake2": 0.1,
-  "inj": 0.85,
-  "block": 1.1,
-  "boom": 84
- }
+ ]
 }

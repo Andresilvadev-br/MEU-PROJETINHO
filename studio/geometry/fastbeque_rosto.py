@@ -9,41 +9,46 @@ def rosto(k, P):
     # ---------- faróis: luz diurna fina em cima e módulo de LED embaixo
     back, wall = recess(P["lens_head"], .044); both(k, "body", "lamp_dark", back, wall); both(k, "body", "lens_clear", hem(P["lens_head"], .006))
     S = lambda mat, pb, pt, d=.012, n=30, th=.006: both(k, "body", mat, strip(pb, pt, depth=d, n=n, thick=th))
-    S("light_drl", [(.528, .8745), (.606, .8785), (.762, .8885), (.904, .9005), (1.040, .9130), (1.150, .9250), (1.225, .9310)], [(.533, .8840), (.617, .8890), (.780, .9000), (.959, .9155), (1.090, .9290), (1.190, .9375), (1.262, .9400)], .009, 60)
-    S("chrome_dark", [(.560, .8690), (.762, .8810), (.904, .8925), (1.040, .9040)], [(.560, .8715), (.762, .8835), (.904, .8950), (1.040, .9065)], .013, 40)
-    S("chrome", [(.655, .822), (.715, .8135), (.830, .8120), (.925, .8300)], [(.648, .8640), (.722, .8760), (.832, .8850), (.958, .8720)], .034, 40)
-    for u0, u1, mat in ((.668, .748, "light_low"), (.762, .842, "light_low"), (.856, .930, "light_high")):
-        zc = lambda u: .8465 + .02 * (u - .8); S("lamp_dark", [(u0 - .004, zc(u0) - .0245), (u1 + .004, zc(u1) - .0245)], [(u0 - .004, zc(u0) + .0245), (u1 + .004, zc(u1) + .0245)], .027, 10); S(mat, [(u0 + .006, zc(u0) - .014), (u1 - .006, zc(u1) - .014)], [(u0 + .006, zc(u0) + .014), (u1 - .006, zc(u1) + .014)], .022, 10)
-    S("light_turn", [(.985, .843), (1.080, .868), (1.150, .896)], [(.980, .858), (1.068, .882), (1.138, .908)], .016, 24)
+    S("light_drl", [(.500, .8735), (.606, .8785), (.762, .8865), (.850, .8895), (.940, .8905), (1.040, .8925), (1.150, .9030), (1.225, .9240)], [(.505, .8800), (.617, .8890), (.780, .9000), (.870, .9080), (.959, .9155), (1.090, .9290), (1.190, .9375), (1.262, .9400)], .009, 60)
+    zb = lambda u: .8175 + .010 * ((u - .795) / .11)**4; zt = lambda u: np.interp(u, [.68, .73, .80, .87, .91], [.850, .8720, .8790, .8805, .8700])       # refletor largo de facetas em pé, como no carro real
+    U = np.linspace(.678, .912, 24); S("chrome", np.c_[U, zb(U) - .0035], np.c_[U, zt(U) + .0030], .036, 40); U = np.linspace(.684, .906, 15)
+    for i, (u0, u1) in enumerate(zip(U[:-1], U[1:])):
+        u0, u1 = u0 + .0007, u1 - .0007; S("light_high" if i < 4 else "light_low", [(u0, zb(u0) + .001 * (i % 3)), (u1, zb(u1) + .001 * (i % 3))], [(u0, zt(u0) - .0016 * (i % 2)), (u1, zt(u1) - .0016 * (i % 2))], (.022, .027, .024)[i % 3], 3, .010)
+    S("chrome_dark", [(.600, .8330), (.640, .8260), (.672, .8230)], [(.598, .8560), (.640, .8620), (.670, .8600)], .034, 16)
+    S("light_turn", [(.985, .8350), (1.070, .8550), (1.140, .8800)], [(.980, .8480), (1.060, .8680), (1.130, .8915)], .016, 24)
     # ---------- grade: aletas verticais largas, finas entre elas e fundo de lâminas horizontais
-    gr = lambda y, z: polygon(np.abs(y), z, B.GRADE); back, wall = recess(P["open_grade"], .046); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "gloss_black", mm(wall))
+    gr = lambda y, z: polygon(np.abs(y), z, B.GRADE); back, wall = recess(offset(P["open_grade"], -.0065), .040); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "gloss_black", mm(wall))
     def alcance(y, folga=.003):
         z = np.linspace(.64, .89, 500); d = z[gr(np.full(500, y), z) < -folga]; return (d[0], d[-1]) if len(d) else None
     def aleta(y, larg, d, th, mat, corte=None):
         z0, z1 = corte or alcance(y); [k.add("bumper_f", mat, strip([(s * y - larg, z0), (s * y - larg, z1)], [(s * y + larg, z0), (s * y + larg, z1)], fn=front_y, depth=d, thick=th, n=12)) for s in ((1, -1) if y else (1,))]
     for y in np.arange(7) * .0680:
-        if alcance(y): aleta(y, .0048, .004, .034, "gloss_black"); aleta(y, .0022, .0028, .004, "chrome_dark", (alcance(y)[0] + .003, .728)); aleta(y, .0022, .0028, .004, "chrome_dark", (.842, alcance(y)[1] - .003))
-        if alcance(y + .034): aleta(y + .034, .0016, .016, .020, "gloss_black")
+        if alcance(y): aleta(y, .0046, .004, .034, "engine_plastic"); aleta(y, .0034, .0030, .004, "metal_dark", (alcance(y)[0] + .003, .728)); aleta(y, .0034, .0030, .004, "metal_dark", (.842, alcance(y)[1] - .003))
+        if alcance(y + .034): aleta(y + .034, .0016, .016, .020, "engine_plastic")
     for z in np.arange(.668, .872, .0098):
         y = np.linspace(-.43, .43, 90); y = y[gr(y, np.full(90, z)) < -.002]; k.add("bumper_f", "black", sweep(front_y(y, np.full(len(y), z), -.0385), 1, section=np.array([(-.0012, -.007), (.0012, -.007), (.0012, .007), (-.0012, .007)])[:, ::-1], up=(0, 0, 1)))
-    for z in (.7280, .8420): y = np.linspace(-.43, .43, 90); y = y[gr(y, np.full(90, z)) < -.002]; k.add("bumper_f", "gloss_black", sweep(front_y(y, np.full(len(y), z), -.012), .0022, 6))
-    k.add("bumper_f", "chrome_dark", mm(H(P["face"], .010)))
-    q = B.FACE[2:]; q = np.r_[q, (q * [-1, 1])[::-1]]; q = q[np.r_[True, np.linalg.norm(np.diff(q, axis=0), axis=1) > 1e-4]]; q = resample(q, 170); k.add("bumper_f", "chrome", sweep(front_y(q[:, 0], q[:, 1], .0005), 1, section=np.c_[.0036 * np.cos(a), .0030 * np.sin(a)], up=(1, 0, 0)))
+    for z in (.7280, .8420): y = np.linspace(-.43, .43, 90); y = y[gr(y, np.full(90, z)) < -.002]; k.add("bumper_f", "engine_plastic", sweep(front_y(y, np.full(len(y), z), -.012), .0022, 6))
+    k.add("bumper_f", "dash_accent", mm(H(offset(P["face"], -.0065), .010))); k.add("bumper_f", "engine_plastic", mm(H(offset(P["face_alta"], -.0065), .003))); emblema(k)
+    q = B.FACE[2:]; q = np.r_[q, (q * [-1, 1])[::-1]]; q = q[np.r_[True, np.linalg.norm(np.diff(q, axis=0), axis=1) > 1e-4]]; q = resample(q, 170); k.add("bumper_f", "trim_silver", sweep(front_y(q[:, 0], q[:, 1], -.0028), 1, section=np.c_[.0036 * np.cos(a), .0030 * np.sin(a)], up=(1, 0, 0)))
     # ---------- entradas de ar verticais
     back, wall = recess(P["open_vao"], .050); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "gloss_black", mm(wall))
     both(k, "bumper_f", "gloss_black", strip([(.860, .470), (.848, .560), (.836, .672)], [(.872, .462), (.862, .560), (.850, .672)], depth=.012, thick=.034, n=24)); both(k, "bumper_f", "chrome_dark", strip([(.944, .420), (.934, .535), (.893, .650)], [(.949, .420), (.940, .535), (.899, .650)], depth=.004, thick=.010, n=24))
     # ---------- parte de baixo: plástico, tomada em trapézio e lâmina prateada com dentes
     k.add("bumper_f", "clad", mm(H(offset(P["saia_f"], .0025), .016))); back, wall = recess(P["open_tomada"], .056); k.add("bumper_f", "black", mm(back)); k.add("bumper_f", "clad", mm(wall)); it = lambda y, z: polygon(np.abs(y), z, B.TOMADA)
-    for y in np.arange(9) * .0705 + .0:
-        z = np.linspace(.36, .50, 300); z = z[it(np.full(300, y), z) < -.002]
+    for y in np.r_[np.arange(8) * .0683, .530]:       # barras em pé; na ponta fica o nicho aberto do farol de neblina
+        z = np.linspace(.36, .50, 300); z = z[(it(np.full(300, y), z) < -.002) & ((y < .5) | (z > .447))]
         if len(z) > 20: aleta(y, .0042, .010, .030, "clad", (z[0], z[-1]))
-    for z, w, d, mat in ((.4560, .0030, .014, "clad"), (.4110, .0030, .014, "clad")) + tuple((z, .0010, .030, "black") for z in np.arange(.376, .486, .0095)):
-        y = np.linspace(-.64, .64, 110); y = y[it(y, np.full(110, z)) < -.003]; k.add("bumper_f", mat, sweep(front_y(y, np.full(len(y), z), -d), 1, section=np.array([(-w, -.007), (w, -.007), (w, .007), (-w, .007)])[:, ::-1], up=(0, 0, 1)))
-    for y in (.2975, .3785): both(k, "bumper_f", "gloss_black", strip([(y - .0365, .4090), (y + .0365, .4090)], [(y - .0365, .4480), (y + .0365, .4480)], fn=front_y, depth=.0085, thick=.010, n=6))      # tampas dos sensores
-    k.add("bumper_f", "skid", mm(H(offset(P["lamina"], .003), .014)))
-    for pb, pt in (([(-.090, .333), (.090, .333)], [(-.067, .356), (.067, .356)]), ([(.251, .333), (.434, .333)], [(.272, .356), (.411, .356)]), ([(.560, .333), (.655, .333)], [(.588, .358), (.640, .357)])):
-        m = strip(pb, pt, fn=front_y, depth=-.0090, thick=.010, n=14); k.add("bumper_f", "skid", m) if pb[0][0] < 0 else both(k, "bumper_f", "skid", m)
-    for y in (.30, .60): both(k, "bumper_f", "paint", xform(lathe([(0, .003), (.008, .003), (.0095, 0)], 20, "x"), front_y(y, .600 if y < .5 else .560, -.001)))
+    for z, w, d, mat, lim in ((.4480, .0030, .014, "clad", 9.), (.4115, .0030, .014, "clad", .478)) + tuple((z, .0010, .030, "black", 9. if z > .449 else .478) for z in np.arange(.376, .486, .0068)):
+        y = np.linspace(-.64, .64, 220); y = y[(it(y, np.full(220, z)) < -.003) & (np.abs(y) < lim)]; k.add("bumper_f", mat, sweep(front_y(y, np.full(len(y), z), -d), 1, section=np.array([(-w, -.007), (w, -.007), (w, .007), (-w, .007)])[:, ::-1], up=(0, 0, 1)))
+    both(k, "bumper_f", "engine_plastic", strip([(.2850, .4275), (.3960, .4275)], [(.2850, .4725), (.3960, .4725)], fn=front_y, depth=.0040, thick=.014, n=10)); both(k, "bumper_f", "black", strip([(.3395, .4640), (.3425, .4640)], [(.3395, .4735), (.3425, .4735)], fn=front_y, depth=.0034, thick=.002, n=3))      # tampa larga do sensor, com o entalhe no meio
+    both(k, "bumper_f", "lamp_dark", strip([(.505, .3980), (.560, .3980)], [(.505, .4310), (.552, .4310)], fn=front_y, depth=.030, thick=.016, n=8)); both(k, "bumper_f", "gloss_black", strip([(.508, .4010), (.556, .4010)], [(.508, .4280), (.549, .4280)], fn=front_y, depth=.0285, thick=.002, n=8))
+    # ---------- lâmina prateada: chanfro em cima, vinco no meio e dentes saltados
+    LA = offset_poli(B.LAMINA, .0012); D_ = [np.array(p) for p in ([(-.1, .3400), (.092, .3400), (.068, .3585), (-.1, .3585)], [(.249, .3400), (.436, .3400), (.412, .3585), (.273, .3585)])]
+    def lam(x, y, z):
+        t = raw(x, y, z); dente = np.minimum.reduce([polygon(y, z, p) for p in D_]); p = np.interp(z, [.286, .296, .3410, .3425, .3620], [.0095, .0125, .0160, .0156, .0022]); base = smax(smax((t - p) * .8, -(t + .010), .001), polygon(np.abs(y), z, LA), .0022)
+        return smin(base, smax(smax(t - .0158, -(t + .006), .001), dente, .0022), .0012)
+    m = mesh(lam, (-.05, 0, .278), (.24, .68, .372), .0030, half=True); k.add("bumper_f", "skid", mirror(refine(m, lam)))
+    both(k, "bumper_f", "gloss_black", xform(reverse_x(lathe([(0, .003), (.008, .003), (.0095, 0)], 20, "x")), front_y(.655, .440, .003)))      # sensor de estacionamento, no plástico
     # ---------- lanternas partidas na divisa da tampa: barra vermelha que sobe em gancho na ponta
     t_in, t_out = split(P["lens_tail"], lambda x, y, z: B.gate(x, y, z), body, .0036)
     for nd, m in (("tailgate", t_in), ("body", t_out)):
@@ -73,9 +78,31 @@ def rosto(k, P):
         s = x - xa(y); t = -raw(x, y, z) / 1.05; e = .004 + .0125 * step01(-.060, .040, s); return smax(smax(-t - e, t - .004, .003), smax(np.abs(s + .008) - .046, np.abs(y) - .498 + .10 * np.maximum(s + .02, 0), .010), .004)
     k.add("tailgate", "paint", mesh(defl, (3.37, -.52, 1.40), (3.53, .52, 1.52), .0040))
     y = np.linspace(-.145, .145, 24); k.add("tailgate", "light_brake", sweep(roof_pt(np.full(24, 3.560), y, -.012), 1, section=np.array([(-.011, -.002), (.011, -.002), (.011, .002), (-.011, .002)])[:, ::-1], up=(0, 0, 1))); k.add("tailgate", "black", sweep(roof_pt(np.full(24, 3.560), y * 1.12, -.020), 1, section=np.array([(-.018, -.004), (.018, -.004), (.018, .004), (-.018, .004)])[:, ::-1], up=(0, 0, 1)))
-    placas(k, .935, .569, (.003, .006))
+    yy, zz = np.meshgrid(np.linspace(0, .206, 24), np.linspace(.498, .640, 40)); sai = float(front_y(0., .569)[0] - front_y(yy, zz)[..., 0].min())      # quanto o para-choque avança além do centro da placa
+    placas(k, .935, .569, (.003, (sai + .003) / abs(float(normals(raw, front_y(0., .569)[None])[0, 0]))))
     pz = float(roof_pt(4.318, .36)[2]); kits(k, .74, .272, .292, (1.34, 2.86), .330, (4.345, float(roof_pt(4.345, 0.)[2]), .56), (4.285, 1.440, 4.318, pz))
 
+def reverse_x(m): return Mesh(m.v * [-1, 1, 1], m.f[:, ::-1], m.n * [-1, 1, 1])          # peça torneada virada para a frente do carro
+def offset_poli(P, d):
+    """Polígono encolhido de d, para a peça solta não encostar na vizinha."""
+    P = np.asarray(P, float); c = np.array([0., P[:, 1].mean()]); q = P - c; return c + np.c_[q[:, 0] - d * np.sign(q[:, 0]) * (P[:, 0] > 0), q[:, 1] - d * np.sign(q[:, 1])]
+def emblema(k):
+    """Emblema próprio da marca fictícia: placa preta com aro prateado e FIATI em letras altas e largas. A placa cobre as aletas, então a letra nunca cai no vão da grade."""
+    z0, hz, hy = .7850, .0480, .1320; H_, e = .0310, .0062; C = [(-hy, 0), (-hy + .022, hz), (hy - .022, hz), (hy, 0), (hy - .022, -hz), (-hy + .022, -hz)]
+    zs = np.linspace(z0 - hz, z0 + hz, 9); xs = front_y(np.zeros(9), zs)[:, 0]; kz = np.polyfit(zs - z0, xs, 1); fundo_ = float((np.polyval(kz, zs - z0) - xs).max())
+    base = lambda x, y, z: np.polyval(kz, z - z0) - fundo_ - .0035 + (B.front_x(np.abs(y)) - B.front_x(np.zeros(1))[0]) - x          # positivo para fora do carro
+    R = lambda y0, y1, v0, v1: [(y0, v0), (y1, v0), (y1, v1), (y0, v1)]; L_ = []; y = -.0915
+    def T(q): L_.append([(a + y, b) for a, b in q])
+    w = .034; T(R(0, 2 * e, -H_, H_)); T([(0, H_ - 2 * e), (w - .004, H_ - 2 * e), (w, H_), (0, H_)]); T([(0, -e), (w - .010, -e), (w - .006, e), (0, e)]); y += w + .009
+    T(R(0, 2 * e, -H_, H_)); y += 2 * e + .007
+    w = .052; T([(0, -H_), (2.1 * e, -H_), (w / 2 + .6 * e, H_), (w / 2 - 1.2 * e, H_)]); T([(w - 2.1 * e, -H_), (w, -H_), (w / 2 + 1.2 * e, H_), (w / 2 - .6 * e, H_)]); T([(.010, -.0165), (w - .010, -.0165), (w - .014, -.0065), (.014, -.0065)]); y += w + .003
+    w = .042; T(R(0, w, H_ - 2 * e, H_)); T(R(w / 2 - e, w / 2 + e, -H_, H_)); y += w + .009; T(R(0, 2 * e, -H_, H_)); y += 2 * e
+    meio = (y - .0915) / 2; L_ = [[(a - meio, b) for a, b in q] for q in L_]
+    placa_ = lambda x, y, z: (lambda t: smax(smax(t, -(t + .012), .001), polygon(y, z - z0, C, .004), .0014))(base(x, y, z))
+    aro = lambda x, y, z: (lambda t: smax(smax(t - .0018, -(t + .004), .001), np.abs(polygon(y, z - z0, C, .004) + .0030) - .0017, .0008))(base(x, y, z))
+    letra = lambda x, y, z: (lambda t: smax(smax(t - .0042, -(t + .001), .0004), np.minimum.reduce([polygon(y, z - z0, q) for q in L_]), .0011))(base(x, y, z))
+    lo, hi = (float(xs.min()) - .022, -hy - .004, z0 - hz - .004), (float(xs.max()) + .030, hy + .004, z0 + hz + .004)
+    for mt, f, h in (("gloss_black", placa_, .0022), ("trim_silver", aro, .0012), ("trim_silver", letra, .0012)): k.add("bumper_f", mt, refine(mesh(f, lo, hi, h), f, lmin=.0007))
 def resample(p, n):
     d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; t = np.linspace(0, d[-1], n); return np.c_[np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])]
 def escape(k):

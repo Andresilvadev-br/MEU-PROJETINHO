@@ -144,7 +144,10 @@ class Roda:
         """Todas as partes: material -> malha."""
         f = s.f; m = s.raios(h); P = {}
         if f["face"] != f["fundo"]: P[f["face"]], m = cut(m, s.marca, s.campo)
-        P[f["fundo"]] = m; t = s.tambor(); P[f["tambor"]] = t; P[f["parafuso"]["cor"]] = s.parafusos()
+        P[f["fundo"]] = m; t = s.tambor()
+        if f.get("aba"):      # aba de fora do aro com outro acabamento (ausente: o aro inteiro é o tambor)
+            c = t.v[t.f].mean(1); j = (c[:, 1] > f["yt"] - .001) & (np.hypot(c[:, 0], c[:, 2]) > s.rr - .004); q = Mesh(t.v, t.f[j], t.n); t = Mesh(t.v, t.f[~j], t.n); P[f["aba"]] = merge(P[f["aba"]], q) if f["aba"] in P else q
+        P[f["tambor"]] = t; P[f["parafuso"]["cor"]] = s.parafusos()
         for k, q in {**s.calota(), **s.miudos()}.items(): P[k] = merge(P[k], q) if k in P else q
         return P
 
@@ -153,4 +156,5 @@ class Roda:
 _h = [(np.cos(a), np.sin(a)) for a in np.radians(np.arange(30, 391, 60))]
 MARCAS = {"W": [_h, [(-.55, .42), (-.28, -.42), (0, .30), (.28, -.42), (.55, .42)]], "R": [[(-.78, .72), (.78, .72), (.62, -.72), (-.62, -.72), (-.78, .72)], [(-.26, -.44), (-.26, .44), (.14, .44), (.30, .30), (.30, .10), (.14, -.02), (-.26, -.02)], [(.04, -.02), (.32, -.44)]],
           "F": [[(x - .10, .55), (x + .10, -.55)] for x in (-.54, -.18, .18, .54)], "J": [[(a - .92 + o, b * .62 - .31) for a, b in q] for o, c in ((0, "J"), (.62, "I"), (.80, "P"), (1.34, "E")) for q in dict(J=[[(.42, 1), (.42, .22), (.30, .02), (.12, .02), (0, .22)]], I=[[(.02, 0), (.02, 1)]], P=[[(0, 0), (0, 1), (.30, 1), (.42, .87), (.42, .59), (.30, .46), (0, .46)]], E=[[(.42, 1), (0, 1), (0, 0), (.42, 0)], [(0, .5), (.36, .5)]])[c]],
+          "C": [[(.46, .42), (.22, .62), (-.20, .62), (-.46, .36), (-.46, -.36), (-.20, -.62), (.22, -.62), (.46, -.42)]],
           "P": [[(-.36, -.62), (-.36, .62), (.18, .62), (.42, .40), (.42, .10), (.18, -.10), (-.36, -.10)]]}

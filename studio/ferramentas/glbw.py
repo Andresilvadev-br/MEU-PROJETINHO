@@ -1,7 +1,7 @@
 """Escreve GLB direto dos vetores: um nó pode juntar várias partes com materiais diferentes, como o jogo espera."""
 import json, struct, sys, pathlib
 import numpy as np
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "blender")); from materiais import MAT
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1] / "blender")); from materiais import MAT
 def material(n):
     if n == "colisor": return dict(name=n)
     if n not in MAT: raise SystemExit(f"Material desconhecido: {n}")

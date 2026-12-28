@@ -95,8 +95,9 @@ for m in A["modulos"].split(","): load(m)
 def plate(node, side):
     v = np.concatenate([p[1] for p in PARTS[node] if p[0] == "plate"]); return (v[:, 0].max() if side > 0 else v[:, 0].min()) + side * .0004, (v[:, 2].min() + v[:, 2].max()) / 2 - .004
 if "exterior" in A["modulos"]:
-    A_PL = plate("tailgate", 1) + plate("bumper_f", -1); R = lambda d: (math.pi / 2, 0, math.radians(90 + d)); TX = json.loads(A.get("textos", "{}"))
-    if TX.get("placa"): text("tailgate", TX["placa"], .076, (A_PL[0], 0, A_PL[1]), R(0), "black", .0006); text("bumper_f", TX["placa"], .080, (A_PL[2], 0, A_PL[3]), R(180), "black", .0006)
+    TR = "bumper_r" if any(q[0] == "plate" for q in PARTS.get("bumper_r", [])) else "tailgate"      # a placa de trás fica na tampa ou no para-choque
+    A_PL = plate(TR, 1) + plate("bumper_f", -1); R = lambda d: (math.pi / 2, 0, math.radians(90 + d)); TX = json.loads(A.get("textos", "{}"))
+    if TX.get("placa"): text(TR, TX["placa"], .076, (A_PL[0], 0, A_PL[1]), R(0), "black", .0006); text("bumper_f", TX["placa"], .080, (A_PL[2], 0, A_PL[3]), R(180), "black", .0006)
     for q in TX.get("letreiros", []): text(q["no"], q["texto"], q["altura"], q["pos"], [math.radians(a) for a in q["rot"]], q.get("material", "trim_silver"), q.get("relevo", .0014), q.get("assenta"))
 for n in NODES: build(n)
 for n, o in OBJ.items():       # posiciona pelos pivôs e monta a hierarquia

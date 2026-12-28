@@ -1,0 +1,352 @@
+{
+ "schema": "projetinho.obra/1",
+ "id": "wolks_golfe_gt_350tsi",
+ "nome": "Wolks Golfe GT 350TSI",
+ "corpo": "golfe19_body",
+ "freios": {
+  "discos": [
+   0.312,
+   0.34,
+   0.356
+  ],
+  "esp": 0.025,
+  "tras": [
+   0.3,
+   0.012
+  ],
+  "et": 49
+ },
+ "volante": {
+  "esq": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0.03,
+     1
+    ],
+    "teclas": [
+     "mais",
+     "menos",
+     "RES",
+     "SET",
+     "OK"
+    ]
+   }
+  ],
+  "dir": [
+   {
+    "tipo": "setas",
+    "faixa": [
+     0.03,
+     1
+    ],
+    "teclas": [
+     "cima",
+     "baixo",
+     "ant",
+     "voz",
+     "OK"
+    ]
+   }
+  ],
+  "esq_baixo": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     [
+      "menos",
+      "som",
+      "mais"
+     ]
+    ]
+   }
+  ],
+  "dir_baixo": [
+   {
+    "tipo": "grade",
+    "faixa": [
+     0,
+     1
+    ],
+    "teclas": [
+     [
+      "ant",
+      "fone:verde",
+      "prox"
+     ]
+    ]
+   }
+  ]
+ },
+ "porta": {
+  "topo": "dash_soft",
+  "faixa": "trim_silver",
+  "filete": "chrome_dark",
+  "centro": "leather",
+  "braco": "leather",
+  "bisel": "trim_silver",
+  "costura": "stitch",
+  "aro": "gloss_black",
+  "gomos": 0,
+  "l1": [
+   [
+    0,
+    0.078
+   ],
+   [
+    0.18,
+    0.062
+   ],
+   [
+    0.5,
+    0.048
+   ],
+   [
+    1,
+    0.052
+   ]
+  ],
+  "l2": [
+   [
+    0,
+    0.106
+   ],
+   [
+    0.3,
+    0.101
+   ],
+   [
+    1,
+    0.094
+   ]
+  ],
+  "l3": [
+   [
+    0,
+    0.25
+   ],
+   [
+    0.4,
+    0.292
+   ],
+   [
+    1,
+    0.312
+   ]
+  ],
+  "l4": [
+   [
+    0,
+    0.34
+   ],
+   [
+    0.3,
+    0.375
+   ],
+   [
+    0.65,
+    0.43
+   ],
+   [
+    1,
+    0.45
+   ]
+  ],
+  "puxador": {
+   "forma": "asa",
+   "u": 0.33,
+   "v": 0.0745,
+   "a": 0.09,
+   "b": 0.0225
+  },
+  "braco_v": [
+   [
+    0.24,
+    0.252
+   ],
+   [
+    0.45,
+    0.242
+   ],
+   [
+    0.93,
+    0.258
+   ],
+   [
+    0.95,
+    0.322
+   ],
+   [
+    0.62,
+    0.334
+   ],
+   [
+    0.34,
+    0.324
+   ],
+   [
+    0.21,
+    0.288
+   ]
+  ],
+  "falante": {
+   "x": 0.135,
+   "v": 0.5,
+   "r": 0.074
+  },
+  "bolso": {
+   "u": [
+    0.34,
+    0.8
+   ],
+   "v": [
+    0.402,
+    0.45,
+    0.53
+   ]
+  }
+ },
+ "obra": "wolks_golfe_gt_350tsi",
+ "modulos": {
+  "wheels": null,
+  "exterior": 0.012,
+  "interior": 0.014,
+  "cabine": null,
+  "batentes": null,
+  "tampas": null,
+  "enginebay": null
+ },
+ "origem": 2.1685,
+ "eixos": ".853,3.484,.7705,.317",
+ "textos": {
+  "placa": "GLF3E50",
+  "letreiros": [
+   {
+    "no": "bumper_f",
+    "texto": "GT",
+    "altura": 0.036,
+    "pos": [
+     0.1133,
+     0.3446,
+     0.6444
+    ],
+    "rot": [
+     57,
+     0,
+     -99
+    ],
+    "material": "chrome",
+    "relevo": 0.004
+   },
+   {
+    "no": "tailgate",
+    "texto": "GT",
+    "altura": 0.042,
+    "pos": [
+     0,
+     -0.505,
+     0.752
+    ],
+    "rot": [
+     90,
+     0,
+     90
+    ],
+    "assenta": "paint",
+    "material": "chrome"
+   },
+   {
+    "no": "valve_cover",
+    "texto": "TSI",
+    "altura": 0.032,
+    "pos": [
+     0.668,
+     0.012,
+     0.86
+    ],
+    "rot": [
+     0,
+     0,
+     -90
+    ],
+    "assenta": "engine_plastic",
+    "material": "red_part"
+   }
+  ]
+ },
+ "fora": "seat_sport_*,steering_sport",
+ "pecas": {
+  "carro:kits/labio_dianteiro/model.glb": [
+   "kit_front_lip"
+  ],
+  "carro:kits/saias/model.glb": [
+   "kit_skirts"
+  ],
+  "carro:kits/difusor/model.glb": [
+   "kit_diffuser"
+  ],
+  "carro:kits/asa_lip/model.glb": [
+   "wing_lip"
+  ],
+  "carro:kits/asa_gt/model.glb": [
+   "wing_gt"
+  ]
+ },
+ "partes": {
+  "exterior|bumper_f|gloss_black": 56000,
+  "exterior|body|chrome_dark": 18000,
+  "enginebay|engine_bay|alu": 12000,
+  "*|console|key": 9000,
+  "*|intake_manifold|engine_plastic": 14000,
+  "exterior|bumper_r|clad": 14000,
+  "*|seat_rear|fabric": 15000,
+  "*|seat_rear|fabric_dark": 15000,
+  "*|seat_rear|stitch": 12000,
+  "*|seat_f?|fabric": 9000,
+  "*|seat_f?|fabric_dark": 9000,
+  "*|seat_f?|stitch": 9000,
+  "*|seat_f?|dash_hard": 9000,
+  "*|structure|jamb": 65000,
+  "*|structure|dash_hard": 26000,
+  "*|structure|headliner": 26000,
+  "*|structure|black": 24000,
+  "*|structure|carpet": 16000,
+  "*|door_*|jamb": 24000,
+  "*|door_*|black": 14000,
+  "*|door_*|dash_hard": 20000,
+  "*|hood|jamb": 48000,
+  "*|hood|black": 34000,
+  "exterior|tailgate|paint": 90000,
+  "exterior|tailgate|glass_side": 40000,
+  "tampas|tailgate|black": 22000,
+  "exterior|tailgate|gloss_black": 24000,
+  "*|tailgate|*": 16000,
+  "*|dash|dash_hard": 44000,
+  "*|dash|dash_soft": 26000,
+  "*|seat_rear|leather": 20000,
+  "*|seat_rear|leather_accent": 13000,
+  "*|seat_f?|leather": 30000,
+  "*|seat_*|leather": 18000,
+  "*|seat_*|leather_accent": 7000,
+  "exterior|wing_*": 16000,
+  "enginebay|engine_bay|jamb": 26000,
+  "enginebay|*|engine_plastic": 30000,
+  "exterior|bumper_f|black": 80000,
+  "exterior|bumper_r|black": 60000,
+  "exterior|body|clad": 60000,
+  "*|valve_cover|*": 16000,
+  "*|console|dash_hard": 26000,
+  "*|steering*|dash_soft": 16000,
+  "*|engine_bay|carpet": 16000,
+  "*|seat_*|stitch": 60000,
+  "*|seat_*|headliner": 60000,
+  "*|seat_*|fabric": 60000,
+  "*|seat_*|fabric_dark": 60000,
+  "exterior|bumper_r|paint": 70000,
+  "exterior|bumper_r|gloss_black": 40000
+ }
+}

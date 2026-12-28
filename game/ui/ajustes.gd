@@ -5,7 +5,7 @@ extends Kit.Corpo
 signal unidade
 const EIXOS := {"giro": ["Volante", "Gire o volante todo para a esquerda e segure"], "acel": ["Acelerador", "Pise fundo no acelerador"], "freio": ["Freio", "Pise fundo no freio"], "embreagem": ["Embreagem", "Pise fundo na embreagem"]}
 const PRESETS := {
-	"acessível": {"volta": 2, "abs": true, "tcs": true, "esc": 2}, "equilibrada": {"volta": 1, "abs": true, "tcs": true, "esc": 2}, "exigente": {"volta": 0, "abs": true, "tcs": false, "esc": 0},
+	"acessível": {"volta": 2, "abs": true, "tcs": true, "esc": 2, "pega": 1.35}, "equilibrada": {"volta": 1, "abs": true, "tcs": true, "esc": 2, "pega": 1.2}, "exigente": {"volta": 0, "abs": true, "tcs": false, "esc": 0, "pega": 1.0},
 }
 var _espera := ""              ## ação aguardando nova tecla
 var _espera_pad := ""          ## ação aguardando botão do controle
@@ -52,6 +52,8 @@ func _s_som() -> void:
 	var S := App.settings
 	var pct := func(x: float) -> String: return "%d%%" % roundi(x * 100)
 	titulo("Som")
+	rotulo("Qualidade do som"); _escolha([[0, "Leve"], [1, "Média"], [2, "Alta"]], int(S.som_qualidade), func(v): App.set_setting("som_qualidade", v))
+	para("Alta liga uma fonte por roda e o eco das paredes. A troca vale quando você entrar de novo na oficina ou na rua.")
 	for q in [["Master", "Geral"], ["Motor", "Motor e escape"], ["Efeitos", "Efeitos do carro"], ["Multimidia", "Multimídia"], ["Interface", "Interface"]]:
 		regua(q[1], 0, 1, 0.01, S.volume[q[0]], pct, func(x: float): S.volume[q[0]] = x; App.apply_settings(); App.mark_dirty())
 
@@ -66,6 +68,7 @@ func _s_dirigir() -> void:
 	poe(Style.para({"acessível": "O carro corrige quase tudo sozinho.", "equilibrada": "Ajudas do carro ligadas e uma mão leve no volante.", "exigente": "Só o ABS. O resto é com você."}.get(D.nome, "Combinação escolhida por você.")))
 	chave("ABS: não deixa a roda travar", D.abs, func(x): muda.call("abs", x)); chave("Controle de tração", D.tcs, func(x): muda.call("tcs", x))
 	rotulo("Controle de estabilidade"); _escolha([[0, "Desligado"], [1, "Esportivo"], [2, "Completo"]], int(D.esc), func(v): muda.call("esc", v))
+	rotulo("Aderência nas curvas"); _escolha([[1.0, "Real"], [1.2, "Esportiva"], [1.35, "Máxima"]], float(D.pega), func(v): muda.call("pega", v))
 	rotulo("Ajuda no contraesterço"); _escolha([[0, "Nenhuma"], [1, "Leve"], [2, "Completa"]], int(D.volta), func(v): muda.call("volta", v))
 	regua("Rapidez no teclado", 0.5, 1.6, 0.05, D.teclado, rapido, func(x: float): D.teclado = x; App.settings_changed.emit(); App.mark_dirty())
 	regua("Rapidez no controle", 0.5, 1.6, 0.05, D.controle, rapido, func(x: float): D.controle = x; App.settings_changed.emit(); App.mark_dirty())

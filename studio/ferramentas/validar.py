@@ -3,7 +3,7 @@ validar.py veiculo <id> | peca <categoria/id>
 Reprovado = o jogo quebra ou falta licença. Aviso = funciona, mas merece atenção."""
 import struct
 from comum import *
-sys.path.insert(0, str(R / "studio/blender")); from materiais import MAT
+sys.path.append(str(R / "studio/blender")); from materiais import MAT
 G = R / "game"; ESQ = dict(spec="projetinho.spec", physics="projetinho.physics", ecu="projetinho.ecu", sound="projetinho.sound", customization="projetinho.customization", animations="projetinho.animations", license="projetinho.license")
 FICHA = ["engine.displacement_cc", "engine.cylinders", "engine.compression_ratio", "engine.idle_rpm", "engine.redline_rpm", "engine.cut_rpm", "transmission.ratios", "transmission.final_drive", "transmission.drive", "mass.kerb_kg", "dim.wheelbase_mm", "fuel.tank_l", "aero.cd"]
 NOS = ["body", "bumper_f", "bumper_r", "hood", "tailgate", "door_fl", "door_fr", "door_rl", "door_rr", "window_fl", "window_fr", "window_rl", "window_rr", "mirror_l", "mirror_r", "structure", "dash", "steering", "seat_fl", "seat_fr", "seat_rear", "shifter", "handbrake", "pedal_gas", "pedal_brake", "screen_cluster", "screen_center", "start_button", "wiper_l", "wiper_r", "engine_bay", "engine_block", "disc_stock", "caliper_stock", "exhaust_stock", "exhaust_line", "spring_fl", "spring_fr", "spring_rl", "spring_rr"]
@@ -46,6 +46,11 @@ def veiculo(cid):
     v = q["spec"].get("values", {}); ruim += ["ficha sem " + k for k in FICHA if k not in v]; fo = q["spec"].get("sources", {}); ruim += [f"parâmetro sem fonte: {k}" for k, e in v.items() if e.get("ref") not in fo]
     est = sum(e.get("conf") == "estimado" for e in v.values())
     if v and est / len(v) > .5: av.append(f"{est} de {len(v)} dados da ficha são estimados")
+    ac = d / "acustica.json"                                                                 # sem isto o carro fica mudo
+    if not ac.exists(): ruim.append("falta acustica.json (escape, admissão e cabine do carro)")
+    else:
+        mt = le(ac, ruim, "projetinho.acustica").get("motor", "")
+        if not (G / f"audio/motores/{mt}.som").exists(): ruim.append(f"motor '{mt}' sem banco de som: rode tools/som/gera.py {mt}")
     licenca(q["license"], ruim, "license.json"); g = modelo(d / "model.glb", ruim, av, 2_500_000, NOS)
     if g:
         f = [x for x in LUZES if x not in g["materiais"]]

@@ -447,6 +447,22 @@ func is_moving_window() -> bool:
 	return false
 
 
+## Posições das fontes de som, no espaço do modelo.
+func pontos_som() -> Dictionary:
+	var w: Dictionary = anim.wheels; var r := []
+	for x in [w.front_x, w.rear_x]:
+		for l in [1.0, -1.0]: r.append(to_model([x, w.height * 0.5, w.half_track * l]))
+	return {"exhaust": to_model(anim.exhaust), "bay": to_model(anim.engine), "rodas": r}
+
+
+## Quanto entra de ar e som por cima do vidro: um vidro no fim do curso já vale quase tudo.
+func janela_som() -> float:
+	var s := 0.0
+	for h in ["window_fl", "window_fr", "window_rl", "window_rr"]: s += float(open.get(h, 0.0)) * 0.75
+	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "tailgate"]: s += float(open.get(h, 0.0))
+	return clampf(s, 0.0, 1.0)
+
+
 func any_open() -> float:
 	var m := 0.0
 	for h in ["door_fl", "door_fr", "door_rl", "door_rr", "tailgate", "window_fl", "window_fr", "window_rl", "window_rr"]:
@@ -536,6 +552,7 @@ func _process(dt: float) -> void:
 			open[s] = move_toward(open[s], goal[s], dt / float(anim.slides[s].time))
 			var o: Array = anim.slides[s].offset
 			nodes[s].position = _base[s].origin + Vector3(o[0], o[1], o[2]) * open[s]
+			if open[s] == goal[s]: App.sfx("vidro_fim", nodes[s].global_position, self, -8.0)
 	# limpadores: terminam o ciclo antes de parar
 	if wiper_on or _wiper_t > 0.0:
 		var before := _wiper_t

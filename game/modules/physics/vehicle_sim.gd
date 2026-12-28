@@ -22,6 +22,7 @@ var clutch_pedal := 0.0
 var pe_proprio := false       ## câmbio manual: o jogador pisa na embreagem; sem isso o jogo pisa por ele
 var _saindo := true           ## embreagem patinando para arrancar
 var handbrake := false
+var pega := 1.0               ## estilo de direção: multiplica a aderência de lado na rua. 1 = pneu real; o dinamômetro não usa
 var steer := 0.0              ## -1..1, positivo para a esquerda
 var mode := "normal"
 var abs_on := true
@@ -315,19 +316,22 @@ func step(dt: float) -> void:
 				grip *= 1.0 - 0.42 * sobe
 				arrasto *= 1.0 + 1.2 * sobe
 		var f := t.force(kappa[i], alpha[i], fz[i], grip)
+		f.y *= pega
 		if front:
 			volta_nm -= f.y * (0.018 + 0.034 * maxf(1.0 - absf(alpha[i]) * 5.5, 0.0))
 		fx[i] = f.x
 		fy[i] = f.y
+		# pneu que já trabalha de lado tem menos para dar de frente: tração e ABS deixam sobrar borracha para a curva
+		var folga_x := 1.0 - 0.45 * minf(absf(alpha[i]) * t.b_lat / 1.15, 1.0)
 		# freios
 		var bmax: float = cfg.brakes.front_torque_max if front else cfg.brakes.rear_torque_max
 		var fade := clampf(1.0 - (brake_c[i] - 273.0 - cfg.brakes.fade_c * lerpf(0.6, 1.0, pads)) / 330.0, 0.35, 1.0) * pads
 		var want := brake
 		if abs_on and brake > 0.05 and vlx > 2.0:
-			if kappa[i] < -0.115:
+			if kappa[i] < -0.115 * folga_x:
 				abs_f[i] = maxf(abs_f[i] - dt * 14.0, 0.15)
 				abs_active = true
-			elif kappa[i] > -0.085:
+			elif kappa[i] > -0.085 * folga_x:
 				abs_f[i] = minf(abs_f[i] + dt * 5.0, 1.0)
 			want *= abs_f[i]
 		else:
@@ -337,10 +341,10 @@ func step(dt: float) -> void:
 			tb += cfg.brakes.handbrake_torque
 		if parked and share > 0.0:
 			tb += 3000.0
-		if tcs_on and share > 0.0 and pedal > 0.05 and not on_dyno and kappa[i] > 0.115:
+		if tcs_on and share > 0.0 and pedal > 0.05 and not on_dyno and kappa[i] > 0.115 * folga_x:
 			tcs_active = true
-			patina = maxf(patina, kappa[i])
-			tb += clampf((kappa[i] - 0.12) * 2600.0, 0.0, 500.0)
+			patina = maxf(patina, kappa[i] + 0.115 * (1.0 - folga_x))
+			tb += clampf((kappa[i] - 0.12 * folga_x) * 2600.0, 0.0, 500.0)
 		var rr := t.rolling * arrasto * fz[i] * t.radius * (1.0 + pow(vlx / 62.0, 2.0))
 		var resist := tb + (rr if absf(w[i]) > 0.05 else 0.0)
 		# integração semi-implícita: estável mesmo com o pneu quase colado
@@ -437,13 +441,16 @@ func _pisa(dt: float, gv: PackedFloat64Array) -> void:
 	var sy := sin(yaw)
 	var ar := true
 	var andou := (absf(vx) + absf(vy)) * dt
+	var v := absf(vx) + absf(vy)
 	for i in 4:
 		var x := mx + px[i] * cy - py[i] * sy
 		var y := my + px[i] * sy + py[i] * cy
 		var a := chao.amostra(x, y, heave)
 		piso[i] = int(a.y)
 		var p: Array = Chao.PISOS[piso[i]]
-		var z := a.x + float(p[3]) * Chao.ruido(x, y, p[4])
+		# o pneu engole a textura fina: quanto mais depressa as ondas passam, menos chega à suspensão. Sem isto o carro pula como papelão
+		var bate := v / (float(p[4]) * 6.0)
+		var z := a.x + float(p[3]) * Chao.ruido(x, y, p[4]) / sqrt(1.0 + bate * bate)
 		# o pneu é redondo: sobe degrau como rampa, não como parede
 		var passo := andou * 0.9 + 0.0004
 		var nz := clampf(z, gz[i] - 0.05 - passo * 3.0, gz[i] + passo) if absf(z - gz[i]) < 0.6 else z
@@ -593,22 +600,26 @@ func _esc(delta: float) -> PackedFloat64Array:
 		return out
 	var l: float = cfg.chassis.wheelbase
 	var ref := vx * delta / (l + 0.0028 * vx * vx)
-	var lim: float = 0.92 * cfg.tire.mu * G / vx
+	var lim: float = 0.92 * cfg.tire.mu * pega * G / vx
 	ref = clampf(ref, -lim, lim)
-	var err := yaw_rate - ref
-	var folga := 0.09 if esc_nivel > 1 else 0.20
-	# a traseira andando de lado conta mais que o giro: é ela que vira rodada
+	# O pneu traseiro rende o máximo perto de "bom". Até ali é curva forte, não rodada, e o sistema fica quieto:
+	# se agir antes, freia a roda de fora e o carro parece não querer virar.
+	var bom: float = 1.15 / float(cfg.tire.b_lat)
 	var tras := atan2(vy + yaw_rate * px[2], vx)
-	var solta := absf(tras) - (0.13 if esc_nivel > 1 else 0.24)
-	if handbrake or (absf(err) < folga and solta < 0.0):
+	var solta := absf(tras) - bom * (1.35 if esc_nivel > 1 else 2.3)
+	if handbrake:
 		return out
-	esc_active = true
-	var k := clampf(maxf((absf(err) - folga) * 2.2, solta * 5.0), 0.0, 0.7)
-	if absf(yaw_rate) > absf(ref) or solta > 0.0:      # sobre-esterço: freia a dianteira externa
-		out[1 if yaw_rate > 0.0 else 0] = k
+	if solta > 0.0:                     # a traseira saiu: freia a dianteira externa e alivia o motor
+		esc_active = true
+		var k := clampf(solta * 5.0, 0.0, 0.7)
+		out[1 if tras < 0.0 else 0] = k
 		_tcs_cut = maxf(_tcs_cut, k * 0.6)
-	else:                               # subesterço: freia a traseira interna
-		out[2 if ref > 0.0 else 3] = k
+		return out
+	var falta := absf(ref) - yaw_rate * signf(ref)
+	var folga := (0.10 if esc_nivel > 1 else 0.20)
+	if falta > folga and absf(tras) < bom:      # a frente não acompanha o volante: segura a traseira interna, que ajuda a virar
+		esc_active = true
+		out[2 if ref > 0.0 else 3] = clampf((falta - folga) * 1.2, 0.0, 0.22)
 	return out
 
 

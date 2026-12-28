@@ -30,10 +30,12 @@ O resultado fica em `game/world/` (cerca de 125 MB) e **não vai para o reposit�
 | Parte | Arquivo | O que faz |
 |---|---|---|
 | Física | `modules/physics/vehicle_sim.gd` | 500 passos por segundo. Atraso do pneu, geometria de direção, rolagem, mergulho, sustentação, freio que perde força quente, água na pista |
-| Quem dirige | `modules/physics/condutor.gd` | Transforma tecla, alavanca ou volante em esterço e pedais. Três níveis de ajuda. Não mexe na física |
+| Quem dirige | `modules/physics/condutor.gd` | Transforma tecla, alavanca ou volante em esterço e pedais. Três níveis de ajuda. Alivia o volante antes de a traseira sair. Não mexe na física |
+| Aderência na curva | `VehicleSim.pega` | Escolha em Ajustes, Dirigir: 1,0 real, 1,2 esportiva (de série), 1,35 máxima. Só na rua; o dinamômetro não usa |
+| Textura do piso | `VehicleSim._pisa` | O pneu filtra a textura fina conforme a velocidade; sem isso a carroceria tremia |
 | Diferença entre carros | `vehicles/*/physics.json`, bloco `handling` | Pneu, barras, molas, peso e freio de cada um. São estimativas, não medidas de fábrica |
 | Câmera | `scenes/rua/camera_rua.gd` | Sete modos, com troca suave, antecipação de curva e campo de visão por velocidade |
-| Som | `native/src/synth.h`, `modules/sound/sound_rig.gd` | Motor por combustão em tempo real, pneu, vento, pedra, terra, água, freio, câmbio e ré |
+| Som | `native/src/som/`, `modules/sound/` | Motor simulado em bancada e tocado em grãos, escape peça por peça, uma fonte por roda, eco das paredes. Ver [AUDIO_ARQUITETURA.md](AUDIO_ARQUITETURA.md) |
 
 **Por que 500 Hz.** `tests/passo.gd` comparou com 1000 Hz no Tairus: em 500 Hz o maior desvio foi 1,6%, em 333 Hz 4,2%, em 250 Hz 9,5% e em 125 Hz a conta estoura. O custo em 500 Hz é 0,78 ms por quadro a 60 FPS.
 
@@ -85,7 +87,7 @@ Repetir: `mundo.tscn` e `pista.tscn` com `-- --roteiro=rua_fps`.
 | Terrain3D | MIT | não usar: não carrega regiões aos poucos do jeito que o mundo precisa |
 | Godot-Easy-Vehicle-Physics, Godot-Advanced-Vehicle, nani-raycast-wheel | MIT | não integrar: seria um segundo motor de física. Serviram para comparar ideias de esterço por velocidade e contraesterço |
 | phantom-camera | MIT | não usar: a câmera própria cobre os sete modos |
-| engine-sim, enginesound | MIT | não integrar: o sintetizador próprio já gera o som por combustão e responde às peças |
+| engine-sim, FMOD, Steam Audio | várias | não integrar: motivos em [AUDIO_ARQUITETURA.md](AUDIO_ARQUITETURA.md) |
 | Sky3D | MIT | não usar: o céu próprio já tem hora, nuvem, lua e clima |
 | Godot Jolt | MIT | já vem na Godot; o carro não usa corpos rígidos do motor |
 | godot-force-feedback | MIT | adiado: precisa de um volante de verdade para testar com segurança |

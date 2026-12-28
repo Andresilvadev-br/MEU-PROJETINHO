@@ -19,6 +19,9 @@ A Fase 01 cobre a base, a oficina com dinamômetro e carros completos. A Fase 02
 | Ronda Cívico 2.0 | Honda Civic G10 2021 | 2.0 aspirado, CVT |
 | Jipe Compasso T270 | Jeep Compass 2026 | 1.3 turbo, automático de 6 marchas |
 | Fiati Fastbeque T270 | Fiat Fastback Limited 2026 | 1.3 turbo, automático de 6 marchas |
+| Chevrolê Cruzeiro 1.4T | Chevrolet Cruze Premier 2024 | 1.4 turbo, automático de 6 marchas |
+| Wolks Golfe GT 350TSI | VW Golf GTI 2019 | 2.0 turbo, dupla embreagem |
+| Wolks Golfe GT 370TSI | VW Golf GTI 2026 | 2.0 turbo, dupla embreagem |
 
 Os três últimos nomes são provisórios.
 

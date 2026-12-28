@@ -1,0 +1,48 @@
+{
+ "schema": "projetinho.sound/1",
+ "_nota": "Som sintetizado pelo Projetinho Sound. Nenhuma gravação é usada.",
+ "cylinders": 4,
+ "firing_order": [
+  1,
+  3,
+  4,
+  2
+ ],
+ "firing_deg": [
+  0,
+  180,
+  360,
+  540
+ ],
+ "exhaust": {
+  "pipe_len": 3.6,
+  "runner_len": 0.24,
+  "muffler_cut": 520,
+  "muffler_dry": 0.12,
+  "bore": 0.27
+ },
+ "intake": 0.7,
+ "turbo_whine": 0.5,
+ "levels": {
+  "exhaust": 0.95,
+  "bay": 0.72,
+  "road": 0.75
+ },
+ "voz": {
+  "cyl_l": 0.496,
+  "uneven": 0.16,
+  "spread": 0.15,
+  "turbine": 0.62,
+  "rasp": 0.3,
+  "ch1": 205,
+  "ch2": 560,
+  "hiss": 0.62,
+  "honk": 255,
+  "honk_q": 2.1,
+  "shake1": 0.11,
+  "shake2": 0.62,
+  "inj": 0.45,
+  "block": 0.94,
+  "boom": 64
+ }
+}

@@ -27,7 +27,7 @@ func plano() -> Chao:
 func _volta(id: String, dentro: bool) -> void:
 	var pkg := VehiclePackage.open(id); PartsCatalog.select(pkg); var b := PartsCatalog.stage_build(pkg, "stock"); var r := BuildResolver.resolve(pkg, b)
 	var s := VehicleSim.new(); s.configure(r); s.damage = DamageModel.new(); s.damage.configure(r, b); s.engine.ethanol = 0.0; s.engine.reset_temperatures(true); s.chao = plano(); s.poe(0, 0, 0)
-	var rig := SoundRig.new(); rig.setup(pkg.sound, {}); rig.set_parts(r.sound); rig.cabin = 1.0 if dentro else 0.0
+	var rig := SoundRig.new(); rig.setup(pkg.sound, {}); rig.set_parts(r.sound); rig.espera(); rig.cabin = 1.0 if dentro else 0.0
 	var mix := PackedByteArray(); var n := int(SR * Q); var t := 0.0; var fase := "partida"; var marcos := {}; var tf := 0.0; var pico := 0.0
 	s.engine.ignition = true; s.engine.starter = true
 	while fase != "fim" and t < 60.0:
@@ -54,11 +54,11 @@ func _volta(id: String, dentro: bool) -> void:
 		rig.update(s)
 		var soma := PackedFloat32Array(); soma.resize(n)
 		for k in rig.streams:
-			var a: PackedFloat32Array = rig.streams[k].call("render_offline", n, SR)
+			var a: PackedFloat32Array = rig.streams[k].call("grava", n)
 			for i in n: soma[i] += a[i]
 		var o := mix.size(); mix.resize(o + n * 2)
 		for i in n:
-			var x := soma[i] * 0.55; pico = maxf(pico, absf(x)); mix.encode_s16(o + i * 2, int(clampf(x, -1, 1) * 32000))
+			var x := soma[i] * 0.42; pico = maxf(pico, absf(x)); mix.encode_s16(o + i * 2, int(clampf(x, -1, 1) * 32000))
 	var w := AudioStreamWAV.new(); w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = int(SR); w.data = mix
 	var nome := "res://tests/out/som/volta_%s_%s" % [id, "dentro" if dentro else "fora"]; w.save_to_wav(nome + ".wav")
 	var f := FileAccess.open(nome + ".json", FileAccess.WRITE); f.store_string(JSON.stringify(marcos))

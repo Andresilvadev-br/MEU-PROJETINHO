@@ -6,7 +6,7 @@ signal exit_requested
 
 const TABS := [["dyno", "Dinamômetro"], ["pecas", "Preparação"], ["visual", "Aparência"], ["saude", "Oficina"], ["projetos", "Projetos"], ["carros", "Carros"], ["ficha", "Ficha"], ["hist", "Histórico"], ["som", "Multimídia"], ["ajustes", "Ajustes"]]
 const SOBRE := {"dyno": "Meça potência e torque na roda.", "pecas": "Troque peças com o motor desligado.", "visual": "Rodas, pintura, luzes e interior.", "saude": "Desgaste, defeitos e serviços.", "projetos": "Guarde e compare montagens.", "carros": "Cada carro guarda as próprias peças, pintura e testes.", "ficha": "", "hist": "Compare até quatro testes.", "som": "A central do carro.", "ajustes": "Valem para o jogo todo e são salvas na hora."}
-const SISTEMAS := [["Motor", ["ecu", "turbo", "intercooler", "radiator", "pistons", "rods", "battery"]], ["Ar e combustível", ["intake", "air_filter", "injectors", "fuel_pump", "spark_plugs"]], ["Escape", ["downpipe", "exhaust", "muffler"]], ["Câmbio", ["clutch", "transmission", "differential"]], ["Chassi", ["suspension", "brakes", "weight", "aero"]]]
+const SISTEMAS := [["Motor", ["ecu", "turbo", "relief", "intercooler", "radiator", "pistons", "rods", "battery"]], ["Ar e combustível", ["intake", "air_filter", "injectors", "fuel_pump", "spark_plugs"]], ["Escape", ["downpipe", "exhaust", "muffler"]], ["Câmbio", ["clutch", "transmission", "differential"]], ["Chassi", ["suspension", "brakes", "weight", "aero"]]]
 var s: Session
 var lab: DynoLab
 var deck: MediaDeck

@@ -1,0 +1,89 @@
+{
+ "schema": "projetinho.motor_som/1",
+ "nome": "1.4 turbo, quatro cilindros",
+ "_nota": "Medidas do motor para a bancada de som. Milímetros, litros e cm². Depois de mudar, rode tools/som/gera.py.",
+ "bancada": {
+  "cil": 4,
+  "diam": 74,
+  "curso": 81.3,
+  "biela": 137,
+  "taxa": 10,
+  "graus": [
+   0,
+   180,
+   360,
+   540
+  ],
+  "prim": [
+   165,
+   115,
+   160,
+   110
+  ],
+  "d_prim": 31,
+  "v_col": 0.45,
+  "l_mid": 520,
+  "d_mid": 50,
+  "turbo": 1,
+  "a_turb": 4.1,
+  "run": [
+   260,
+   235,
+   260,
+   235
+  ],
+  "d_run": 36,
+  "v_pleno": 3.5,
+  "a_borb": 19.5,
+  "inercia": 0.15,
+  "dv_a": 28.5,
+  "dv_e": 25,
+  "lev_a": 9.4,
+  "lev_e": 8.8,
+  "ivo": -10,
+  "ivc": 222,
+  "evo": -222,
+  "evc": 10,
+  "desigual": 0.03,
+  "giro": [
+   640,
+   6950
+  ],
+  "map": [
+   -0.32,
+   0.3,
+   0.5,
+   0.75,
+   1.0,
+   1.45,
+   1.95,
+   2.5
+  ]
+ },
+ "variantes": {
+  "g": {
+   "a_turb": 5.7,
+   "v_col": 0.55
+  }
+ },
+ "carater": {
+  "inj": 0.6,
+  "valv": 0.45,
+  "corrente": 0.9,
+  "bomba": 0.45,
+  "assobio": 0.45,
+  "sopro": 0.6,
+  "acess": 0.7,
+  "adm": 0.85,
+  "bloco": 0.9,
+  "jato": 1.0,
+  "palhetas": 10,
+  "furo": 74
+ },
+ "bloco": {
+  "semente": 514,
+  "comprimento": 0.44,
+  "aluminio": 1.0,
+  "ganho": 0.9
+ }
+}

@@ -7,6 +7,7 @@ permissions:
   contents: write
 jobs:
   windows:
+    if: github.repository == 'Andresilvadev-br/MEU-PROJETINHO'      # no repositório particular não publica nem gasta minutos
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:

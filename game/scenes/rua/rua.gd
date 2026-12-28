@@ -7,6 +7,8 @@ var s := Session.new()
 var car: VehicleView
 var fx: CarFx
 var sound: SoundRig
+var ambiente: AmbienteSom
+var _cinto := false            ## o cinto estala uma vez, na primeira vez que você senta
 var cam := CameraRua.new()
 var ceu := Ceu.new()
 var deck := MediaDeck.new()
@@ -119,9 +121,10 @@ func _monta_carro() -> bool:
 	car.set_custom(s.state.custom)
 	car.custom.ride_m = float(car.custom.ride) / 1000.0 if s.build.suspension == "susp_coil" else 0.0
 	sound = SoundRig.new()
+	sound.qualidade = int(App.settings.som_qualidade); sound.cadencia = 8000
 	car.add_child(sound)
-	var p: Dictionary = car.anim
-	if sound.setup(s.pkg.sound, {"exhaust": car.to_model(p.exhaust), "bay": car.to_model(p.engine), "road": Vector3(0, 0.1, 0)}):
+	ambiente = AmbienteSom.new(sound, chao, para_jogo)
+	if sound.setup(s.pkg.sound, car.pontos_som()):
 		sound.set_parts(s.resolved.sound)
 		sound.start()
 	car.na_rua = true
@@ -136,10 +139,12 @@ func _monta_carro() -> bool:
 	car.screen_quad("screen_cluster", _tela(cluster.tamanho(), cluster).get_texture())
 	var ms := MediaScreen.new(); ms.deck = deck; ms.s = s; ms.relogio = ceu.relogio
 	car.screen_quad("screen_center", _tela(Vector2i(1048, 568), ms).get_texture())
-	for n in ["chuva_loop", "buzina_loop"]:
+	App.peso_lata = lerpf(1.09, 0.93, clampf((float(s.resolved.chassis.mass) - 1050.0) / 700.0, 0.0, 1.0))
+	for n in ["chuva_loop", "buzina_loop", "vidro_loop"]:
 		var a := AudioStreamPlayer3D.new(); var w: AudioStreamWAV = load("res://audio/%s.wav" % n).duplicate()
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = int(w.get_length() * w.mix_rate)
 		a.stream = w; a.bus = &"Efeitos"; a.unit_size = 6.0; a.volume_db = -80.0; a.position = Vector3(0, 1.4, 0) if n == "chuva_loop" else Vector3(0, 0.6, -1.9)
+		if n == "buzina_loop": a.pitch_scale = float(s.pkg.sound.get("acustica", {}).get("buzina", 1.0))
 		car.add_child(a); a.play(); _loops[n] = a
 	var d: Dictionary = s.resolved.chassis
 	ceu.trovao.connect(func(d: float): App.sfx("trovao", null, null, lerpf(-2.0, -17.0, clampf(d / 3200.0, 0.0, 1.0)) - (5.0 if cam.mode == "motorista" else 0.0)))
@@ -266,14 +271,19 @@ func _amassa(f: float) -> void:
 
 
 func _sons(dt: float) -> void:
-	var dentro := cam.mode == "motorista"
-	sound.cabin = lerpf(sound.cabin, (1.0 - 0.75 * car.any_open()) if dentro else 0.0, minf(dt * 6.0, 1.0))
-	sound.update(s.sim, s.damage.wear.rods)
+	var dentro := cam.mode == "motorista"; cluster.por_s = 30.0 if dentro else 6.0
+	sound.cabin = lerpf(sound.cabin, 1.0 if dentro else 0.0, minf(dt * 9.0, 1.0)); sound.janela = car.janela_som(); sound.capo = car.open.get("hood", 0.0)
+	sound.chuva = ceu._v[2]
+	sound.update(s.sim, s.damage.wear)
+	ambiente.rua(s.sim, dt)
 	deck.powered = s.ignition != Session.IGN_OFF
 	deck.sub = int(car.custom.get("subwoofer", 0)) == 1
 	deck.outside = 0.0 if dentro else 1.0 - car.any_open()
 	var ch: float = ceu._v[2]
-	_loops.chuva_loop.volume_db = linear_to_db(maxf(ch * (.9 if dentro else .5), .0001))
+	_loops.chuva_loop.volume_db = linear_to_db(maxf(ch * (.35 if dentro else .5), .0001))      # a chuva ao redor; a que bate na lata é do som do carro
+	_loops.vidro_loop.volume_db = -14.0 if car.is_moving_window() else -80.0
+	if dentro and not _cinto:
+		_cinto = true; App.sfx("cinto", car.global_position + Vector3(0, .9, 0), car, -4.0)
 	_loops.buzina_loop.volume_db = 0.0 if not parado and s.ignition != Session.IGN_OFF and Input.is_action_pressed("buzina") else -80.0
 
 

@@ -11,7 +11,8 @@ def perfil(larg, perf, aro, tala):
     T = larg * .00047 if larg < 260 else larg * .00048                            # meia largura da banda no solo
     q = [(rr + .0125, yb), (rr + .0185, yb + .0040), (rr + .0205, yb + .0062), (rr + .0225, yb + .0060)]
     fl = lambda t: S - (S - yb - .006) * np.clip((.46 - t) / .30, 0, 1)**2 - (S - T * .985) * np.clip((t - .56) / .40, 0, 1)**2.2
-    for t in (.24, .27, .285, .30, .315, .33, .40, .47, .54, .61, .68, .75, .81, .86): q.append((rr + H * t, fl(t) + (.0011 if t in (.285, .30) else 0)))
+    for t in (.24, .27, .285, .30, .315, .33, .40, .47, .54, .61, .68, .75, .81, .86):
+        if H * (1 - t) > .0186: q.append((rr + H * t, fl(t) + (.0011 if t in (.285, .30) else 0)))
     return rr, R, T, [(r, y) for r, y in q if r > rr + .0225 or r <= rr + .0226]
 def coroa(R, T, y):
     """Raio da banda: quase reta no meio e arredondada no ombro."""

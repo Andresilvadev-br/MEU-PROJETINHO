@@ -31,6 +31,11 @@ Cada item nasceu de um defeito real encontrado no Tairus. Nenhum carro é mostra
 - [ ] Peça que mora para dentro da lataria é recortada com `pela_lata(campo)`, nunca com o campo direto: em vidro ou teto deitado o recorte de frente abre um vão de um palmo.
 - [ ] Prévia rápida sem montar o carro: `interior.py portas` gera só os forros e `blender/previa_no.py` fotografa.
 
+## 3c. Som (ver docs/AUDIO_ARQUITETURA.md)
+- [ ] `acustica.json` com o motor certo e o escape, a admissão e a cabine **deste** carro; motor novo tem ficha e banco próprios (`tools/som/gera.py`). Sem isso o carro fica mudo e o `validar` reprova.
+- [ ] `tests/som_check.gd -- carro=<id>` sem falha, e `tools/audita_som.py` dizendo que ele difere de todos os outros.
+- [ ] Ouvido no Studio de som (`bash tools/estudio_som.sh`), original e Stage 3, por fora e por dentro.
+
 ## 4. Geração
 - [ ] Mudou a carroceria: gerar de novo exterior, interior e cofre juntos.
 - [ ] Olhar as imagens de `--roteiro=fotos`, `acabamento`, `pecas` e `telas`, uma por uma, só depois de a exportação terminar.

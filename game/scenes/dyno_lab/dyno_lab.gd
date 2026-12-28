@@ -7,6 +7,7 @@ const BAY := Vector3(5.6, -0.10, 0.0)
 var s: Session
 var car: VehicleView
 var sound: SoundRig
+var ambiente: AmbienteSom
 var cam: CameraRig
 var fx: CarFx
 var lab: Node3D
@@ -53,9 +54,11 @@ func setup(session: Session) -> bool:
 	car.set_build(s.build, s.resolved)
 	refresh_custom()
 	sound = SoundRig.new()
+	sound.qualidade = int(App.settings.som_qualidade); sound.cadencia = 8000
 	car.add_child(sound)
-	var p: Dictionary = car.anim
-	if sound.setup(s.pkg.sound, {"exhaust": car.to_model(p.exhaust), "bay": car.to_model(p.engine), "road": Vector3(0, 0.1, 0)}):
+	ambiente = AmbienteSom.new(sound)
+	App.peso_lata = lerpf(1.09, 0.93, clampf((float(s.resolved.chassis.mass) - 1050.0) / 700.0, 0.0, 1.0))
+	if sound.setup(s.pkg.sound, car.pontos_som()):
 		sound.set_parts(s.resolved.sound)
 		sound.start()
 	_screens()
@@ -357,8 +360,9 @@ func _process(dt: float) -> void:
 	fx.atualiza(dt)
 	# som: dentro da cabine fica abafado; porta ou vidro aberto deixa entrar
 	var inside := cam.mode == "motorista"
-	sound.cabin = lerpf(sound.cabin, (1.0 - 0.75 * car.any_open()) if inside else 0.0, minf(dt * 6.0, 1.0))
-	sound.update(sim, s.damage.wear.rods)
+	sound.cabin = lerpf(sound.cabin, 1.0 if inside else 0.0, minf(dt * 9.0, 1.0)); sound.janela = car.janela_som(); sound.capo = car.open.get("hood", 0.0)
+	sound.update(sim, s.damage.wear)
+	ambiente.sala("oficina", AABB(Vector3(-5.5, 0, -7.5), Vector3(14.5, 4.6, 15.0)), car.global_position, dt)
 	if _t > 0.1:
 		_t = 0.0
 		var t := s.telemetry

@@ -38,6 +38,10 @@ def main(h):
     for d in "fr":
         if "clad_door_" + d in P: both(k, f"door_{d}%s", "clad", H(offset(P["clad_door_" + d], .004), .016))
     B.rosto(k, P)
+    if getattr(B, "FAROL_LIMPO", 0):          # a dobra da chapa não aparece dentro do farol, atrás da lente
+        dentro = lambda x, y, z: np.maximum(np.maximum(polygon(B.u_front(x, y), z, B.LAMP) + .0012, raw(x, y, z) + .0022), x - 1.2)
+        for q in (("body", "paint"), ("hood", "paint"), ("bumper_f", "paint")):
+            if q in k.parts: k.parts[q] = [cut(m, dentro)[1] for m in k.parts[q]]
     # ---------- maçanetas
     for d, (hx, hz) in B.HANDLE.items():
         x = np.linspace(hx - .088, hx + .088, 22); q = (x - hx) / .088; p = side_pt(x, np.full(22, hz), .006 + .012 * (1 - q**4)); sec = np.array([(.0085 * np.cos(a), .0135 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]); both(k, f"door_{d}%s", "paint", sweep(p, 1 - .25 * q**6, section=sec, up=(0, 0, 1)))
